@@ -6,6 +6,8 @@
 
 **[▶ 브라우저에서 게임 플레이하기](https://jflakeee.github.io/study_game/)**
 
+**[🍎 그림 빼기 놀이 데모](https://jflakeee.github.io/study_game/visual-subtraction/)**
+
 > GitHub Pages 공개 데모 링크입니다. 배포 버전은 개발 브랜치의 최신 기능과 다를 수 있습니다.
 
 ## 프로젝트
