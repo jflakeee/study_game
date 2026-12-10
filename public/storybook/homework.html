@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>숙제 · 꿈을 접는 동화책</title>
+  <style>
+    :root { color-scheme: light; font-family: system-ui, "Noto Sans CJK KR", sans-serif; background: #ece6d8; color: #242622; }
+    body { margin: 0; }
+    main { max-width: 740px; margin: 5vh auto; padding: 0 16px 32px; }
+    section { background: #fff9ea; border: 1px solid #c6baa1; border-radius: 8px; margin: 16px 0; padding: clamp(12px, 4vw, 24px); }
+    h2 { margin-top: 0; font-size: 1.25rem; }
+    li { margin: 8px 0; }
+    button, input { font: inherit; }
+    button { min-height: 44px; padding: 6px 15px; border: 1px solid #525949; border-radius: 5px; background: #fffdf6; color: #293426; }
+    :focus-visible { outline: 3px solid #264993; outline-offset: 2px; }
+    label { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+    input { width: 1.25rem; height: 1.25rem; }
+    [hidden] { display: none !important; }
+  </style>
+  <script defer src="homework.js"></script>
+</head>
+<body>
+  <main>
+    <h1>숙제</h1>
+    <nav aria-label="학습 화면"><a href="practice.html?mode=festival">수학 동화로</a> · <a href="korean.html">국어 종이 학습</a></nav>
+    <p>학습지를 저장하거나 인쇄해서 풀어요. 완료 표시는 이 브라우저에 저장돼요.</p>
+    <p id="homework-offline-status" role="status"></p>
+    <p id="homework-status" role="status"></p>
+    <section aria-labelledby="homework-math">
+      <h2 id="homework-math">수학</h2>
+      <ul>
+        <li>
+          <a download href="./worksheets/grade-1-storybook-math-01.pdf">초등 1학년 동화 수학 PDF 저장</a>
+          <label><input type="checkbox" data-homework="math-storybook-01:v1"> 동화 수학 다 풀었어요</label>
+        </li>
+      </ul>
+    </section>
+    <section aria-labelledby="homework-korean">
+      <h2 id="homework-korean">국어</h2>
+      <ul>
+        <li>
+          <a download href="./worksheets/grade-1-korean-find-the-wrong-letter.pdf">틀린 글자 찾기 PDF 저장</a>
+          <label><input type="checkbox" data-homework="korean-find-01:v1"> 틀린 글자 찾기 다 풀었어요</label>
+        </li>
+        <li>
+          <a download href="./worksheets/grade-1-korean-correction.pdf">틀린 글자 고치기 PDF 저장</a>
+          <label><input type="checkbox" data-homework="korean-correction-01:v1"> 틀린 글자 고치기 다 풀었어요</label>
+        </li>
+        <li>
+          <a download href="./worksheets/grade-1-korean-correction-02.pdf">틀린 글자 고치기 2 PDF 저장</a>
+          <label><input type="checkbox" data-homework="korean-correction-02:v1"> 틀린 글자 고치기 2 다 풀었어요</label>
+        </li>
+      </ul>
+    </section>
+  </main>
+</body>
+</html>

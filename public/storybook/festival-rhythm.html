@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>축제 북 박자 맞추기 · 꿈을 접는 동화책</title>
+  <style>
+    :root { font: 1rem/1.5 system-ui, sans-serif; color: #30271e; background: #f1e6d1; }
+    main { max-width: 34rem; margin: 1.5rem auto; padding: 0 1rem 2rem; }
+    h1 { margin-bottom: .25rem; }
+    h2 { font-size: 1.1rem; }
+    .card { background: #fff7e6; border: 1px solid #b89f7f; border-radius: .5rem; padding: .75rem; margin-top: .75rem; }
+    .beats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .35rem; padding: 0; list-style: none; }
+    .beats li, button { border: 1px solid #80654c; border-radius: .4rem; background: #fffdf4; color: inherit; font: inherit; min-height: 44px; padding: .25rem; }
+    .beats li { display: grid; place-items: center; text-align: center; }
+    .beats [data-current] { background: #ffd780; outline: 2px solid #653d22; outline-offset: -3px; }
+    button { cursor: pointer; }
+    :focus-visible { outline: 3px solid #365692; outline-offset: 2px; }
+    [hidden] { display: none !important; }
+  </style>
+  <script defer src="practice-store.js"></script>
+  <script defer src="festival-clock.js"></script>
+  <script defer src="study-progress.js"></script>
+  <script defer src="festival-rhythm.js"></script>
+</head>
+<body>
+  <main>
+    <nav aria-label="학습 화면"><a href="practice.html?mode=festival">광장 이야기로</a></nav>
+    <h1>축제 북 박자 맞추기</h1>
+    <p>축제의 시작을 알리는 북을 준비해요. 견본을 보고 네 칸을 ‘둥’ 또는 ‘쉼’으로 바꾸세요.</p>
+    <p id="rhythm-time"></p>
+    <p id="rhythm-note" role="status"></p>
+    <button id="rhythm-start" type="button" disabled>시작하기</button>
+    <button id="rhythm-pause" type="button" hidden>잠깐 쉬기</button>
+    <section id="rhythm-activity" class="card" aria-label="북 박자 활동" inert>
+      <h2>견본 박자</h2>
+      <ol id="rhythm-sample" class="beats"></ol>
+      <button id="rhythm-play" type="button">박자 재생</button>
+      <label><input id="rhythm-sound" type="checkbox"> 북소리 켜기</label>
+      <h2>내 박자</h2>
+      <div id="rhythm-edit" class="beats" role="group" aria-label="내 박자 네 칸"></div>
+      <button id="rhythm-check" type="button">확인하기</button>
+    </section>
+    <p id="rhythm-feedback" role="status"></p>
+    <a id="rhythm-finish" href="practice.html?mode=festival" hidden>북을 들고 광장으로</a>
+  </main>
+</body>
+</html>

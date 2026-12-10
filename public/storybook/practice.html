@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>종이 토큰 장면 · 동화책 시제품</title>
+  <style>
+    :root { color-scheme: light; font-family: system-ui, "Noto Sans CJK KR", sans-serif; background: #ece6d8; color: #242622; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { max-width: 880px; margin: 5vh auto; padding: 0 16px 32px; }
+    header { margin: 0 0 20px; }
+    nav { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 5px; }
+    header p { margin: 0; color: #4f5448; font-size: .9rem; }
+    h1 { margin: 4px 0 0; font-size: clamp(1.7rem, 5vw, 2.7rem); }
+    .book { border: 1px solid #c6baa1; border-radius: 9px 15px 15px 9px; padding: clamp(12px, 3vw, 28px); background: #fff9ea; box-shadow: 0 6px 0 #d2c7ae, 0 12px 0 #ddd3bd; }
+    .zones { display: grid; grid-template-columns: 2fr 1fr; gap: 8px; margin: 0 0 8px; }
+    .zones span { font-weight: 650; font-size: .9rem; padding-left: 8px; }
+    canvas { display: block; width: 100%; aspect-ratio: 2; }
+    .summary { margin: .8rem 0; min-height: 1.6em; }
+    .controls, .numerals { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    button { min-height: 44px; padding: 7px 15px; border: 1px solid #525949; border-radius: 5px; font: inherit; font-weight: 600; background: #fffdf6; color: #293426; cursor: pointer; }
+    button[aria-pressed="true"] { background: #dce8d5; border-color: #2e5235; }
+    button:focus-visible { outline: 3px solid #264993; outline-offset: 3px; }
+    .numerals button { min-width: 48px; font-size: 1.14rem; }
+    .fallback { padding: 10px; border: 1px solid #b9ae93; background: #f4eedf; }
+    .fallback ul { margin: 0; padding-left: 24px; }
+    .mode { display: inline-flex; align-items: center; gap: 8px; margin-top: 12px; min-height: 44px; }
+    [hidden] { display: none !important; }
+    .fallback-items { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 10px; }
+    #doctor-explore { margin: 8px 0 12px; }
+    #doctor-explore summary { cursor: pointer; padding: 8px 0; }
+    .fallback-items span:focus-visible { outline: 3px solid #264993; outline-offset: 2px; }
+    .fallback-items span { border: 1px solid #525949; padding: 3px 6px; }
+    button:disabled { opacity: .55; cursor: default; }
+    #ball-panel { margin: 12px 0; }
+    .ball-face { display: grid; place-items: center; width: 76px; height: 76px; margin: 8px 0; border-radius: 48%; border: 2px solid #55674e; font-size: 2rem; font-weight: 700; }
+    .ball-face { position: relative; isolation: isolate; background: #e8efd8; overflow: hidden; }
+    .ball-face::before { content: ""; position: absolute; inset: -30%; z-index: -1; background: conic-gradient(from 45deg, #dce8cc, #b6caa0, #e8efd8, #b6caa0, #dce8cc); }
+    .ball-face.is-spinning::before { animation: rotate-paper 1.8s linear infinite; }
+    @keyframes rotate-paper { to { transform: rotate(1turn); } }
+    @media (prefers-reduced-motion: reduce) { .ball-face.is-spinning::before { animation: none; } }
+    .ball-options { margin-top: 10px; }
+    .story-scene { border: 1px solid #c6baa1; border-radius: 10px; padding: clamp(14px, 4vw, 30px); margin-bottom: 18px; background: #fff9ea; }
+    .story-scene h2 { margin: 0 0 8px; }
+    .story-scene p { margin: 0; line-height: 1.55; }
+    .lantern-row { display: flex; gap: 12px; padding: 20px 0; }
+    .lantern-row span { display: block; width: 24px; height: 36px; border: 2px solid #964a26; border-radius: 8px; background: linear-gradient(90deg, #f5bd56, #ffe7a1 52%, #f5bd56); }
+    .book.show-ledger :is(.zones, canvas, #fallback, #summary, .mode:has(#static-view)) { display: none; }
+    .ledger { margin: 12px 0; padding: 12px; border: 1px solid #b9ae93; background: #f4eedf; }
+    .ledger h2 { margin: 0 0 8px; font-size: 1.1rem; }
+    .ledger-grid { display: grid; gap: 7px; grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 315px; margin: 0; padding: 0; list-style: none; }
+    .ledger-grid li { min-height: 38px; display: grid; place-items: center; border: 1px solid #766b54; border-radius: 4px; background: #fffaf0; }
+    .ledger-grid .empty { border-style: dashed; }
+    .ledger-lamp { width: 18px; height: 24px; border: 2px solid #71371d; border-radius: 5px; background: linear-gradient(90deg, #e29b3d, #ffe5a2, #e29b3d); }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    #selection { min-height: 1.5em; margin: 8px 0 0; }
+  </style>
+  <script defer src="scene.js"></script>
+  <script defer src="practice-store.js"></script>
+  <script defer src="festival-clock.js"></script>
+  <script defer src="study-progress.js"></script>
+  <script defer src="math-review.js"></script>
+  <script defer src="practice.js"></script>
+</head>
+<body>
+  <main>
+    <header><p>합성 장면 · 개발 검토용</p><h1>종이 토큰 장면</h1>
+      <nav aria-label="시제품 모드"><a href="index.html">동화책</a> <a id="mode-link" href="?mode=practice">문제 풀이 모드</a> <a id="ball-link" href="?mode=ball">숫자 종이공</a> <a id="festival-link" href="?mode=festival">광장 이야기</a> <a href="korean.html">국어 종이 학습</a> <a href="homework.html">숙제</a> <a href="lantern-matching.html">종이등 짝짓기</a> <a href="lantern-matching.html?mode=order">종이등 순서 맞추기</a> <a href="paper-route.html">종이 마을 길 찾기</a> <a href="festival-differences.html">틀린 그림 찾기</a> <a href="festival-differences.html?mode=collect">같은 그림 3개 모으기</a> <a href="festival-rhythm.html">축제 북 박자 맞추기</a> <a href="festival-timing.html">종이등 신호 맞추기</a> <a href="lantern-matching.html?mode=placement">종이등 자리 맞추기</a> <a id="doctor-link" href="?mode=doctor-review">의사 첫 장 검토</a></nav>
+    </header>
+    <section id="festival-story" class="story-scene" aria-labelledby="festival-title" hidden>
+      <h2 id="festival-title" tabindex="-1">광장에 켜진 종이등</h2>
+      <p id="festival-narration">해가 저물었어요. 종이 마을의 안내판 길을 밝혀 줄까요?</p>
+      <div id="festival-roles" class="controls">
+        <button type="button" data-role="doctor">의사로 시작하기</button>
+        <button type="button" data-role="teacher">교사로 시작하기</button>
+        <button type="button" data-role="friend">일단 시작하기</button>
+        <button type="button" id="festival-keep-role" data-role="" hidden>같은 캐릭터로 계속</button>
+      </div>
+      <div id="festival-lights" class="lantern-row" aria-hidden="true" hidden><span></span><span></span><span></span></div>
+      <a id="festival-practice" href="lantern-matching.html?from=festival" hidden>종이등 더 준비하기</a>
+      <a id="festival-next-lesson" href="lesson.html?concept=subtract-small&amp;from=festival" hidden>뺄셈 한 번 더</a>
+      <button type="button" id="festival-next-chapter" hidden>다음 장으로</button>
+      <button type="button" id="festival-reopen" hidden>다른 직업으로 다시 읽기</button>
+    </section>
+    <section id="doctor-ending" class="story-scene" aria-labelledby="doctor-ending-title" hidden>
+      <h2 id="doctor-ending-title" tabindex="-1">오늘은 여기까지</h2>
+      <p>대기실에 남은 사람을 살펴보고 진료실 안내를 마쳤어요.</p>
+      <button type="button" id="doctor-restart">첫 장 다시 보기</button>
+    </section>
+    <section id="festival-time" class="controls" aria-label="오늘의 수학 시간" hidden>
+      <span id="festival-time-left"></span>
+      <button type="button" id="festival-start" hidden>학습 시작</button>
+      <button type="button" id="festival-pause">잠깐 쉬기</button>
+      <p id="festival-time-message" role="status"></p>
+      <a id="festival-requirement" hidden>먼저 할 연습</a>
+    </section>
+    <section class="book" aria-label="종이 토큰 검토">
+      <div class="zones" aria-hidden="true"><span>놓인 곳</span><span>옮긴 곳</span></div>
+      <canvas id="scene" aria-hidden="true"></canvas>
+      <div id="fallback" class="fallback" hidden></div>
+      <section id="festival-ledger" class="ledger" aria-labelledby="ledger-title" hidden>
+        <h2 id="ledger-title">그림 보관표</h2>
+        <p id="ledger-description">종이등 하나가 한 칸에 들어 있어요.</p>
+        <ul id="ledger-grid" class="ledger-grid" role="list" aria-describedby="ledger-description"></ul>
+      </section>
+      <button type="button" id="view-ledger" aria-pressed="false" hidden>그림 보관표 보기</button>
+      <p id="summary" class="summary" role="status" aria-atomic="true"></p>
+      <div class="controls" role="group" aria-label="장면 단계">
+        <button type="button" data-phase="1">처음</button>
+        <button type="button" data-phase="2">옮기기</button>
+        <button type="button" data-phase="3">결과</button>
+      </div>
+      <label class="mode"><input type="checkbox" id="static-view"> 정적 장면 보기</label>
+      <section id="ball-panel" aria-label="숫자 종이공" hidden>
+        <div id="ball-face" class="ball-face" aria-hidden="true">–</div>
+        <button type="button" id="ball-spin">공 돌리기</button>
+        <label class="mode ball-options"><input type="checkbox" id="ball-cards-mode"> 숫자 카드로 고르기</label>
+        <div id="ball-cards" class="controls" role="group" aria-label="옮길 개수 선택" hidden>
+          <button type="button" data-ball-number="1" aria-pressed="false">1</button>
+          <button type="button" data-ball-number="2" aria-pressed="false">2</button>
+          <button type="button" data-ball-number="3" aria-pressed="false">3</button>
+          <button type="button" data-ball-number="4" aria-pressed="false">4</button>
+          <button type="button" id="ball-confirm" disabled>확정</button>
+        </div>
+        <p id="ball-confirmed" role="status"></p>
+      </section>
+      <p id="doctor-intro" hidden>진료실로 들어가는 사람을 안내한 뒤 대기실에 몇 명이 남는지 알아봐요.</p>
+      <p id="practice-xp" hidden></p>
+      <p id="practice-storage" role="status" hidden></p>
+      <p id="practice-prompt" tabindex="-1" hidden>놓인 곳에 토큰이 몇 개 남았나요?</p>
+      <details id="doctor-explore" hidden>
+        <summary>장면 속 사람 살펴보기</summary>
+        <div id="doctor-people" class="fallback"></div>
+      </details>
+      <div class="numerals" role="group" aria-label="숫자 버튼 입력 확인">
+        <button type="button" aria-pressed="false">3</button>
+        <button type="button" aria-pressed="false">4</button>
+        <button type="button" aria-pressed="false">5</button>
+      </div>
+      <p id="selection" role="status"></p>
+      <div id="practice-actions" class="controls" hidden>
+        <button type="button" id="review-skip" hidden>오늘은 건너뛰기</button>
+        <button type="button" id="practice-next" hidden>쉬운 문제로</button>
+        <button type="button" id="doctor-finish" hidden>오늘은 여기까지</button>
+        <button type="button" id="festival-finish" hidden>광장으로 들어가기</button>
+        <button type="button" id="practice-reset">다시 시작</button>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

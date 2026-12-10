@@ -1,0 +1,2080 @@
+{
+  "version": 1,
+  "scenes": {
+    "festival": "축제 광장",
+    "post": "종이 우체국",
+    "school": "교실",
+    "clinic": "마을 진료실",
+    "square": "안내소",
+    "stage": "공연 무대",
+    "gate": "입구"
+  },
+  "numbers": {
+    "count-small": [
+      1,
+      5
+    ],
+    "quantity": [
+      1,
+      5
+    ],
+    "count-nine": [
+      1,
+      9
+    ],
+    "add-small": [
+      1,
+      9
+    ],
+    "subtract-small": [
+      1,
+      9
+    ],
+    "tens": [
+      10,
+      19
+    ],
+    "zero": [
+      0,
+      5
+    ]
+  },
+  "koreanScopes": {
+    "letter-open": "나무나비모자바다누가위새우유",
+    "letter-final": "문달별연필깃발책상",
+    "letter-correction": "무뎨무대데대배깃빌깃발볼발별책생책상생상성",
+    "sentence": "문을여는그림별보모자쓰춤추편지박수치낚시하책읽노래는구를기대르무오리받앉에열표"
+  },
+  "subjects": {
+    "count-small": "math",
+    "quantity": "math",
+    "count-nine": "math",
+    "add-small": "math",
+    "subtract-small": "math",
+    "tens": "math",
+    "zero": "math",
+    "letter-open": "korean",
+    "letter-final": "korean",
+    "letter-correction": "korean",
+    "sentence": "korean"
+  },
+  "requires": {
+    "quantity": "count-small",
+    "zero": "count-small",
+    "count-nine": "quantity",
+    "add-small": "count-nine",
+    "subtract-small": "count-nine",
+    "tens": "count-nine",
+    "letter-final": "letter-open",
+    "letter-correction": "letter-final",
+    "sentence": "letter-final"
+  },
+  "questions": [
+    {
+      "id": "count-small-1",
+      "version": 1,
+      "concept": "count-small",
+      "scene": "festival",
+      "group": "festival",
+      "format": "choice",
+      "prompt": "축제 광장에 놓인 종이등은 몇 개인가요?",
+      "choices": [
+        {
+          "id": "c1",
+          "value": 2
+        },
+        {
+          "id": "c2",
+          "value": 3
+        },
+        {
+          "id": "c3",
+          "value": 4
+        }
+      ],
+      "answer": "c2",
+      "hint": "왼쪽에서부터 하나씩 세어 보세요.",
+      "explanation": "종이등 3개가 있어요.",
+      "seconds": 35,
+      "reward": "count-small-1",
+      "status": "published",
+      "operation": "count",
+      "amount": 3,
+      "object": "종이등",
+      "review": {
+        "version": 1,
+        "scope": "prototype",
+        "date": "2026-12-09"
+      }
+    },
+    {
+      "id": "count-small-2",
+      "version": 1,
+      "concept": "count-small",
+      "scene": "post",
+      "group": "post",
+      "format": "choice",
+      "prompt": "종이 우체국에 놓인 편지는 몇 개인가요?",
+      "choices": [
+        {
+          "id": "c1",
+          "value": 5
+        },
+        {
+          "id": "c2",
+          "value": 4
+        },
+        {
+          "id": "c3",
+          "value": 3
+        }
+      ],
+      "answer": "c2",
+      "hint": "왼쪽에서부터 하나씩 세어 보세요.",
+      "explanation": "편지 4개가 있어요.",
+      "seconds": 35,
+      "reward": "count-small-2",
+      "status": "published",
+      "operation": "count",
+      "amount": 4,
+      "object": "편지",
+      "review": {
+        "version": 1,
+        "scope": "prototype",
+        "date": "2026-12-09"
+      }
+    },
+    {
+      "id": "count-small-3",
+      "version": 1,
+      "concept": "count-small",
+      "scene": "school",
+      "group": "school",
+      "format": "choice",
+      "prompt": "교실에 놓인 초대장은 몇 개인가요?",
+      "choices": [
+        {
+          "id": "c1",
+          "value": 3
+        },
+        {
+          "id": "c2",
+          "value": 4
+        },
+        {
+          "id": "c3",
+          "value": 5
+        }
+      ],
+      "answer": "c3",
+      "hint": "왼쪽에서부터 하나씩 세어 보세요.",
+      "explanation": "초대장 5개가 있어요.",
+      "seconds": 35,
+      "reward": "count-small-3",
+      "status": "published",
+      "operation": "count",
+      "amount": 5,
+      "object": "초대장",
+      "review": {
+        "version": 1,
+        "scope": "prototype",
+        "date": "2026-12-09"
+      }
+    },
+    {
+      "id": "quantity-1",
+      "version": 1,
+      "concept": "quantity",
+      "scene": "school",
+      "group": "school",
+      "format": "choice",
+      "prompt": "교실에 놓인 초대장은 몇 개인가요?",
+      "choices": [
+        {
+          "id": "c1",
+          "value": 1
+        },
+        {
+          "id": "c2",
+          "value": 2
+        },
+        {
+          "id": "c3",
+          "value": 3
+        }
+      ],
+      "answer": "c2",
+      "hint": "왼쪽에서부터 하나씩 세어 보세요.",
+      "explanation": "초대장 2개가 있어요.",
+      "seconds": 35,
+      "reward": "quantity-1",
+      "status": "published",
+      "operation": "count",
+      "amount": 2,
+      "object": "초대장",
+      "review": {
+        "version": 1,
+        "scope": "prototype",
+        "date": "2026-12-09"
+      }
+    },
+    {
+      "id": "quantity-2",
+      "version": 1,
+      "concept": "quantity",
+      "scene": "post",
+      "group": "post",
+      "format": "choice",
+      "prompt": "종이 우체국에 놓인 편지는 몇 개인가요?",
+      "choices": [
+        {
+          "id": "c1",
+          "value": 4
+        },
+        {
+          "id": "c2",
+          "value": 3
+        },
+        {
+          "id": "c3",
+          "value": 2
+        }
+      ],
+      "answer": "c2",
+      "hint": "왼쪽에서부터 하나씩 세어 보세요.",
+      "explanation": "편지 3개가 있어요.",
+      "seconds": 35,
+      "reward": "quantity-2",
+      "status": "published",
+      "operation": "count",
+      "amount": 3,
+      "object": "편지",
+      "review": {
+        "version": 1,
+        "scope": "prototype",
+        "date": "2026-12-09"
+      }
+    },
+    {
+      "id": "quantity-3",
+      "version": 1,
+      "concept": "quantity",
+      "scene": "festival",
+      "group": "festival",
+      "format": "choice",
+      "prompt": "축제 광장에 놓인 종이등은 몇 개인가요?",
+      "choices": [
+        {
+          "id": "c1",
+          "value": 3
+        },
+        {
+          "id": "c2",
+          "value": 4
+        },
+        {
+          "id": "c3",
+          "value": 5
+        }
+      ],
+      "answer": "c3",
+      "hint": "왼쪽에서부터 하나씩 세어 보세요.",
+      "explanation": "종이등 5개가 있어요.",
+      "seconds": 35,
+      "reward": "quantity-3",
+      "status": "published",
+      "operation": "count",
+      "amount": 5,
+      "object": "종이등",
+      "review": {
+        "version": 1,
+        "scope": "prototype",
+        "date": "2026-12-09"
+      }
+    },
+    {
+      "id": "count-nine-1",
+      "version": 1,
+      "concept": "count-nine",
+      "scene": "post",
+      "group": "post",
+      "format": "choice",
+      "prompt": "종이 우체국에 놓인 편지는 몇 개인가요?",
+      "choices": [
+        {
+          "id": "c1",
+          "value": 5
+        },
+        {
+          "id": "c2",
+          "value": 6
+        },
+        {
+          "id": "c3",
+          "value": 7
+        }
+      ],
+      "answer": "c2",
+      "hint": "왼쪽에서부터 하나씩 세어 보세요.",
+      "explanation": "편지 6개가 있어요.",
+      "seconds": 35,
+      "reward": "count-nine-1",
+      "status": "published",
+      "operation": "count",
+      "amount": 6,
+      "object": "편지",
+      "review": {
+        "version": 1,
+        "scope": "prototype",
+        "date": "2026-12-09"
+      }
+    },
+    {
+      "id": "count-nine-2",
+      "version": 1,
+      "concept": "count-nine",
+      "scene": "festival",
+      "group": "festival",
+      "format": "choice",
+      "prompt": "축제 광장에 놓인 종이등은 몇 개인가요?",
+      "choices": [
+        {
+          "id": "c1",
+          "value": 8
+        },
+        {
+          "id": "c2",
+          "value": 7
+        },
+        {
+          "id": "c3",
+          "value": 6
+        }
+      ],
+      "answer": "c2",
+      "hint": "왼쪽에서부터 하나씩 세어 보세요.",
+      "explanation": "종이등 7개가 있어요.",
+      "seconds": 35,
+      "reward": "count-nine-2",
+      "status": "published",
+      "operation": "count",
+      "amount": 7,
+      "object": "종이등",
+      "review": {
+        "version": 1,
+        "scope": "prototype",
+        "date": "2026-12-09"
+      }
+    },
+    {
+      "id": "count-nine-3",
+      "version": 1,
+      "concept": "count-nine",
+      "scene": "school",
+      "group": "school",
+      "format": "choice",
+      "prompt": "교실에 놓인 초대장은 몇 개인가요?",
+      "choices": [
+        {
+          "id": "c1",
+          "value": 7
+        },
+        {
+          "id": "c2",
+          "value": 8
+        },
+        {
+          "id": "c3",
+          "value": 9
+        }
+      ],
+      "answer": "c2",
+      "hint": "왼쪽에서부터 하나씩 세어 보세요.",
+      "explanation": "초대장 8개가 있어요.",
+      "seconds": 35,
+      "reward": "count-nine-3",
+      "status": "published",
+      "operation": "count",
+      "amount": 8,
+      "object": "초대장",
+      "review": {
+        "version": 1,
+        "scope": "prototype",
+        "date": "2026-12-09"
+      }
+    },
+    {
+      "id": "count-nine-4",
+      "version": 1,
+      "concept": "count-nine",
+      "scene": "clinic",
+      "group": "clinic",
+      "format": "choice",
+      "prompt": "마을 진료실에 놓인 이름표는 몇 개인가요?",
+      "choices": [
+        {
+          "id": "c1",
+          "value": 9
+        },
+        {
+          "id": "c2",
+          "value": 8
+        },
+        {
+          "id": "c3",
+          "value": 7
+        }
+      ],
+      "answer": "c1",
+      "hint": "왼쪽에서부터 하나씩 세어 보세요.",
+      "explanation": "이름표 9개가 있어요.",
+      "seconds": 35,
+      "reward": "count-nine-4",
+      "status": "published",
+      "operation": "count",
+      "amount": 9,
+      "object": "이름표",
+      "review": {
+        "version": 1,
+        "scope": "prototype",
+        "date": "2026-12-09"
+      }
+    },
+    {
+      "id": "count-nine-5",
+      "version": 1,
+      "concept": "count-nine",
+      "scene": "square",
+      "group": "square",
+      "format": "choice",
+      "prompt": "안내소에 놓인 안내표는 몇 개인가요?",
+      "choices": [
+        {
+          "id": "c1",
+          "value": 5
+        },
+        {
+          "id": "c2",
+          "value": 6
+        },
+        {
+          "id": "c3",
+          "value": 7
+        }
+      ],
+      "answer": "c2",
+      "hint": "왼쪽에서부터 하나씩 세어 보세요.",
+      "explanation": "안내표 6개가 있어요.",
+      "seconds": 35,
+      "reward": "count-nine-5",
+      "status": "published",
+      "operation": "count",
+      "amount": 6,
+      "object": "안내표",
+      "review": {
+        "version": 1,
+        "scope": "prototype",
+        "date": "2026-12-09"
+      }
+    },
+    {
+      "id": "count-nine-6",
+      "version": 1,
+      "concept": "count-nine",
+      "scene": "post",
+      "group": "post",
+      "format": "choice",
+      "prompt": "종이 우체국에 놓인 종이배는 몇 개인가요?",
+      "choices": [
+        {
+          "id": "c1",
+          "value": 9
+        },
+        {
+          "id": "c2",
+          "value": 8
+        },
+        {
+          "id": "c3",
+          "value": 7
+        }
+      ],
+      "answer": "c2",
+      "hint": "왼쪽에서부터 하나씩 세어 보세요.",
+      "explanation": "종이배 8개가 있어요.",
+      "seconds": 35,
+      "reward": "count-nine-6",
+      "status": "published",
+      "operation": "count",
+      "amount": 8,
+      "object": "종이배",
+      "review": {
+        "version": 1,
+        "scope": "prototype",
+        "date": "2026-12-09"
+      }
+    },
+    {
+      "id": "add-small-1",
+      "version": 1,
+      "concept": "add-small",
+      "scene": "post",
+      "group": "post",
+      "format": "choice",
+      "prompt": "편지 3개와 2개를 한곳에 모아요. 모두 몇 개인가요?",
+      "choices": [
+        {
+          "id": "c1",
+          "value": 6
+        },
+        {
+          "id": "c2",
+          "value": 4
+        },
+        {
+          "id": "c3",
+          "value": 5
+        }
+      ],
+      "answer": "c3",
+      "hint": "첫 묶음을 센 뒤 두 번째 묶음도 이어서 세어 보세요.",
+      "explanation": "3개와 2개를 모으면 5개예요.",
+      "seconds": 35,
+      "reward": "add-small-1",
+      "status": "published",
+      "operation": "add",
+      "left": 3,
+      "right": 2,
+      "object": "편지",
+      "review": {
+        "version": 1,
+        "scope": "prototype",
+        "date": "2026-12-09"
+      }
+    },
+    {
+      "id": "add-small-2",
+      "version": 1,
+      "concept": "add-small",
+      "scene": "school",
+      "group": "school",
+      "format": "choice",
+      "prompt": "초대장 2개와 2개를 한곳에 모아요. 모두 몇 개인가요?",
+      "choices": [
+        {
+          "id": "c1",
+          "value": 5
+        },
+        {
+          "id": "c2",
+          "value": 3
+        },
+        {
+          "id": "c3",
+          "value": 4
+        }
+      ],
+      "answer": "c3",
+      "hint": "첫 묶음을 센 뒤 두 번째 묶음도 이어서 세어 보세요.",
+      "explanation": "2개와 2개를 모으면 4개예요.",
+      "seconds": 35,
+      "reward": "add-small-2",
+      "status": "published",
+      "operation": "add",
+      "left": 2,
+      "right": 2,
+      "object": "초대장",
+      "review": {
+        "version": 1,
+        "scope": "prototype",
+        "date": "2026-12-09"
+      }
+    },
+    {
+      "id": "add-small-3",
+      "version": 1,
+      "concept": "add-small",
+      "scene": "festival",
+      "group": "festival",
+      "format": "choice",
+      "prompt": "종이등 4개와 3개를 한곳에 모아요. 모두 몇 개인가요?",
+      "choices": [
+        {
+          "id": "c1",
+          "value": 8
+        },
+        {
+          "id": "c2",
+          "value": 6
+        },
+        {
+          "id": "c3",
+          "value": 7
+        }
+      ],
+      "answer": "c3",
+      "hint": "첫 묶음을 센 뒤 두 번째 묶음도 이어서 세어 보세요.",
+      "explanation": "4개와 3개를 모으면 7개예요.",
+      "seconds": 35,
+      "reward": "add-small-3",
+      "status": "published",
+      "operation": "add",
+      "left": 4,
+      "right": 3,
+      "object": "종이등",
+      "review": {
+        "version": 1,
+        "scope": "prototype",
+        "date": "2026-12-09"
+      }
+    },
+    {
+      "id": "lantern-subtract-four",
+      "version": 1,
+      "concept": "subtract-small",
+      "scene": "festival",
+      "group": "festival",
+      "format": "four-choice",
+      "prompt": "종이등 9개 중 3개를 길에 달았어요. 몇 개 남았나요?",
+      "choices": [
+        {
+          "id": "c1",
+          "value": 3
+        },
+        {
+          "id": "c2",
+          "value": 5
+        },
+        {
+          "id": "c3",
+          "value": 6
+        },
+        {
+          "id": "c4",
+          "value": 9
+        }
+      ],
+      "answer": "c3",
+      "hint": "옮긴 물건은 빼고 남은 쪽만 세어 보세요.",
+      "explanation": "9개 중 3개를 옮기면 6개가 남아요.",
+      "seconds": 35,
+      "reward": "teacher-main",
+      "status": "published",
+      "operation": "subtract",
+      "amount": 9,
+      "moved": 3,
+      "object": "종이등",
+      "review": {
+        "version": 1,
+        "scope": "prototype",
+        "date": "2026-12-09"
+      }
+    },
+    {
+      "id": "subtract-small-2",
+      "version": 1,
+      "concept": "subtract-small",
+      "scene": "clinic",
+      "group": "clinic",
+      "format": "choice",
+      "prompt": "이름표 8개 중 2개를 옮겼어요. 몇 개 남았나요?",
+      "choices": [
+        {
+          "id": "c1",
+          "value": 2
+        },
+        {
+          "id": "c2",
+          "value": 6
+        },
+        {
+          "id": "c3",
+          "value": 7
+        }
+      ],
+      "answer": "c2",
+      "hint": "옮긴 물건은 빼고 남은 쪽만 세어 보세요.",
+      "explanation": "8개 중 2개를 옮기면 6개가 남아요.",
+      "seconds": 35,
+      "reward": "doctor-main",
+      "status": "published",
+      "operation": "subtract",
+      "amount": 8,
+      "moved": 2,
+      "object": "이름표",
+      "review": {
+        "version": 1,
+        "scope": "prototype",
+        "date": "2026-12-09"
+      }
+    },
+    {
+      "id": "subtract-small-3",
+      "version": 1,
+      "concept": "subtract-small",
+      "scene": "square",
+      "group": "square",
+      "format": "choice",
+      "prompt": "안내표 7개 중 2개를 옮겼어요. 몇 개 남았나요?",
+      "choices": [
+        {
+          "id": "c1",
+          "value": 4
+        },
+        {
+          "id": "c2",
+          "value": 5
+        },
+        {
+          "id": "c3",
+          "value": 7
+        }
+      ],
+      "answer": "c2",
+      "hint": "옮긴 물건은 빼고 남은 쪽만 세어 보세요.",
+      "explanation": "7개 중 2개를 옮기면 5개가 남아요.",
+      "seconds": 35,
+      "reward": "subtract-small-3",
+      "status": "published",
+      "operation": "subtract",
+      "amount": 7,
+      "moved": 2,
+      "object": "안내표",
+      "review": {
+        "version": 1,
+        "scope": "prototype",
+        "date": "2026-12-09"
+      }
+    },
+    {
+      "id": "subtract-small-4",
+      "version": 1,
+      "concept": "subtract-small",
+      "scene": "school",
+      "group": "school",
+      "format": "choice",
+      "prompt": "초대장 6개 중 2개를 옮겼어요. 몇 개 남았나요?",
+      "choices": [
+        {
+          "id": "c1",
+          "value": 4
+        },
+        {
+          "id": "c2",
+          "value": 5
+        },
+        {
+          "id": "c3",
+          "value": 6
+        }
+      ],
+      "answer": "c1",
+      "hint": "옮긴 물건은 빼고 남은 쪽만 세어 보세요.",
+      "explanation": "6개 중 2개를 옮기면 4개가 남아요.",
+      "seconds": 35,
+      "reward": "subtract-small-4",
+      "status": "published",
+      "operation": "subtract",
+      "amount": 6,
+      "moved": 2,
+      "object": "초대장",
+      "review": {
+        "version": 1,
+        "scope": "prototype",
+        "date": "2026-12-09"
+      }
+    },
+    {
+      "id": "subtract-small-5",
+      "version": 1,
+      "concept": "subtract-small",
+      "scene": "post",
+      "group": "post",
+      "format": "choice",
+      "prompt": "편지 5개 중 1개를 옮겼어요. 몇 개 남았나요?",
+      "choices": [
+        {
+          "id": "c1",
+          "value": 3
+        },
+        {
+          "id": "c2",
+          "value": 4
+        },
+        {
+          "id": "c3",
+          "value": 5
+        }
+      ],
+      "answer": "c2",
+      "hint": "옮긴 물건은 빼고 남은 쪽만 세어 보세요.",
+      "explanation": "5개 중 1개를 옮기면 4개가 남아요.",
+      "seconds": 35,
+      "reward": "subtract-small-5",
+      "status": "published",
+      "operation": "subtract",
+      "amount": 5,
+      "moved": 1,
+      "object": "편지",
+      "review": {
+        "version": 1,
+        "scope": "prototype",
+        "date": "2026-12-09"
+      }
+    },
+    {
+      "id": "subtract-small-6",
+      "version": 1,
+      "concept": "subtract-small",
+      "scene": "festival",
+      "group": "festival",
+      "format": "choice",
+      "prompt": "종이 조각 8개 중 3개를 옮겼어요. 몇 개 남았나요?",
+      "choices": [
+        {
+          "id": "c1",
+          "value": 3
+        },
+        {
+          "id": "c2",
+          "value": 5
+        },
+        {
+          "id": "c3",
+          "value": 8
+        }
+      ],
+      "answer": "c2",
+      "hint": "옮긴 물건은 빼고 남은 쪽만 세어 보세요.",
+      "explanation": "8개 중 3개를 옮기면 5개가 남아요.",
+      "seconds": 35,
+      "reward": "subtract-small-6",
+      "status": "published",
+      "operation": "subtract",
+      "amount": 8,
+      "moved": 3,
+      "object": "종이 조각",
+      "review": {
+        "version": 1,
+        "scope": "prototype",
+        "date": "2026-12-09"
+      }
+    },
+    {
+      "id": "tens-1",
+      "version": 1,
+      "concept": "tens",
+      "scene": "post",
+      "group": "post",
+      "format": "choice",
+      "prompt": "편지 열 개 묶음 하나와 낱개 3개예요. 모두 몇 개인가요?",
+      "choices": [
+        {
+          "id": "c1",
+          "value": 14
+        },
+        {
+          "id": "c2",
+          "value": 13
+        },
+        {
+          "id": "c3",
+          "value": 12
+        }
+      ],
+      "answer": "c2",
+      "hint": "열 개 묶음을 10부터 세고 낱개를 이어 세어요.",
+      "explanation": "10개와 3개를 합하면 13개예요.",
+      "seconds": 35,
+      "reward": "tens-1",
+      "status": "published",
+      "operation": "tens",
+      "units": 3,
+      "object": "편지",
+      "review": {
+        "version": 1,
+        "scope": "prototype",
+        "date": "2026-12-09"
+      }
+    },
+    {
+      "id": "tens-2",
+      "version": 1,
+      "concept": "tens",
+      "scene": "school",
+      "group": "school",
+      "format": "choice",
+      "prompt": "초대장 열 개 묶음 하나와 낱개 5개예요. 모두 몇 개인가요?",
+      "choices": [
+        {
+          "id": "c1",
+          "value": 16
+        },
+        {
+          "id": "c2",
+          "value": 15
+        },
+        {
+          "id": "c3",
+          "value": 14
+        }
+      ],
+      "answer": "c2",
+      "hint": "열 개 묶음을 10부터 세고 낱개를 이어 세어요.",
+      "explanation": "10개와 5개를 합하면 15개예요.",
+      "seconds": 35,
+      "reward": "tens-2",
+      "status": "published",
+      "operation": "tens",
+      "units": 5,
+      "object": "초대장",
+      "review": {
+        "version": 1,
+        "scope": "prototype",
+        "date": "2026-12-09"
+      }
+    },
+    {
+      "id": "tens-3",
+      "version": 1,
+      "concept": "tens",
+      "scene": "square",
+      "group": "square",
+      "format": "choice",
+      "prompt": "안내표 열 개 묶음 하나와 낱개 1개예요. 모두 몇 개인가요?",
+      "choices": [
+        {
+          "id": "c1",
+          "value": 12
+        },
+        {
+          "id": "c2",
+          "value": 11
+        },
+        {
+          "id": "c3",
+          "value": 10
+        }
+      ],
+      "answer": "c2",
+      "hint": "열 개 묶음을 10부터 세고 낱개를 이어 세어요.",
+      "explanation": "10개와 1개를 합하면 11개예요.",
+      "seconds": 35,
+      "reward": "tens-3",
+      "status": "published",
+      "operation": "tens",
+      "units": 1,
+      "object": "안내표",
+      "review": {
+        "version": 1,
+        "scope": "prototype",
+        "date": "2026-12-09"
+      }
+    },
+    {
+      "id": "zero-1",
+      "version": 1,
+      "concept": "zero",
+      "scene": "festival",
+      "group": "festival",
+      "format": "choice",
+      "prompt": "종이등을 다 꺼냈어요. 빈 상자에는 몇 개 있나요?",
+      "choices": [
+        {
+          "id": "c1",
+          "value": 1
+        },
+        {
+          "id": "c2",
+          "value": 0
+        },
+        {
+          "id": "c3",
+          "value": 2
+        }
+      ],
+      "answer": "c2",
+      "hint": "상자 안에 남은 것이 있는지 살펴보세요.",
+      "explanation": "하나도 없으면 0개예요.",
+      "seconds": 35,
+      "reward": "zero-1",
+      "status": "published",
+      "operation": "count",
+      "amount": 0,
+      "object": "종이등",
+      "review": {
+        "version": 1,
+        "scope": "prototype",
+        "date": "2026-12-09"
+      }
+    },
+    {
+      "id": "letter-open-1",
+      "version": 1,
+      "concept": "letter-open",
+      "scene": "post",
+      "group": "post",
+      "format": "choice",
+      "prompt": "그림과 설명에 맞는 낱말을 고르세요.",
+      "choices": [
+        {
+          "id": "c1",
+          "value": "나무"
+        },
+        {
+          "id": "c2",
+          "value": "나비"
+        },
+        {
+          "id": "c3",
+          "value": "모자"
+        }
+      ],
+      "answer": "c1",
+      "hint": "낱말의 두 글자를 천천히 이어 읽어 보세요.",
+      "explanation": "‘나무’라고 읽어요.",
+      "seconds": 35,
+      "reward": "letter-open-1",
+      "status": "published",
+      "clue": "잎과 가지가 있고 땅에 뿌리를 내려요.",
+      "icon": "🌳",
+      "review": {
+        "version": 1,
+        "scope": "prototype",
+        "date": "2026-12-09"
+      }
+    },
+    {
+      "id": "letter-open-2",
+      "version": 1,
+      "concept": "letter-open",
+      "scene": "school",
+      "group": "school",
+      "format": "choice",
+      "prompt": "그림과 설명에 맞는 낱말을 고르세요.",
+      "choices": [
+        {
+          "id": "c1",
+          "value": "바다"
+        },
+        {
+          "id": "c2",
+          "value": "모자"
+        },
+        {
+          "id": "c3",
+          "value": "나무"
+        }
+      ],
+      "answer": "c2",
+      "hint": "낱말의 두 글자를 천천히 이어 읽어 보세요.",
+      "explanation": "‘모자’라고 읽어요.",
+      "seconds": 35,
+      "reward": "letter-open-2",
+      "status": "published",
+      "clue": "머리에 써요.",
+      "icon": "🧢",
+      "review": {
+        "version": 1,
+        "scope": "prototype",
+        "date": "2026-12-09"
+      }
+    },
+    {
+      "id": "letter-open-3",
+      "version": 1,
+      "concept": "letter-open",
+      "scene": "stage",
+      "group": "stage",
+      "format": "choice",
+      "prompt": "그림과 설명에 맞는 낱말을 고르세요.",
+      "choices": [
+        {
+          "id": "c1",
+          "value": "모자"
+        },
+        {
+          "id": "c2",
+          "value": "바다"
+        },
+        {
+          "id": "c3",
+          "value": "나비"
+        }
+      ],
+      "answer": "c3",
+      "hint": "낱말의 두 글자를 천천히 이어 읽어 보세요.",
+      "explanation": "‘나비’라고 읽어요.",
+      "seconds": 35,
+      "reward": "letter-open-3",
+      "status": "published",
+      "clue": "꽃에 날아오는 곤충이에요.",
+      "icon": "🦋",
+      "review": {
+        "version": 1,
+        "scope": "prototype",
+        "date": "2026-12-09"
+      }
+    },
+    {
+      "id": "letter-final-1",
+      "version": 1,
+      "concept": "letter-final",
+      "scene": "gate",
+      "group": "gate",
+      "format": "choice",
+      "prompt": "그림과 설명에 맞는 낱말을 고르세요.",
+      "choices": [
+        {
+          "id": "c1",
+          "value": "문"
+        },
+        {
+          "id": "c2",
+          "value": "달"
+        },
+        {
+          "id": "c3",
+          "value": "별"
+        }
+      ],
+      "answer": "c1",
+      "hint": "낱말을 읽을 때 글자 아래의 받침도 살펴보세요.",
+      "explanation": "‘문’라고 읽어요.",
+      "seconds": 35,
+      "reward": "letter-final-1",
+      "status": "published",
+      "clue": "열고 닫으며 지나가는 곳이에요.",
+      "icon": "🚪",
+      "review": {
+        "version": 1,
+        "scope": "prototype",
+        "date": "2026-12-09"
+      }
+    },
+    {
+      "id": "letter-final-2",
+      "version": 1,
+      "concept": "letter-final",
+      "scene": "stage",
+      "group": "stage",
+      "format": "choice",
+      "prompt": "그림과 설명에 맞는 낱말을 고르세요.",
+      "choices": [
+        {
+          "id": "c1",
+          "value": "별"
+        },
+        {
+          "id": "c2",
+          "value": "달"
+        },
+        {
+          "id": "c3",
+          "value": "문"
+        }
+      ],
+      "answer": "c2",
+      "hint": "낱말을 읽을 때 글자 아래의 받침도 살펴보세요.",
+      "explanation": "‘달’라고 읽어요.",
+      "seconds": 35,
+      "reward": "letter-final-2",
+      "status": "published",
+      "clue": "밤하늘에 떠요. 둥글거나 초승달 모양이에요.",
+      "icon": "🌙",
+      "review": {
+        "version": 1,
+        "scope": "prototype",
+        "date": "2026-12-09"
+      }
+    },
+    {
+      "id": "letter-final-3",
+      "version": 1,
+      "concept": "letter-final",
+      "scene": "square",
+      "group": "square",
+      "format": "choice",
+      "prompt": "그림과 설명에 맞는 낱말을 고르세요.",
+      "choices": [
+        {
+          "id": "c1",
+          "value": "달"
+        },
+        {
+          "id": "c2",
+          "value": "문"
+        },
+        {
+          "id": "c3",
+          "value": "별"
+        }
+      ],
+      "answer": "c3",
+      "hint": "낱말을 읽을 때 글자 아래의 받침도 살펴보세요.",
+      "explanation": "‘별’라고 읽어요.",
+      "seconds": 35,
+      "reward": "letter-final-3",
+      "status": "published",
+      "clue": "밤하늘에서 작게 반짝여요.",
+      "icon": "⭐",
+      "review": {
+        "version": 1,
+        "scope": "prototype",
+        "date": "2026-12-09"
+      }
+    },
+    {
+      "id": "letter-final-4",
+      "version": 1,
+      "concept": "letter-final",
+      "scene": "school",
+      "group": "school",
+      "format": "choice",
+      "prompt": "그림과 설명에 맞는 낱말을 고르세요.",
+      "choices": [
+        {
+          "id": "c1",
+          "value": "연필"
+        },
+        {
+          "id": "c2",
+          "value": "문"
+        },
+        {
+          "id": "c3",
+          "value": "깃발"
+        }
+      ],
+      "answer": "c1",
+      "hint": "낱말을 읽을 때 글자 아래의 받침도 살펴보세요.",
+      "explanation": "‘연필’라고 읽어요.",
+      "seconds": 35,
+      "reward": "letter-final-4",
+      "status": "published",
+      "clue": "종이에 글씨를 쓰는 도구예요.",
+      "icon": "✏️",
+      "review": {
+        "version": 1,
+        "scope": "prototype",
+        "date": "2026-12-09"
+      }
+    },
+    {
+      "id": "letter-final-5",
+      "version": 1,
+      "concept": "letter-final",
+      "scene": "gate",
+      "group": "gate",
+      "format": "choice",
+      "prompt": "그림과 설명에 맞는 낱말을 고르세요.",
+      "choices": [
+        {
+          "id": "c1",
+          "value": "연필"
+        },
+        {
+          "id": "c2",
+          "value": "깃발"
+        },
+        {
+          "id": "c3",
+          "value": "별"
+        }
+      ],
+      "answer": "c2",
+      "hint": "낱말을 읽을 때 글자 아래의 받침도 살펴보세요.",
+      "explanation": "‘깃발’라고 읽어요.",
+      "seconds": 35,
+      "reward": "letter-final-5",
+      "status": "published",
+      "clue": "장대에 달아 바람에 펄럭여요.",
+      "icon": "🚩",
+      "review": {
+        "version": 1,
+        "scope": "prototype",
+        "date": "2026-12-09"
+      }
+    },
+    {
+      "id": "letter-final-6",
+      "version": 1,
+      "concept": "letter-final",
+      "scene": "post",
+      "group": "post",
+      "format": "choice",
+      "prompt": "그림과 설명에 맞는 낱말을 고르세요.",
+      "choices": [
+        {
+          "id": "c1",
+          "value": "연필"
+        },
+        {
+          "id": "c2",
+          "value": "별"
+        },
+        {
+          "id": "c3",
+          "value": "책상"
+        }
+      ],
+      "answer": "c3",
+      "hint": "낱말을 읽을 때 글자 아래의 받침도 살펴보세요.",
+      "explanation": "‘책상’라고 읽어요.",
+      "seconds": 35,
+      "reward": "letter-final-6",
+      "status": "published",
+      "clue": "위에서 종이나 물건을 올려 놓는 넓은 가구예요.",
+      "review": {
+        "version": 1,
+        "scope": "prototype",
+        "date": "2026-12-09"
+      }
+    },
+    {
+      "id": "letter-correction-stage",
+      "version": 1,
+      "concept": "letter-correction",
+      "scene": "stage",
+      "group": "stage",
+      "format": "correction",
+      "prompt": "친구들이 광장에 모여요. 무뎨에서 노래를 불러요.",
+      "choices": [
+        {
+          "id": "c1",
+          "value": "데"
+        },
+        {
+          "id": "c2",
+          "value": "대"
+        },
+        {
+          "id": "c3",
+          "value": "배"
+        }
+      ],
+      "answer": "c2",
+      "hint": "그림을 보고 낱말을 소리 내거나 마음속으로 한 번 더 읽어 보세요.",
+      "explanation": "친구들이 광장에 모여요. 무대에서 노래를 불러요.",
+      "seconds": 35,
+      "reward": "letter-correction-stage",
+      "status": "published",
+      "word": "무뎨",
+      "position": 1,
+      "correctWord": "무대",
+      "clue": "친구들이 올라가 공연하는 곳이에요.",
+      "icon": "🎭",
+      "review": {
+        "version": 1,
+        "scope": "prototype",
+        "date": "2026-12-09"
+      }
+    },
+    {
+      "id": "letter-correction-flag",
+      "version": 1,
+      "concept": "letter-correction",
+      "scene": "gate",
+      "group": "gate",
+      "format": "correction",
+      "prompt": "문 앞에 종이 깃빌을 달아요.",
+      "choices": [
+        {
+          "id": "c1",
+          "value": "볼"
+        },
+        {
+          "id": "c2",
+          "value": "발"
+        },
+        {
+          "id": "c3",
+          "value": "별"
+        }
+      ],
+      "answer": "c2",
+      "hint": "그림을 보고 낱말을 소리 내거나 마음속으로 한 번 더 읽어 보세요.",
+      "explanation": "문 앞에 종이 깃발을 달아요.",
+      "seconds": 35,
+      "reward": "letter-correction-flag",
+      "status": "published",
+      "word": "깃빌",
+      "position": 1,
+      "correctWord": "깃발",
+      "clue": "장대 끝에서 바람에 펄럭이는 물건이에요.",
+      "icon": "🚩",
+      "review": {
+        "version": 1,
+        "scope": "prototype",
+        "date": "2026-12-09"
+      }
+    },
+    {
+      "id": "letter-correction-desk",
+      "version": 1,
+      "concept": "letter-correction",
+      "scene": "school",
+      "group": "school",
+      "format": "correction",
+      "prompt": "종이 초대장을 책생에 놓아요.",
+      "choices": [
+        {
+          "id": "c1",
+          "value": "생"
+        },
+        {
+          "id": "c2",
+          "value": "상"
+        },
+        {
+          "id": "c3",
+          "value": "성"
+        }
+      ],
+      "answer": "c2",
+      "hint": "그림을 보고 낱말을 소리 내거나 마음속으로 한 번 더 읽어 보세요.",
+      "explanation": "종이 초대장을 책상에 놓아요.",
+      "seconds": 35,
+      "reward": "letter-correction-desk",
+      "status": "published",
+      "word": "책생",
+      "position": 1,
+      "correctWord": "책상",
+      "clue": "책이나 종이를 위에 올려 두는 가구예요.",
+      "review": {
+        "version": 1,
+        "scope": "prototype",
+        "date": "2026-12-09"
+      }
+    },
+    {
+      "id": "sentence-1",
+      "version": 1,
+      "concept": "sentence",
+      "scene": "gate",
+      "group": "gate",
+      "format": "choice",
+      "prompt": "친구가 문을 열어요.",
+      "choices": [
+        {
+          "id": "c1",
+          "value": "문을 여는 그림"
+        },
+        {
+          "id": "c2",
+          "value": "별을 보는 그림"
+        },
+        {
+          "id": "c3",
+          "value": "모자를 쓰는 그림"
+        }
+      ],
+      "answer": "c1",
+      "hint": "문장에서 친구가 하는 일을 찾아보세요.",
+      "explanation": "‘친구가 문을 열어요.’와 ‘문을 여는 그림’이 이어져요.",
+      "seconds": 35,
+      "reward": "sentence-1",
+      "status": "published",
+      "icon": "🚪",
+      "review": {
+        "version": 1,
+        "scope": "prototype",
+        "date": "2026-12-09"
+      },
+      "choiceArt": [
+        "🚪",
+        "⭐",
+        "🧢"
+      ]
+    },
+    {
+      "id": "sentence-2",
+      "version": 1,
+      "concept": "sentence",
+      "scene": "post",
+      "group": "post",
+      "format": "choice",
+      "prompt": "친구가 편지를 써요.",
+      "choices": [
+        {
+          "id": "c1",
+          "value": "춤추는 그림"
+        },
+        {
+          "id": "c2",
+          "value": "편지를 쓰는 그림"
+        },
+        {
+          "id": "c3",
+          "value": "박수치는 그림"
+        }
+      ],
+      "answer": "c2",
+      "hint": "문장에서 친구가 하는 일을 찾아보세요.",
+      "explanation": "‘친구가 편지를 써요.’와 ‘편지를 쓰는 그림’이 이어져요.",
+      "seconds": 35,
+      "reward": "sentence-2",
+      "status": "published",
+      "icon": "✉️",
+      "review": {
+        "version": 1,
+        "scope": "prototype",
+        "date": "2026-12-09"
+      },
+      "choiceArt": [
+        "💃",
+        "✉️",
+        "👏"
+      ]
+    },
+    {
+      "id": "sentence-3",
+      "version": 1,
+      "concept": "sentence",
+      "scene": "stage",
+      "group": "stage",
+      "format": "choice",
+      "prompt": "친구가 무대에서 노래해요.",
+      "choices": [
+        {
+          "id": "c1",
+          "value": "낚시하는 그림"
+        },
+        {
+          "id": "c2",
+          "value": "책을 읽는 그림"
+        },
+        {
+          "id": "c3",
+          "value": "노래하는 그림"
+        }
+      ],
+      "answer": "c3",
+      "hint": "문장에서 친구가 하는 일을 찾아보세요.",
+      "explanation": "‘친구가 무대에서 노래해요.’와 ‘노래하는 그림’이 이어져요.",
+      "seconds": 35,
+      "reward": "sentence-3",
+      "status": "published",
+      "icon": "🎤",
+      "review": {
+        "version": 1,
+        "scope": "prototype",
+        "date": "2026-12-09"
+      },
+      "choiceArt": [
+        "🎣",
+        "📖",
+        "🎤"
+      ]
+    },
+    {
+      "id": "quantity-4",
+      "version": 1,
+      "concept": "quantity",
+      "scene": "clinic",
+      "group": "clinic",
+      "format": "choice",
+      "prompt": "이름표 묶음에 붙일 숫자를 고르세요.",
+      "choices": [
+        {
+          "id": "c1",
+          "value": 3
+        },
+        {
+          "id": "c2",
+          "value": 4
+        },
+        {
+          "id": "c3",
+          "value": 5
+        }
+      ],
+      "answer": "c2",
+      "hint": "한 장을 두 번 세지 않도록 차례대로 짚어 보세요.",
+      "explanation": "이 묶음에는 4개가 있어요.",
+      "seconds": 35,
+      "reward": "quantity-4",
+      "status": "published",
+      "review": {
+        "version": 1,
+        "scope": "prototype",
+        "date": "2026-12-09"
+      },
+      "operation": "count",
+      "amount": 4,
+      "object": "이름표"
+    },
+    {
+      "id": "quantity-5",
+      "version": 1,
+      "concept": "quantity",
+      "scene": "square",
+      "group": "square",
+      "format": "choice",
+      "prompt": "안내표 묶음에 붙일 숫자를 고르세요.",
+      "choices": [
+        {
+          "id": "c1",
+          "value": 1
+        },
+        {
+          "id": "c2",
+          "value": 2
+        },
+        {
+          "id": "c3",
+          "value": 3
+        }
+      ],
+      "answer": "c1",
+      "hint": "한 장을 두 번 세지 않도록 차례대로 짚어 보세요.",
+      "explanation": "이 묶음에는 1개가 있어요.",
+      "seconds": 35,
+      "reward": "quantity-5",
+      "status": "published",
+      "review": {
+        "version": 1,
+        "scope": "prototype",
+        "date": "2026-12-09"
+      },
+      "operation": "count",
+      "amount": 1,
+      "object": "안내표"
+    },
+    {
+      "id": "quantity-6",
+      "version": 1,
+      "concept": "quantity",
+      "scene": "stage",
+      "group": "stage",
+      "format": "choice",
+      "prompt": "종이 별 묶음에 붙일 숫자를 고르세요.",
+      "choices": [
+        {
+          "id": "c1",
+          "value": 1
+        },
+        {
+          "id": "c2",
+          "value": 2
+        },
+        {
+          "id": "c3",
+          "value": 3
+        }
+      ],
+      "answer": "c2",
+      "hint": "한 장을 두 번 세지 않도록 차례대로 짚어 보세요.",
+      "explanation": "이 묶음에는 2개가 있어요.",
+      "seconds": 35,
+      "reward": "quantity-6",
+      "status": "published",
+      "review": {
+        "version": 1,
+        "scope": "prototype",
+        "date": "2026-12-09"
+      },
+      "operation": "count",
+      "amount": 2,
+      "object": "종이 별"
+    },
+    {
+      "id": "quantity-7",
+      "version": 1,
+      "concept": "quantity",
+      "scene": "festival",
+      "group": "festival",
+      "format": "choice",
+      "prompt": "표 묶음에 붙일 숫자를 고르세요.",
+      "choices": [
+        {
+          "id": "c1",
+          "value": 3
+        },
+        {
+          "id": "c2",
+          "value": 4
+        },
+        {
+          "id": "c3",
+          "value": 5
+        }
+      ],
+      "answer": "c2",
+      "hint": "한 장을 두 번 세지 않도록 차례대로 짚어 보세요.",
+      "explanation": "이 묶음에는 4개가 있어요.",
+      "seconds": 35,
+      "reward": "quantity-7",
+      "status": "published",
+      "review": {
+        "version": 1,
+        "scope": "prototype",
+        "date": "2026-12-09"
+      },
+      "operation": "count",
+      "amount": 4,
+      "object": "표"
+    },
+    {
+      "id": "quantity-8",
+      "version": 1,
+      "concept": "quantity",
+      "scene": "post",
+      "group": "post",
+      "format": "choice",
+      "prompt": "종이 조각 묶음에 붙일 숫자를 고르세요.",
+      "choices": [
+        {
+          "id": "c1",
+          "value": 3
+        },
+        {
+          "id": "c2",
+          "value": 4
+        },
+        {
+          "id": "c3",
+          "value": 5
+        }
+      ],
+      "answer": "c3",
+      "hint": "한 장을 두 번 세지 않도록 차례대로 짚어 보세요.",
+      "explanation": "이 묶음에는 5개가 있어요.",
+      "seconds": 35,
+      "reward": "quantity-8",
+      "status": "published",
+      "review": {
+        "version": 1,
+        "scope": "prototype",
+        "date": "2026-12-09"
+      },
+      "operation": "count",
+      "amount": 5,
+      "object": "종이 조각"
+    },
+    {
+      "id": "count-nine-7",
+      "version": 1,
+      "concept": "count-nine",
+      "scene": "school",
+      "group": "school",
+      "format": "choice",
+      "prompt": "종이 조각 6개와 8개 중 어느 쪽이 더 많나요?",
+      "choices": [
+        {
+          "id": "c1",
+          "value": 6
+        },
+        {
+          "id": "c2",
+          "value": 8
+        },
+        {
+          "id": "c3",
+          "value": 5
+        }
+      ],
+      "answer": "c2",
+      "hint": "두 묶음의 개수를 하나씩 세어 비교해 보세요.",
+      "explanation": "8개가 더 많아요.",
+      "seconds": 35,
+      "reward": "count-nine-7",
+      "status": "published",
+      "review": {
+        "version": 1,
+        "scope": "prototype",
+        "date": "2026-12-09"
+      },
+      "operation": "compare",
+      "left": 6,
+      "right": 8,
+      "object": "종이 조각"
+    },
+    {
+      "id": "count-nine-8",
+      "version": 1,
+      "concept": "count-nine",
+      "scene": "gate",
+      "group": "gate",
+      "format": "choice",
+      "prompt": "종이 조각 9개와 7개 중 어느 쪽이 더 많나요?",
+      "choices": [
+        {
+          "id": "c1",
+          "value": 9
+        },
+        {
+          "id": "c2",
+          "value": 7
+        },
+        {
+          "id": "c3",
+          "value": 5
+        }
+      ],
+      "answer": "c1",
+      "hint": "두 묶음의 개수를 하나씩 세어 비교해 보세요.",
+      "explanation": "9개가 더 많아요.",
+      "seconds": 35,
+      "reward": "count-nine-8",
+      "status": "published",
+      "review": {
+        "version": 1,
+        "scope": "prototype",
+        "date": "2026-12-09"
+      },
+      "operation": "compare",
+      "left": 9,
+      "right": 7,
+      "object": "종이 조각"
+    },
+    {
+      "id": "letter-open-4",
+      "version": 1,
+      "concept": "letter-open",
+      "scene": "square",
+      "group": "square",
+      "format": "choice",
+      "prompt": "그림과 설명에 맞는 낱말을 고르세요.",
+      "choices": [
+        {
+          "id": "c1",
+          "value": "나무"
+        },
+        {
+          "id": "c2",
+          "value": "바다"
+        },
+        {
+          "id": "c3",
+          "value": "모자"
+        }
+      ],
+      "answer": "c2",
+      "hint": "낱말의 두 글자를 이어 읽어 보세요.",
+      "explanation": "‘바다’라고 읽어요.",
+      "seconds": 35,
+      "reward": "letter-open-4",
+      "status": "published",
+      "review": {
+        "version": 1,
+        "scope": "prototype",
+        "date": "2026-12-09"
+      },
+      "clue": "파도가 밀려오고 물이 넓게 펼쳐져요.",
+      "icon": "🌊"
+    },
+    {
+      "id": "letter-open-5",
+      "version": 1,
+      "concept": "letter-open",
+      "scene": "clinic",
+      "group": "clinic",
+      "format": "choice",
+      "prompt": "그림과 설명에 맞는 낱말을 고르세요.",
+      "choices": [
+        {
+          "id": "c1",
+          "value": "나비"
+        },
+        {
+          "id": "c2",
+          "value": "비누"
+        },
+        {
+          "id": "c3",
+          "value": "모자"
+        }
+      ],
+      "answer": "c2",
+      "hint": "낱말의 두 글자를 이어 읽어 보세요.",
+      "explanation": "‘비누’라고 읽어요.",
+      "seconds": 35,
+      "reward": "letter-open-5",
+      "status": "published",
+      "review": {
+        "version": 1,
+        "scope": "prototype",
+        "date": "2026-12-09"
+      },
+      "clue": "손을 씻을 때 거품을 내요.",
+      "icon": "🧼"
+    },
+    {
+      "id": "letter-open-6",
+      "version": 1,
+      "concept": "letter-open",
+      "scene": "gate",
+      "group": "gate",
+      "format": "choice",
+      "prompt": "그림과 설명에 맞는 낱말을 고르세요.",
+      "choices": [
+        {
+          "id": "c1",
+          "value": "비누"
+        },
+        {
+          "id": "c2",
+          "value": "가위"
+        },
+        {
+          "id": "c3",
+          "value": "모자"
+        }
+      ],
+      "answer": "c2",
+      "hint": "낱말의 두 글자를 이어 읽어 보세요.",
+      "explanation": "‘가위’라고 읽어요.",
+      "seconds": 35,
+      "reward": "letter-open-6",
+      "status": "published",
+      "review": {
+        "version": 1,
+        "scope": "prototype",
+        "date": "2026-12-09"
+      },
+      "clue": "종이를 자를 때 손에 들어요.",
+      "icon": "✂️"
+    },
+    {
+      "id": "letter-open-7",
+      "version": 1,
+      "concept": "letter-open",
+      "scene": "post",
+      "group": "post",
+      "format": "choice",
+      "prompt": "그림과 설명에 맞는 낱말을 고르세요.",
+      "choices": [
+        {
+          "id": "c1",
+          "value": "나비"
+        },
+        {
+          "id": "c2",
+          "value": "새우"
+        },
+        {
+          "id": "c3",
+          "value": "비누"
+        }
+      ],
+      "answer": "c2",
+      "hint": "낱말의 두 글자를 이어 읽어 보세요.",
+      "explanation": "‘새우’라고 읽어요.",
+      "seconds": 35,
+      "reward": "letter-open-7",
+      "status": "published",
+      "review": {
+        "version": 1,
+        "scope": "prototype",
+        "date": "2026-12-09"
+      },
+      "clue": "긴 더듬이가 있고 바닷물에서 헤엄쳐요.",
+      "icon": "🦐"
+    },
+    {
+      "id": "letter-open-8",
+      "version": 1,
+      "concept": "letter-open",
+      "scene": "school",
+      "group": "school",
+      "format": "choice",
+      "prompt": "그림과 설명에 맞는 낱말을 고르세요.",
+      "choices": [
+        {
+          "id": "c1",
+          "value": "모자"
+        },
+        {
+          "id": "c2",
+          "value": "우유"
+        },
+        {
+          "id": "c3",
+          "value": "새우"
+        }
+      ],
+      "answer": "c2",
+      "hint": "낱말의 두 글자를 이어 읽어 보세요.",
+      "explanation": "‘우유’라고 읽어요.",
+      "seconds": 35,
+      "reward": "letter-open-8",
+      "status": "published",
+      "review": {
+        "version": 1,
+        "scope": "prototype",
+        "date": "2026-12-09"
+      },
+      "clue": "하얀 음료예요. 소에서 얻어요.",
+      "icon": "🥛"
+    },
+    {
+      "id": "sentence-4",
+      "version": 1,
+      "concept": "sentence",
+      "scene": "stage",
+      "group": "stage",
+      "format": "choice",
+      "prompt": "먼저 모자를 써요. 그리고 무대에 올라요.",
+      "choices": [
+        {
+          "id": "c1",
+          "value": "무대 오르기 → 모자 쓰기"
+        },
+        {
+          "id": "c2",
+          "value": "모자 쓰기 → 무대 오르기"
+        },
+        {
+          "id": "c3",
+          "value": "박수 치기 → 모자 쓰기"
+        }
+      ],
+      "answer": "c2",
+      "hint": "먼저 하는 일이 들어 있는 문장을 살펴보세요.",
+      "explanation": "모자 쓰기 → 무대 오르기",
+      "seconds": 35,
+      "reward": "sentence-4",
+      "status": "published",
+      "review": {
+        "version": 1,
+        "scope": "prototype",
+        "date": "2026-12-09"
+      }
+    },
+    {
+      "id": "sentence-5",
+      "version": 1,
+      "concept": "sentence",
+      "scene": "gate",
+      "group": "gate",
+      "format": "choice",
+      "prompt": "먼저 표를 받아요. 다음에 자리에 앉아요.",
+      "choices": [
+        {
+          "id": "c1",
+          "value": "자리에 앉기 → 표 받기"
+        },
+        {
+          "id": "c2",
+          "value": "표 받기 → 자리에 앉기"
+        },
+        {
+          "id": "c3",
+          "value": "문 열기 → 표 받기"
+        }
+      ],
+      "answer": "c2",
+      "hint": "‘먼저’와 ‘다음에’를 읽어 보세요.",
+      "explanation": "표 받기 → 자리에 앉기",
+      "seconds": 35,
+      "reward": "sentence-5",
+      "status": "published",
+      "review": {
+        "version": 1,
+        "scope": "prototype",
+        "date": "2026-12-09"
+      }
+    }
+  ]
+}

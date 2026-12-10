@@ -1,0 +1,729 @@
+"use strict";
+
+if (practiceMode) {
+  const question = document.querySelector("#practice-prompt");
+  const feedback = document.querySelector("#selection");
+  const actions = document.querySelector("#practice-actions");
+  const next = document.querySelector("#practice-next");
+  const reset = document.querySelector("#practice-reset");
+  const skipReview = document.querySelector("#review-skip");
+  const modeLink = document.querySelector("#mode-link");
+  const xp = document.querySelector("#practice-xp");
+  const storageNote = document.querySelector("#practice-storage");
+  const [startButton, moveButton, resultButton] = phases;
+  const exercises = {
+    "teacher-main": { start: 9, moved: 3, answer: 6, options: [5, 6, 7] },
+    "teacher-followup": { start: 7, moved: 2, answer: 5, options: [4, 5, 6] },
+    "teacher-small": { start: 4, moved: 1, answer: 3, options: [4, 3, 2] },
+    "doctor-small": { start: 3, moved: 1, answer: 2, options: [3, 1, 2] },
+    "friend-small": { start: 2, moved: 1, answer: 1, options: [3, 1, 2] },
+    opening: { start: 5, answer: 4, options: [3, 4, 5] },
+    followup: { start: 3, answer: 2, options: [1, 2, 3] },
+    "doctor-main": { start: 8, moved: 2, answer: 6, options: [5, 6, 7] },
+    "doctor-followup": { start: 5, moved: 1, answer: 4, options: [4, 5, 3] },
+  };
+  exercises["learn-count"] = { start: 4, answer: 4, options: [3, 4, 5], counting: true };
+  exercises["count-five"] = { start: 5, answer: 5, options: [4, 5, 6], review: true };
+  exercises["count-seven"] = { start: 7, answer: 7, options: [6, 7, 8], review: true };
+  const amounts = [1, 2, 3, 4];
+  for (const moved of amounts) {
+    const answer = 9 - moved;
+    exercises[`ball-${moved}`] = { start: 9, moved, answer, options: [answer - 1, answer, answer + 1] };
+  }
+  const storeKey = doctorReview ? "doctor-review" : festivalMode ? "festival" : ballMode ? "ball" : "state";
+  const firstItem = doctorReview ? "doctor-main" : ballMode ? "ball-setup" : "learn-count";
+  const followUpItem = doctorReview ? "doctor-followup" : "followup";
+  const ballPanel = document.querySelector("#ball-panel");
+  const face = document.querySelector("#ball-face");
+  const spinButton = document.querySelector("#ball-spin");
+  const cardsMode = document.querySelector("#ball-cards-mode");
+  const cards = document.querySelector("#ball-cards");
+  const confirm = document.querySelector("#ball-confirm");
+  const resultNotice = document.querySelector("#ball-confirmed");
+  const numberButtons = Array.from(document.querySelectorAll("[data-ball-number]"));
+  const story = document.querySelector("#festival-story");
+  const narration = document.querySelector("#festival-narration");
+  const storyTitle = document.querySelector("#festival-title");
+  const roles = document.querySelector("#festival-roles");
+  const keepRole = document.querySelector("#festival-keep-role");
+  const lights = document.querySelector("#festival-lights");
+  const finishStory = document.querySelector("#festival-finish");
+  const nextChapter = document.querySelector("#festival-next-chapter");
+  const reopenStory = document.querySelector("#festival-reopen");
+  const book = document.querySelector(".book");
+  const doctorEnding = document.querySelector("#doctor-ending");
+  const doctorFinish = document.querySelector("#doctor-finish");
+  const timerPanel = document.querySelector("#festival-time");
+  const activityStart = document.querySelector("#festival-start");
+  const storyPractice = document.querySelector("#festival-practice");
+  const nextLesson = document.querySelector("#festival-next-lesson");
+  const readOnly = new URLSearchParams(location.search).has("read");
+  let studyStarted = false;
+  let studyProgress;
+  const timeLeft = document.querySelector("#festival-time-left");
+  const pauseButton = document.querySelector("#festival-pause");
+  const timeMessage = document.querySelector("#festival-time-message");
+  let clock;
+  let timerPaused = false;
+  let timerWrongSubject = false;
+  let timerExpired = false;
+  const ledger = document.querySelector("#festival-ledger");
+  const ledgerGrid = document.querySelector("#ledger-grid");
+  const ledgerDescription = document.querySelector("#ledger-description");
+  const ledgerButton = document.querySelector("#view-ledger");
+  const roleText = {
+    doctor: "대기실의 친구들이 진료를 기다려요. 다음 차례를 안내해 볼까요?",
+    friend: "종이 마을 친구가 토큰을 옮기고 있어요. 남은 토큰을 세어 볼까요?",
+    teacher: "교실 친구들이 초대장을 들고 광장 입구에 모였어요. 교사는 모두 함께 들어갈 수 있게 안내판 길을 밝혀요.",
+  };
+  const rewardsPerItem = 10;
+  let earnedAcrossScenes = new Set();
+  const chapterItems = {
+    doctor: ["doctor-main", "doctor-followup"],
+    teacher: ["teacher-main", "teacher-followup"],
+    friend: ["opening", "followup"],
+  };
+  const endings = {
+    doctor: "차례를 안내했어요. 진료를 마친 친구들과 광장으로 가요.",
+    teacher: "안내판 길에 불이 켜졌어요. 친구들이 광장에 도착했어요.",
+    friend: "광장 입구에서 종이 마을 친구를 만났어요.",
+  };
+
+  const smallerChapterItems = {
+    doctor: ["doctor-followup", "doctor-small"],
+    teacher: ["teacher-followup", "teacher-small"],
+    friend: ["followup", "friend-small"],
+  };
+
+  function chapterHistory(current) {
+    if (current.chapterHistory) return current.chapterHistory;
+    const previous = current.review?.returnAttempt?.item ?? current.attempt.item;
+    const chapterIds = Object.values(chapterItems).flat();
+    return [...new Set([...current.earned, previous])].filter(item => chapterIds.includes(item));
+  }
+
+  function chooseChapterItem(chapter, history) {
+    const items = chapterItems[chapter.role];
+    const preferred = chapter.number === 2 ? [...items].reverse() : items;
+    return preferred.reduce((best, item) => (
+      history.indexOf(item) < history.indexOf(best) ? item : best
+    ));
+  }
+
+  function setChapterAttempt(current, chapter, item) {
+    return {
+      ...current, chapter, revision: current.revision + 1,
+      attempt: blankAttempt(item),
+      chapterHistory: [...chapterHistory(current).filter(previous => previous !== item), item],
+    };
+  }
+
+  function easierChapterItem(current) {
+    const candidates = smallerChapterItems[current.chapter?.role] ?? [];
+    const size = exercises[current.attempt.item]?.start;
+    const eligible = candidates.filter(item => exercises[item].start < size);
+    const history = chapterHistory(current);
+    return eligible.find(item => !history.includes(item)) ?? eligible[0];
+  }
+
+  async function refreshRewards() {
+    if (!database) return;
+    try {
+      earnedAcrossScenes = await readPracticeRewards(database);
+    } catch {
+      // Keep showing rewards already loaded in this scene.
+    }
+  }
+
+  function showRewards() {
+    const earned = earnedAcrossScenes;
+    xp.textContent = `연습 경험치 ${earned.size * rewardsPerItem} XP`;
+    xp.hidden = false;
+  }
+  let spinTimer;
+  let shownNumber = 0;
+  let selectedNumber = 0;
+  let database;
+  let state;
+  let busy = true;
+
+  modeLink.href = "practice.html";
+  modeLink.textContent = "장면 점검 모드";
+  document.querySelector("h1").textContent = festivalMode ? "종이 마을의 저녁 축제" : ballMode ? "숫자 종이공" : "남은 토큰을 찾아요";
+  document.querySelector("#festival-link").hidden = festivalMode;
+  document.querySelector("#doctor-link").hidden = doctorReview;
+  if (doctorReview) {
+    document.querySelector("header p").textContent = "비공개 문항 검토용 · 1장";
+    document.querySelector("h1").textContent = "진료실로 안내해요";
+    document.querySelector("#doctor-intro").hidden = false;
+    const labels = document.querySelectorAll(".zones span");
+    labels[0].textContent = "대기실";
+    labels[1].textContent = "진료실";
+  }
+  if (festivalMode) {
+    story.hidden = false;
+    roles.hidden = true;
+    book.hidden = true;
+    book.inert = true;
+    const labels = document.querySelectorAll(".zones span");
+    labels[0].textContent = "종이등 상자";
+    labels[1].textContent = "안내판 길";
+  }
+  document.querySelector("#ball-link").hidden = ballMode;
+  if (ballMode) {
+    modeLink.href = "?mode=practice";
+    modeLink.textContent = "기본 문제 풀이";
+    cardsMode.checked = reducedMotion.matches;
+  }
+  document.querySelector(".numerals").setAttribute("aria-label", "정답 선택");
+  startButton.hidden = true;
+  resultButton.hidden = true;
+  moveButton.disabled = true;
+  for (const button of numerals) button.disabled = true;
+
+  function blankAttempt(item) {
+    return { id: crypto.randomUUID(), item, moved: false, answers: [] };
+  }
+
+  function startingState() {
+    return { revision: 0, attempt: blankAttempt(firstItem), earned: [] };
+  }
+
+  let activeReviewDay;
+  let offerAtEntry = false;
+
+  function restoreMain(current, day) {
+    const review = current.review;
+    if (review?.returnAttempt && review.day !== day) {
+      return { ...current, revision: current.revision + 1, attempt: review.returnAttempt, review: null };
+    }
+    if (review?.date && exercises[current.attempt.item]?.review &&
+        studyDay(Date.parse(review.date)) !== day) {
+      return { ...current, revision: current.revision + 1, attempt: blankAttempt(firstItem), review: null };
+    }
+    return current;
+  }
+
+  const storyKeys = [storeKey, "math-review", "ball", "festival", studyClockKey, studyProgressKey];
+
+  function changeStory(records, put, dayClock, now, update, offer) {
+    const saved = records.get(storeKey) ?? startingState();
+    const planned = changeCountingReview(saved, records.get("math-review"), dayClock,
+      [records.get("ball"), records.get("festival")], {
+        now, mode: storeKey, offer, update, resume: restoreMain,
+        largerCounts: hasStudyPractice(records.get(studyProgressKey), "count-nine"),
+      },
+    );
+    if (planned.state !== saved || !records.get(storeKey)) put(storeKey, planned.state);
+    if (planned.review !== records.get("math-review")) put("math-review", planned.review);
+    const before = saved.attempt;
+    const next = planned.state.attempt;
+    const answered = before.item === next.item && next.answers.length > before.answers.length;
+    const exercise = exercises[next.item];
+    const concept = exercise?.counting || exercise?.review ? "count-small" : "subtract-small";
+    const answerResult = answered ? outcome(next) : "";
+    return {
+      value: planned.state,
+      bookmark: exercise?.counting ? "개수 세기" : exercise?.review ? "이전에 배운 개수 세기" : "옮긴 뒤 남은 수 구하기",
+      completed: festivalMode ? planned.state.chapter?.ended === true && !saved.chapter?.ended : Boolean(answerResult),
+      story: festivalMode && planned.state.chapter?.ended && !saved.chapter?.ended ? endings[planned.state.chapter.role] : undefined,
+      award: planned.state.earned.find(id => !saved.earned.includes(id)),
+      evidence: answered ? {
+        concept, item: next.item, group: exercise?.counting ? "tokens" : doctorReview || next.item.startsWith("doctor-")
+          ? "clinic" : next.item.startsWith("ball-") ? "ball" : "festival",
+        independent: before.answers.length === 0 ? next.answers[0] === exercise.answer : undefined,
+        solved: answerResult.endsWith("correct"), revealed: answerResult === "answer_revealed", review: Boolean(exercise?.review),
+      } : undefined,
+    };
+  }
+
+  async function saveWithReview(update, offer = false, requiresStudy = false, submissionId) {
+    const change = (records, put, dayClock, now) => changeStory(records, put, dayClock, now, update, offer);
+    if (!database) return false;
+    try {
+      if (requiresStudy) {
+        const result = await clock.commit(storyKeys, change, { submissionId });
+        if (!result.ok) return false;
+        if (!result.repeated) state = result.value;
+      } else {
+        state = await practiceTransaction(database, storyKeys, (records, put) =>
+          change(records, put, records.get(studyClockKey), Date.now()).value);
+      }
+      return true;
+    } catch {
+      markUnsaved();
+      return false;
+    }
+  }
+
+  function resumeStory(current, outcome) {
+    return {
+      ...current, revision: current.revision + 1,
+      attempt: current.review?.returnAttempt ?? blankAttempt(firstItem),
+      review: current.review && { ...current.review, returnAttempt: null, outcome },
+    };
+  }
+
+  function outcome(attempt) {
+    if (!attempt.answers.length) return "";
+    const answer = exercises[attempt.item].answer;
+    if (attempt.answers.at(-1) === answer) {
+      return ["independent_correct", "hinted_correct", "demonstrated_then_correct"][attempt.answers.length - 1];
+    }
+    if (exercises[attempt.item].review || exercises[attempt.item].counting) return "review_incorrect";
+    if (attempt.answers.length === 3) return "answer_revealed";
+    return "";
+  }
+
+  function renderLedger(attempt, reviewing) {
+    if (!festivalMode) return;
+    const showing = !reviewing && attempt.ledger === true;
+    ledgerButton.hidden = reviewing;
+    ledgerButton.setAttribute("aria-pressed", showing);
+    ledgerButton.textContent = showing ? "물체 장면 보기" : "그림 보관표 보기";
+    ledger.hidden = !showing;
+    book.classList.toggle("show-ledger", showing);
+    if (!showing) return;
+    ledgerDescription.textContent = attempt.moved
+      ? "길에 건 종이등의 자리는 비었어요. 채워진 칸을 살펴보세요."
+      : "종이등 하나가 한 칸에 들어 있어요.";
+    const scene = fixture[attempt.moved ? 2 : 0];
+    ledgerGrid.replaceChildren(...scene.entities.map(({ id, zone }, position) => {
+      const cell = document.createElement("li");
+      const filled = zone === "stage";
+      cell.dataset.token = id;
+      cell.classList.toggle("empty", !filled);
+      const status = document.createElement("span");
+      status.className = "sr-only";
+      status.textContent = `${position + 1}번 칸 · ${filled ? "종이등 있음" : "빈칸"}`;
+      cell.append(status);
+      if (filled) {
+        const icon = document.createElement("span");
+        icon.className = "ledger-lamp";
+        icon.setAttribute("aria-hidden", "true");
+        cell.append(icon);
+      }
+      return cell;
+    }));
+  }
+
+  function render(lastState, replay = false) {
+    const { attempt } = state;
+    const exercise = exercises[attempt.item];
+    const role = state.chapter?.role;
+    const doctorScene = !exercise?.review && (doctorReview || (festivalMode && role === "doctor" && attempt.item.startsWith("doctor-")));
+    const lanternScene = festivalMode && !doctorScene && role !== "friend" && role !== "doctor";
+    const reviewing = Boolean(exercise?.review);
+    const counting = reviewing || Boolean(exercise?.counting);
+    const choosingNumber = attempt.item === "ball-setup";
+    const result = outcome(attempt);
+    const finished = Boolean(result);
+    const firstAnswer = attempt.answers[0];
+    const ending = festivalMode ? state.chapter?.ended === true : state.doctorEnded === true;
+    clock.setActive(!readOnly && !ending && (!festivalMode || Boolean(state.chapter?.role)));
+    updateTimerVisibility();
+    if (doctorReview) {
+      doctorEnding.hidden = !state.doctorEnded;
+      doctorFinish.hidden = !finished || reviewing;
+      book.hidden = Boolean(state.doctorEnded);
+      if (book.hidden) {
+        renderer?.dispose();
+        renderer = undefined;
+        return;
+      }
+    }
+    if (festivalMode) {
+      roles.hidden = Boolean(role);
+      const preferredRole = state.chapter?.previousRole ?? new URLSearchParams(location.search).get("role");
+      keepRole.hidden = !preferredRole || !Object.hasOwn(chapterItems, preferredRole);
+      keepRole.dataset.role = preferredRole ?? "";
+      keepRole.textContent = state.chapter?.previousRole ? "같은 캐릭터로 계속"
+        : `${{ doctor: "의사", teacher: "교사", friend: "종이 마을 친구" }[preferredRole] ?? ""}로 이어서 시작`;
+      book.hidden = !role || ending;
+      lights.hidden = !ending;
+      storyPractice.hidden = !ending || readOnly || Boolean(studyGate("lantern-matching", studyProgress));
+      nextLesson.hidden = !ending || readOnly;
+      reopenStory.hidden = readOnly || !ending;
+      nextChapter.hidden = readOnly || !ending || state.chapter?.number === 2;
+      storyTitle.textContent = state.chapter?.number === 2 ? "2장 · 광장으로 가는 길" : "1장 · 광장에 켜진 종이등";
+      finishStory.hidden = !finished || reviewing;
+      narration.textContent = ending
+        ? endings[role]
+        : roleText[role] ?? "해가 저물었어요. 종이 마을의 안내판 길을 밝혀 줄까요?";
+      if (book.hidden) {
+        renderer?.dispose();
+        renderer = undefined;
+        return;
+      }
+    }
+    if (!renderer || !lastState || lastState.attempt.item !== attempt.item || !attempt.moved && lastState.attempt.moved) {
+      if (!doctorScene) document.querySelector('#doctor-explore').hidden = true;
+      sceneTheme = doctorScene ? "doctor" : lanternScene ? "lantern" : "token";
+      const labels = doctorScene ? ["대기실", "진료실"] : lanternScene ? ["종이등 상자", "안내판 길"] : ["놓인 곳", "옮긴 곳"];
+      document.querySelectorAll(".zones span").forEach((label, index) => { label.textContent = labels[index]; });
+      fixture = createFixture(exercise?.start ?? 9, exercise?.moved ?? 1);
+      renderer?.dispose();
+      renderer = undefined;
+      showPhase(1);
+    }
+    if (replay) showPhase(1);
+    if (attempt.moved) showPhase(finished ? 3 : 2);
+    renderLedger(attempt, reviewing || !lanternScene);
+    ledgerButton.hidden = !lanternScene || reviewing;
+    showRewards();
+    question.hidden = !attempt.moved && !counting;
+    if (doctorReview) document.querySelector("#doctor-intro").hidden = attempt.moved;
+    question.textContent = exercise?.counting ? "처음 배우는 개수 세기 · 하나씩 세어 보세요. 토큰은 몇 개 있나요?"
+      : reviewing
+      ? lanternScene ? "예전에 배운 것 · 종이등이 몇 개 있나요?" : "예전에 배운 것 · 종이 토큰이 몇 개 있나요?"
+      : doctorScene
+        ? `${exercise.start}명 중 ${exercise.moved}명이 진료실에 들어갔어요. 대기실에 몇 명이 남았나요?`
+        : lanternScene ? `종이등 ${exercise?.start ?? 9}개 중 ${exercise?.moved ?? 1}개를 길에 달았어요. 상자에 몇 개 남았나요?`
+          : "놓인 곳에 토큰이 몇 개 남았나요?";
+    moveButton.textContent = attempt.moved ? "옮기기 다시 보기"
+      : doctorScene ? "진료실로 안내하기" : lanternScene ? "길에 종이등 달기" : "토큰 하나 옮기기";
+    moveButton.disabled = finished || choosingNumber;
+    moveButton.hidden = choosingNumber || counting || (festivalMode && attempt.ledger);
+    document.querySelector(".numerals").hidden = choosingNumber;
+    ballPanel.hidden = !ballMode || reviewing || (!choosingNumber && !attempt.item.startsWith("ball-"));
+    if (ballMode) {
+      face.textContent = exercise?.moved ?? "–";
+      resultNotice.textContent = exercise?.moved ? `${exercise.moved}개를 옮겨요.` : "";
+      spinButton.hidden = !choosingNumber || cardsMode.checked;
+      spinButton.textContent = "공 돌리기";
+      cardsMode.closest("label").hidden = !choosingNumber;
+      cards.hidden = !choosingNumber || !cardsMode.checked;
+    }
+    for (const [i, button] of numerals.entries()) {
+      button.textContent = exercise?.options[i] ?? "";
+      button.disabled = (!attempt.moved && !counting) || finished;
+      button.removeAttribute("aria-pressed");
+    }
+    const easier = festivalMode ? easierChapterItem(state) : attempt.item !== followUpItem;
+    next.hidden = counting ? !finished : result !== "answer_revealed" || !easier;
+    next.textContent = exercise?.counting ? "뺄셈 시작하기" : reviewing ? "이야기 이어 하기" : "쉬운 문제로";
+    skipReview.hidden = !reviewing || finished;
+    reset.hidden = reviewing;
+    actions.hidden = false;
+    if (firstAnswer === undefined) delete feedback.dataset.firstAnswer;
+    else feedback.dataset.firstAnswer = firstAnswer === exercise.answer ? "correct" : "incorrect";
+    if (result) feedback.dataset.outcome = result;
+    else delete feedback.dataset.outcome;
+    const explanation = exercise && (doctorScene
+      ? `${exercise.start}명 중 ${exercise.moved}명이 진료실에 들어가서 대기실에 ${exercise.answer}명이 남았어요.`
+      : `${exercise.start}개에서 ${exercise.moved ?? 1}개를 옮기면 ${exercise.answer}개가 남아요.`);
+    const object = lanternScene ? "종이등" : "토큰";
+    if (counting && result) feedback.textContent = result === "independent_correct"
+      ? `맞았어요. ${object}이 ${exercise.answer}개 있어요.`
+      : `함께 세어 보세요. ${object}이 ${exercise.answer}개 있어요.`;
+    else if (result === "answer_revealed") feedback.textContent = `함께 확인해요. ${explanation}`;
+    else if (result) feedback.textContent = `맞았어요. ${explanation}`;
+    else feedback.textContent = [
+      "",
+      doctorScene ? "대기실에 남아 있는 사람을 살펴보세요." : lanternScene ? "상자에 남아 있는 종이등을 살펴보세요." : "‘놓인 곳’에 남아 있는 토큰만 다시 살펴보세요.",
+      doctorScene ? "진료실로 들어간 사람은 오른쪽에 있어요. 대기실에 남은 사람만 한 명씩 세어 보세요." : lanternScene ? "길에 걸린 등은 오른쪽에 있어요. 상자에 있는 등만 하나씩 세어 보세요." : "옮긴 토큰은 오른쪽에 있어요. 왼쪽의 토큰만 하나씩 세어 보세요.",
+    ][attempt.answers.length];
+  }
+
+  function markUnsaved() {
+    database?.close();
+    database = undefined;
+    storageNote.textContent = "학습 기록을 열 수 없어요. 다른 학습 탭을 닫고 새로고침해 주세요.";
+    book.inert = true;
+    storageNote.hidden = false;
+  }
+
+  async function apply(update, replay = false, requiresStudy = true, offer = false, submissionId) {
+    if (busy || readOnly) return false;
+    busy = true;
+    const before = state;
+    const change = (saved) => {
+      const current = saved ?? startingState();
+      return current.revision === before.revision ? update(current) : current;
+    };
+    try {
+      if (!await saveWithReview(change, offer, requiresStudy, submissionId)) return false;
+    } finally {
+      busy = false;
+    }
+    await refreshRewards();
+    await refreshProgress();
+    render(before, replay && state.revision === before.revision + 1);
+    if (!book.hidden && outcome(state.attempt)) {
+      const finishButton = doctorReview ? doctorFinish : finishStory;
+      (next.hidden ? (finishButton.hidden ? reset : finishButton) : next).focus();
+    }
+    return true;
+  }
+
+  moveButton.addEventListener("click", () => {
+    if (busy || outcome(state.attempt)) return;
+    if (state.attempt.moved) {
+      render(state, true);
+      return;
+    }
+    void apply((current) => ({
+      ...current, revision: current.revision + 1, attempt: { ...current.attempt, moved: true },
+    })).then(() => {
+      if (doctorReview && state.attempt.moved && !outcome(state.attempt)) question.focus();
+    });
+  });
+
+  for (const button of numerals) button.addEventListener("click", () => {
+    if (busy || (!state.attempt.moved && !exercises[state.attempt.item]?.review && !exercises[state.attempt.item]?.counting) || outcome(state.attempt)) return;
+    const choice = Number(button.textContent);
+    const demonstrate = state.attempt.answers.length === 1 && choice !== exercises[state.attempt.item].answer;
+    void apply((current) => {
+      const { attempt, earned } = current;
+      const exercise = exercises[attempt.item];
+      const correct = choice === exercise.answer;
+      const updatedAttempt = { ...attempt, answers: [...attempt.answers, choice] };
+      return {
+        ...current,
+        revision: current.revision + 1,
+        attempt: updatedAttempt,
+        ...(exercise.review && { review: { ...current.review, outcome: outcome(updatedAttempt), answer: choice } }),
+        earned: correct && !earned.includes(attempt.item) ? [...earned, attempt.item] : earned,
+      };
+    }, demonstrate, true, false, `${storeKey}:${state.attempt.id ?? state.revision}:${state.attempt.answers.length}`);
+  });
+
+  function startItem(item) {
+    void apply((current) => ({
+      ...current, revision: current.revision + 1, attempt: blankAttempt(item),
+    }));
+  }
+
+  next.addEventListener("click", () => {
+    const exercise = exercises[state.attempt.item];
+    if (exercise?.review) void apply(current => resumeStory(current, current.review?.outcome));
+    else if (festivalMode) {
+      void apply(current => {
+        const item = easierChapterItem(current);
+        return item ? setChapterAttempt(current, current.chapter, item) : current;
+      }).then(() => moveButton.focus());
+    } else startItem(exercise?.counting ? "opening" : followUpItem);
+  });
+  skipReview.addEventListener("click", () => {
+    void apply(current => resumeStory(current, "skipped"));
+  });
+  reset.addEventListener("click", () => {
+    stopSpin();
+    setCard(0);
+    startItem(festivalMode ? state.attempt.item : firstItem);
+  });
+
+  function stopSpin() {
+    face.classList.remove("is-spinning");
+    clearInterval(spinTimer);
+    spinTimer = undefined;
+  }
+
+  function setCard(number) {
+    selectedNumber = number;
+    confirm.disabled = !number;
+    for (const button of numberButtons) button.setAttribute("aria-pressed", Number(button.dataset.ballNumber) === number);
+  }
+
+  function chooseNumber(number) {
+    if (busy || state.attempt.item !== "ball-setup" || !amounts.includes(number)) return;
+    stopSpin();
+    void apply((current) => ({
+      ...current,
+      revision: current.revision + 1,
+      attempt: { ...blankAttempt(`ball-${number}`), moved: true, ledger: current.attempt.ledger },
+    })).then(() => question.focus());
+  }
+
+  spinButton.addEventListener("click", () => {
+    if (busy) return;
+    if (spinTimer !== undefined) {
+      chooseNumber(shownNumber);
+      return;
+    }
+    face.classList.add("is-spinning");
+    shownNumber = 1;
+    face.textContent = shownNumber;
+    spinButton.textContent = "공 멈추기";
+    spinTimer = setInterval(() => {
+      shownNumber = shownNumber % amounts.length + 1;
+      face.textContent = shownNumber;
+    }, 800);
+  });
+  cardsMode.addEventListener("change", () => {
+    stopSpin();
+    setCard(0);
+    if (state) render(state);
+  });
+  for (const button of numberButtons) {
+    button.addEventListener("click", () => setCard(Number(button.dataset.ballNumber)));
+  }
+  confirm.addEventListener("click", () => chooseNumber(selectedNumber));
+
+  if (festivalMode) {
+    ledgerButton.addEventListener("click", () => {
+      void apply((current) => ({
+        ...current, revision: current.revision + 1,
+        attempt: { ...current.attempt, ledger: !current.attempt.ledger },
+      }));
+    });
+    for (const button of roles.querySelectorAll("[data-role]")) {
+      button.addEventListener("click", async () => {
+        if (readOnly || busy || button.disabled || !Object.hasOwn(chapterItems, button.dataset.role)) return;
+        clock.setActive(true);
+        if (!await clock.checkpoint(false)) return;
+        studyStarted = true;
+        void apply(current => {
+          const chapter = { role: button.dataset.role, number: current.chapter?.number ?? 1, ended: false };
+          const history = chapterHistory(current);
+          return setChapterAttempt({ ...current, chapterHistory: history }, chapter, chooseChapterItem(chapter, history));
+        }, false, true, true).then(() => (question.hidden ? moveButton : question).focus());
+      });
+    }
+    finishStory.addEventListener("click", () => {
+      void apply((current) => ({
+        ...current, revision: current.revision + 1, chapter: { ...current.chapter, ended: true },
+      })).then(() => storyTitle.focus());
+    });
+    nextChapter.addEventListener("click", () => {
+      studyStarted = false;
+      void apply(current => ({
+        ...current, revision: current.revision + 1, chapterHistory: chapterHistory(current),
+        chapter: { role: null, previousRole: current.chapter.role, number: 2, ended: false },
+      }), false, false).then(() => keepRole.focus());
+    });
+    reopenStory.addEventListener("click", () => {
+      studyStarted = false;
+      stopSpin();
+      setCard(0);
+      void apply((current) => ({
+        ...current, revision: current.revision + 1, chapterHistory: chapterHistory(current),
+        chapter: null, attempt: blankAttempt(firstItem),
+      }), false, false).then(() => roles.querySelector("button").focus());
+    });
+  }
+
+  if (doctorReview) {
+    doctorFinish.addEventListener("click", () => {
+      void apply((current) => ({ ...current, revision: current.revision + 1, doctorEnded: true }))
+        .then(() => document.querySelector("#doctor-ending-title").focus());
+    });
+    document.querySelector("#doctor-restart").addEventListener("click", () => {
+      studyStarted = false;
+      void apply((current) => ({
+        ...current, revision: current.revision + 1, doctorEnded: false, attempt: blankAttempt(firstItem),
+      }), false, false).then(() => moveButton.focus());
+    });
+  }
+
+  activityStart.addEventListener("click", async () => {
+    if (readOnly || busy || activityStart.disabled) return;
+    clock.setActive(true);
+    studyStarted = await clock.checkpoint(false);
+    await clock.checkpoint();
+    if (studyStarted) {
+      const first = question.hidden ? (moveButton.hidden ? (cardsMode.checked ? numberButtons[0] : spinButton) : moveButton) : question;
+      first.focus();
+    }
+  });
+
+  pauseButton.addEventListener("click", () => {
+    stopSpin();
+    if (state) render(state);
+    void clock.checkpoint(!timerPaused);
+  });
+
+  function updateTimerVisibility() {
+    timerPanel.hidden = readOnly || (festivalMode
+      ? ((!state.chapter?.role && roles.hidden && !timerWrongSubject && !timerExpired) || state.chapter?.ended === true)
+      : state.doctorEnded === true);
+  }
+
+  function showTime(details) {
+    const { remaining, paused, blocked, wrongSubject, canStudy, persistenceFailed, gate, wrongDate } = details;
+    const now = Date.now();
+    const day = studyDay(now);
+    if (activeReviewDay !== undefined && day !== activeReviewDay && !busy) {
+      activeReviewDay = day;
+      void apply(current => current, false, false);
+    }
+    const minutes = Math.ceil(remaining / 60000);
+    timerPaused = paused;
+    timerWrongSubject = wrongSubject;
+    timerExpired = remaining === 0;
+    updateTimerVisibility();
+    const unavailable = wrongSubject || timerExpired || blocked || wrongDate || persistenceFailed || Boolean(gate) || readOnly;
+    for (const button of roles.querySelectorAll("[data-role]")) button.disabled = unavailable;
+    activityStart.hidden = studyStarted || readOnly || (festivalMode && !state.chapter?.role);
+    activityStart.disabled = unavailable;
+    timeLeft.textContent = wrongSubject ? "오늘의 과목 · 국어" : `오늘 수학 · 약 ${minutes}분 남았어요`;
+    pauseButton.textContent = paused ? "이어서 하기" : "잠깐 쉬기";
+    pauseButton.hidden = !studyStarted || readOnly;
+    pauseButton.disabled = unavailable;
+    showStudyEndLink(timeMessage.parentElement, remaining === 0 && !wrongSubject && !readOnly, book);
+    book.inert = !canStudy || readOnly;
+    const message = clockMessage(details, "math") || (paused && studyStarted ? "쉬는 동안에는 시간이 줄지 않아요." : "");
+    if (timeMessage.textContent !== message) timeMessage.textContent = message;
+    const requirement = document.querySelector("#festival-requirement");
+    requirement.hidden = !gate || !festivalMode || readOnly;
+    if (!requirement.hidden) {
+      const intro = !hasStudyPractice(studyProgress, "count-small") ? "state"
+        : !hasStudyPractice(studyProgress, "quantity") ? "lantern-matching"
+          : studyGate("lesson-count-nine", studyProgress) ? "lesson-quantity" : "lesson-count-nine";
+      const url = new URL(studyActivities[intro].href, location.href);
+      url.searchParams.set("from", "festival");
+      requirement.href = url.href;
+      requirement.textContent = `${studyActivities[intro].title}부터 하기`;
+    }
+    if (offerAtEntry && canStudy && !busy) {
+      offerAtEntry = false;
+      if (state.revision === 0) void apply(current => current, false, true, true);
+    }
+    if (!canStudy && spinTimer !== undefined) {
+      stopSpin();
+      if (state) render(state);
+    }
+  }
+
+  async function refreshProgress() {
+    if (!database) return;
+    try {
+      studyProgress = (await readPracticeRecords(database, [studyProgressKey])).get(studyProgressKey);
+    } catch {
+      markUnsaved();
+    }
+  }
+
+  async function initPractice() {
+    try {
+      database = await openPracticeStore();
+      if (!await saveWithReview(current => current)) state = startingState();
+    } catch {
+      markUnsaved();
+      state = startingState();
+    }
+    await refreshRewards();
+    await refreshProgress();
+    clock = createFestivalClock(database, showTime, { activity: storeKey });
+    book.inert = true;
+    render();
+    if (paramsFromStory()) {
+      const back = document.querySelector("#festival-link");
+      back.textContent = "광장 이야기로 돌아가기";
+    }
+    bindStudySummary(clock, timerPanel);
+    activeReviewDay = studyDay(Date.now());
+    offerAtEntry = state.revision === 0 && (doctorReview || (ballMode && !festivalMode));
+    busy = false;
+    await clock.checkpoint();
+  }
+
+  function paramsFromStory() {
+    return !festivalMode && new URLSearchParams(location.search).get("from") === "festival";
+  }
+
+  window.addEventListener("focus", () => {
+    if (state) void refreshRewards().then(showRewards);
+  });
+  void initPractice();
+}

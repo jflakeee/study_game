@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>종이등 신호 맞추기 · 꿈을 접는 동화책</title>
+  <style>
+    :root { font: 1rem/1.55 system-ui, sans-serif; color: #30271e; background: #f1e6d1; }
+    main { max-width: 32rem; margin: 1.5rem auto; padding: 0 1rem 2rem; }
+    button { font: inherit; min-height: 44px; padding: .35rem .65rem; color: inherit; background: #fffaf0; border: 1px solid #80654c; border-radius: .4rem; }
+    :focus-visible { outline: 3px solid #365692; outline-offset: 2px; }
+    section { margin-top: .75rem; padding: .8rem; background: #fff7e7; border: 1px solid #b89f7f; border-radius: .5rem; }
+    #timing-signal { margin: 0 0 .75rem; padding: .75rem; background: #eee3cf; font-weight: bold; }
+    #timing-signal[data-ready] { background: #ffdb82; box-shadow: inset 0 0 0 2px #734521; }
+    [hidden] { display: none !important; }
+  </style>
+  <script defer src="practice-store.js"></script>
+  <script defer src="festival-clock.js"></script>
+  <script defer src="study-progress.js"></script>
+  <script defer src="festival-timing.js"></script>
+</head>
+<body>
+  <main>
+    <nav aria-label="학습 화면"><a href="practice.html?mode=festival">광장 이야기로</a></nav>
+    <h1>종이등 신호 맞추기</h1>
+    <p>친구가 손을 들어 신호를 주면 축제 길에 종이등을 하나씩 올려요. 신호가 뜨면 편한 속도로 눌러도 돼요.</p>
+    <p id="timing-time"></p>
+    <p id="timing-note" role="status"></p>
+    <button id="timing-start" type="button" disabled>시작하기</button>
+    <button id="timing-pause" type="button" hidden>잠깐 쉬기</button>
+    <section aria-label="종이등 올리기" id="timing-activity" inert>
+      <p id="timing-signal" role="status" aria-atomic="true">신호를 기다려요.</p>
+      <button id="timing-place" type="button">종이등 올리기</button>
+    </section>
+    <p id="timing-progress"></p>
+    <p id="timing-feedback" role="status"></p>
+    <a id="timing-finish" href="practice.html?mode=festival" hidden>불 켜진 길로 돌아가기</a>
+  </main>
+</body>
+</html>

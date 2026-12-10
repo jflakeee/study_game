@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>축제 꾸미기 · 꿈을 접는 동화책</title>
+  <link rel="stylesheet" href="study-paper.css">
+  <style>
+    #decor-model { --decoration: #e8b772; background: #f3e6cb; padding: .75rem; }
+    #decor-roof { display: block; height: 3.25rem; max-width: 20rem; margin: auto;
+      background: linear-gradient(145deg, #ffffff44 49%, #0000000d 50%), var(--decoration);
+      clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+    #decor-model[data-mode="clothes"] #decor-roof { width: 5rem; height: 5rem; border-radius: 40% 40% 10% 10%; clip-path: none; }
+    #decor-model[data-mode="makeup"] #decor-roof { width: 5rem; height: 5rem; border-radius: 50% 50% 44% 44%; clip-path: none; }
+    #decor-slots { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .55rem; }
+    #decor-model[data-mode="clothes"] #decor-slots { max-width: 12rem; margin: auto; grid-template-columns: 1fr; }
+    #decor-slots button { display: flex; flex-direction: column; min-height: 70px; border: 2px solid #77513a; }
+    #decor-slots [data-full] { background: #ffebaa; }
+    #decor-slots [data-incorrect] { border-style: dashed; border-color: #8d3327; }
+    #decor-slots small { line-height: 1.3; }
+  </style>
+  <script defer src="practice-store.js"></script>
+  <script defer src="festival-clock.js"></script>
+  <script defer src="study-progress.js"></script>
+  <script defer src="decorate.js"></script>
+</head>
+<body>
+  <main>
+    <nav aria-label="학습 화면"><a href="index.html?view=activities">활동 모아보기</a></nav>
+    <h1 id="decor-title">축제 꾸미기</h1>
+    <p id="decor-description"></p>
+    <p id="decor-time"></p>
+    <p id="decor-note" role="status"></p>
+    <div class="controls">
+      <button id="decor-start" class="primary" type="button" disabled>시작하기</button>
+      <button id="decor-pause" type="button" hidden>잠깐 쉬기</button>
+      <button id="decor-end" type="button" hidden>오늘은 여기까지</button>
+    </div>
+    <section id="decor-card" class="paper" aria-labelledby="decor-place-title" hidden>
+      <h2 id="decor-place-title">조각을 놓을 자리</h2>
+      <div id="decor-model">
+        <span id="decor-roof" aria-hidden="true"></span>
+        <div id="decor-slots" role="group" aria-label="꾸밀 자리"></div>
+      </div>
+      <p id="decor-count"></p>
+      <h2>고를 조각</h2>
+      <div id="decor-pieces" class="choices" role="group" aria-label="고를 종이 조각"></div>
+      <div class="controls">
+        <label for="decor-color">꾸미기 색</label>
+        <select id="decor-color">
+          <option value="amber">노란 종이</option>
+          <option value="green">초록 종이</option>
+          <option value="pink">분홍 종이</option>
+        </select>
+      </div>
+      <div class="controls">
+        <button id="decor-check" class="primary" type="button">확인하기</button>
+        <button id="decor-example" type="button" hidden>예시로 함께 보기</button>
+        <button id="decor-skip" type="button" hidden>건너뛰기</button>
+        <a id="decor-finish" href="index.html?view=activities" hidden>돌아가기</a>
+      </div>
+      <p id="decor-feedback" class="feedback" role="status"></p>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>종이 마을 길 찾기 · 꿈을 접는 동화책</title>
+  <style>
+    :root { font: 1rem/1.5 system-ui, sans-serif; color: #30271e; background: #f1e6d1; }
+    main { max-width: 29rem; margin: 1.5rem auto; padding: 0 1rem 2rem; }
+    h1 { margin-bottom: .25rem; }
+    .actions { display: flex; gap: .4rem; flex-wrap: wrap; margin-top: .65rem; }
+    button { font: inherit; background: #fffaf0; color: inherit; min-height: 44px; border: 1px solid #80654c; border-radius: .35rem; padding: .35rem .65rem; }
+    :focus-visible { outline: 3px solid #365692; outline-offset: 2px; }
+    .map { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .3rem; max-width: 22rem; }
+    .cell { min-height: 58px; display: grid; place-items: center; background: #dce5c8; border: 1px solid #8c987e; border-radius: .25rem; }
+    .path { background: #fff7e6; border-color: #ac9371; }
+    .next { outline: 2px dashed #6c431f; outline-offset: -5px; }
+    .walker { background: #ffdb82; color: #3b2917; font-size: 1.55rem; font-weight: bold; }
+    [hidden] { display: none !important; }
+  </style>
+  <script defer src="practice-store.js"></script>
+  <script defer src="festival-clock.js"></script>
+  <script defer src="study-progress.js"></script>
+  <script defer src="paper-route.js"></script>
+</head>
+<body>
+  <main>
+    <nav aria-label="학습 화면"><a href="practice.html?mode=festival">광장 이야기로</a></nav>
+    <h1>종이 마을 길 찾기</h1>
+    <p>축제 안내판까지 가요. 화살표가 바라보는 쪽이 앞이에요. 점선 칸으로 가려면 어느 쪽으로 움직여야 할까요?</p>
+    <p id="route-time"></p>
+    <p id="route-note" role="status"></p>
+    <button id="route-start" type="button" disabled>시작하기</button>
+    <button id="route-pause" type="button" hidden>잠깐 쉬기</button>
+    <p id="route-location"></p>
+    <div id="route-map" class="map" aria-hidden="true"></div>
+    <div id="route-actions" class="actions" role="group" aria-label="움직일 방향" inert>
+      <button type="button" data-turn="-1">왼쪽으로</button>
+      <button type="button" data-turn="0">앞으로</button>
+      <button type="button" data-turn="1">오른쪽으로</button>
+    </div>
+    <p id="route-feedback" role="status"></p>
+    <a id="route-finish" href="practice.html?mode=festival" hidden>안내판을 따라 광장으로</a>
+  </main>
+</body>
+</html>

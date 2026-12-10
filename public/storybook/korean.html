@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>종이에 쓰는 국어 · 꿈을 접는 동화책</title>
+  <style>
+    :root { color-scheme: light; font-family: system-ui, "Noto Sans CJK KR", sans-serif; background: #ece6d8; color: #242622; }
+    body { margin: 0; }
+    main { max-width: 740px; margin: 5vh auto; padding: 0 16px 32px; }
+    section { background: #fff9ea; border: 1px solid #c6baa1; border-radius: 8px; margin: 16px 0; padding: clamp(12px, 4vw, 24px); }
+    h2 { margin-top: 0; font-size: 1.25rem; }
+    li { margin: 8px 0; }
+    button, input { font: inherit; }
+    button { min-height: 44px; padding: 6px 15px; border: 1px solid #525949; border-radius: 5px; background: #fffdf6; color: #293426; }
+    :focus-visible { outline: 3px solid #264993; outline-offset: 2px; }
+    img { display: block; max-width: 100%; max-height: 560px; margin-top: 12px; }
+    [hidden] { display: none !important; }
+  </style>
+  <script defer src="practice-store.js"></script>
+  <script defer src="festival-clock.js"></script>
+  <script defer src="study-progress.js"></script>
+  <script defer src="korean.js"></script>
+</head>
+<body>
+  <main>
+    <h1>종이에 쓰는 국어</h1>
+    <nav aria-label="학습 화면"><a href="lesson.html?concept=letter-open">국어 화면 학습</a> · <a href="practice.html?mode=festival">수학 동화로</a> · <a href="homework.html">숙제</a></nav>
+    <section aria-labelledby="korean-worksheets">
+      <h2 id="korean-worksheets">인쇄할 학습지</h2>
+      <ul>
+        <li><a href="./worksheets/grade-1-korean-find-the-wrong-letter.pdf">틀린 글자를 찾아요</a></li>
+        <li><a href="./worksheets/grade-1-korean-correction.pdf">틀린 글자를 바르게 써요</a></li>
+        <li><a href="./worksheets/grade-1-korean-correction-02.pdf">틀린 글자를 바르게 써요 2</a></li>
+      </ul>
+      <p>학생용 1쪽을 인쇄해 주세요. 보호자용 정답은 2쪽에 있어요.</p>
+    </section>
+    <section aria-labelledby="korean-time-title">
+      <h2 id="korean-time-title">오늘의 쓰기 시간</h2>
+      <p id="korean-time"></p>
+      <button type="button" id="korean-start" disabled>쓰기 시작</button>
+      <button type="button" id="korean-break" hidden>잠깐 쉬기</button>
+      <button type="button" id="korean-finish" hidden>다 썼어요</button>
+      <p id="korean-message" role="status"></p>
+    </section>
+    <section aria-labelledby="korean-photo-title">
+      <h2 id="korean-photo-title">쓴 글씨 사진 확인</h2>
+      <p>종이 한 장과 네 모서리가 보이게 찍어요. 사진은 이 화면에서만 확인할 수 있어요.</p>
+      <label for="korean-photo">학습지 사진 선택</label>
+      <input type="file" id="korean-photo" accept="image/*" capture="environment" disabled>
+      <button type="button" id="korean-remove-photo" hidden>사진 닫기</button>
+      <p id="korean-photo-message" role="status"></p>
+      <img id="korean-preview" alt="선택한 학습지 사진" hidden>
+    </section>
+  </main>
+</body>
+</html>

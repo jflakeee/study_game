@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>동화 속 연습장</title>
+  <link rel="stylesheet" href="study-paper.css">
+  <script defer src="practice-store.js"></script>
+  <script defer src="festival-clock.js"></script>
+  <script defer src="study-progress.js"></script>
+  <script defer src="lesson.js"></script>
+</head>
+<body>
+  <main>
+    <nav aria-label="학습 화면"><a href="index.html">동화책</a> <a id="lesson-return" href="index.html?view=activities">활동 모아보기</a></nav>
+    <h1 id="lesson-title">동화 속 연습장</h1>
+    <p id="lesson-time"></p>
+    <p id="lesson-note" role="status"></p>
+    <div class="controls">
+      <button id="lesson-start" class="primary" type="button" disabled>시작하기</button>
+      <button id="lesson-pause" type="button" hidden>잠깐 쉬기</button>
+      <button id="lesson-end" type="button" hidden>오늘은 여기까지</button>
+    </div>
+    <section id="lesson-card" class="paper" aria-labelledby="lesson-prompt" hidden>
+      <p id="lesson-scene"></p>
+      <h2 id="lesson-prompt" tabindex="-1"></h2>
+      <div id="lesson-illustration"></div>
+      <p id="lesson-instruction"></p>
+      <div id="lesson-choices" class="choices" role="group" aria-label="글자와 답안 선택"></div>
+      <div class="controls">
+        <button id="lesson-confirm" class="primary" type="button">확인하기</button>
+        <button id="lesson-hint" type="button">힌트 보기</button>
+        <button id="lesson-read" type="button" hidden>읽어 주기</button>
+        <button id="lesson-reveal" type="button" hidden>함께 보기</button>
+        <button id="lesson-skip" type="button" hidden>오늘 복습 건너뛰기</button>
+      </div>
+      <p id="lesson-feedback" class="feedback" role="status"></p>
+      <div class="controls">
+        <button id="lesson-next" type="button" hidden>다른 장면에서 연습</button>
+        <a id="lesson-finish" class="action" href="index.html" hidden>동화로 돌아가기</a>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

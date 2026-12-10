@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>종이등 짝짓기 · 꿈을 접는 동화책</title>
+  <style>
+    :root { font: 1rem/1.55 system-ui, sans-serif; color: #30271e; background: #f1e6d1; }
+    main { max-width: 36rem; margin: 2rem auto; padding: 0 1rem; }
+    h1 { margin-bottom: .25rem; }
+    button { font: inherit; background: #fffaf0; color: inherit; min-height: 44px; border: 1px solid #80654c; border-radius: .35rem; padding: .35rem .65rem; }
+    button[aria-pressed="true"] { background: #ffde89; border-color: #51391e; }
+    button:disabled { color: #5c5045; }
+    :focus-visible { outline: 3px solid #365692; outline-offset: 2px; }
+    .board { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: .75rem; background: #fff7e7; padding: .75rem; border: 1px solid #c5af90; border-radius: .65rem; }
+    .placement { grid-template-columns: minmax(0, 1fr); }
+    .placement .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .placement .mark { display: block; margin: 0; font-size: .8rem; }
+    .cards { display: grid; gap: .5rem; }
+    .lantern { display: inline-block; width: .75rem; height: 1rem; margin: .12rem; vertical-align: middle; background: #efaf50; border: 1px solid #744224; clip-path: polygon(14% 0,86% 0,100% 20%,100% 80%,86% 100%,14% 100%,0 80%,0 20%); }
+    #order-slots { padding-inline-start: 1.6rem; margin: 0; }
+    #order-slots li { min-height: 44px; }
+    .mark { margin-inline-start: .25rem; }
+    h2 { font-size: 1rem; margin: 0 0 .35rem; }
+    [hidden] { display: none !important; }
+  </style>
+  <script defer src="practice-store.js"></script>
+  <script defer src="festival-clock.js"></script>
+  <script defer src="study-progress.js"></script>
+  <script defer src="lantern-matching.js"></script>
+</head>
+<body>
+  <main>
+    <nav aria-label="학습 화면"><a href="practice.html?mode=festival">광장 이야기로</a></nav>
+    <h1>종이등 짝짓기</h1>
+    <p id="match-instructions">축제 안내판에 필요한 종이등을 골라요. 숫자를 하나 누르고, 그 수만큼 담긴 묶음을 누르세요.</p>
+    <p id="match-time" aria-live="off"></p>
+    <p id="match-time-note" role="status"></p>
+    <button id="match-start" type="button" disabled>시작하기</button>
+    <button id="match-pause" type="button" hidden>잠깐 쉬기</button>
+    <section id="match-board" class="board" aria-label="종이등 짝짓기 카드" inert>
+      <div>
+        <h2 id="match-number-title">숫자 카드</h2>
+        <ol id="order-slots" class="cards" hidden></ol>
+        <div id="match-numbers" class="cards" role="group" aria-labelledby="match-number-title"></div>
+      </div>
+      <div>
+        <h2 id="match-bundle-title">종이등 묶음</h2>
+        <div id="match-bundles" class="cards" role="group" aria-labelledby="match-bundle-title"></div>
+      </div>
+    </section>
+    <p id="match-progress"></p>
+    <p id="match-feedback" role="status"></p>
+    <a id="match-finish" href="practice.html?mode=festival" hidden>준비한 종이등과 함께 광장으로</a>
+  </main>
+</body>
+</html>

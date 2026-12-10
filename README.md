@@ -4,6 +4,8 @@
 
 ## 🎮 게임 데모
 
+**[📖 꿈을 접는 동화책 · 초등 1학년 수학·국어](https://jflakeee.github.io/study_game/storybook/)**
+
 **[▶ 브라우저에서 게임 플레이하기](https://jflakeee.github.io/study_game/)**
 
 **[🍎 그림 빼기 놀이 데모](https://jflakeee.github.io/study_game/visual-subtraction/)**

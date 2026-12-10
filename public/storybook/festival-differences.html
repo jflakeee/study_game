@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>축제 그림 비교하기 · 꿈을 접는 동화책</title>
+  <style>
+    :root { font: 1rem/1.5 system-ui, sans-serif; color: #30271e; background: #f1e6d1; }
+    main { max-width: 38rem; margin: 1.5rem auto; padding: 0 1rem 2rem; }
+    button { font: inherit; color: inherit; background: #fff9ee; border: 1px solid #80654c; border-radius: .4rem; min-height: 44px; padding: .3rem .45rem; }
+    :focus-visible { outline: 3px solid #365692; outline-offset: 2px; }
+    .pictures { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; margin-top: .75rem; }
+    .sheet { background: #fff6e4; border: 1px solid #b89f7f; border-radius: .5rem; padding: .4rem; }
+    .sheet h2 { margin: 0 0 .4rem; font-size: 1rem; text-align: center; }
+    .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .3rem; }
+    .tile { display: grid; place-items: center; min-height: 64px; box-sizing: border-box; }
+    .art { font-size: clamp(1rem, 4.2vw, 1.85rem); color: #633819; text-align: center; }
+    .found { outline: 2px solid #49603c; outline-offset: -3px; background: #e6efcf; }
+    .mark { font-size: .9rem; }
+    [hidden] { display: none !important; }
+  </style>
+  <script defer src="practice-store.js"></script>
+  <script defer src="festival-clock.js"></script>
+  <script defer src="study-progress.js"></script>
+  <script defer src="festival-differences.js"></script>
+</head>
+<body>
+  <main>
+    <nav aria-label="학습 화면"><a href="practice.html?mode=festival">광장 이야기로</a></nav>
+    <h1>틀린 그림 찾기</h1>
+    <p id="difference-instructions">축제를 준비하는 두 그림을 비교해요. 두 번째 그림에서 달라진 세 곳을 눌러 보세요.</p>
+    <p id="difference-time"></p>
+    <p id="difference-note" role="status"></p>
+    <button id="difference-start" type="button" disabled>시작하기</button>
+    <button id="difference-pause" type="button" hidden>잠깐 쉬기</button>
+    <div class="pictures">
+      <section class="sheet" aria-labelledby="reference-heading">
+        <h2 id="reference-heading">첫 번째 그림</h2>
+        <div id="reference-tiles" class="tiles" role="list"></div>
+      </section>
+      <section class="sheet" aria-labelledby="comparison-heading">
+        <h2 id="comparison-heading">두 번째 그림</h2>
+        <div id="comparison-tiles" class="tiles" inert></div>
+      </section>
+    </div>
+    <p id="difference-progress"></p>
+    <p id="difference-feedback" role="status"></p>
+    <a id="difference-finish" href="practice.html?mode=festival" hidden>광장 이야기로 돌아가기</a>
+  </main>
+</body>
+</html>

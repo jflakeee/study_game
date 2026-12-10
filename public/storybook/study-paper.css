@@ -1,0 +1,49 @@
+:root {
+  font: 1rem/1.55 system-ui, "Noto Sans CJK KR", sans-serif;
+  color: #33271e;
+  background: #efe2c9;
+  --paper: #fff8e9;
+  --ink: #33271e;
+  --edge: #a3896d;
+  --leaf: #344e3e;
+  --gold: #f4ce79;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { max-width: 48rem; margin: 0 auto; padding: 1rem clamp(1rem, 5vw, 2.5rem) 3rem; }
+nav { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+nav a { display: inline-flex; align-items: center; min-height: 44px; }
+h1 { margin: .45rem 0; font-size: clamp(1.65rem, 6vw, 2.65rem); line-height: 1.2; }
+h2 { font-size: 1.2rem; margin-block: .35rem; }
+p { margin: .45rem 0 .8rem; }
+a { color: #254c3e; text-underline-offset: .15em; }
+button, .action {
+  display: inline-flex; align-items: center; justify-content: center; text-align: center;
+  min-height: 44px; min-width: 44px; padding: .4rem .75rem;
+  color: var(--ink); background: #fffdf5; font: inherit;
+  border: 1px solid #795b47; border-radius: .38rem;
+}
+button[aria-pressed="true"], .primary { background: var(--gold); border-color: #51371f; color: #30241a; }
+button:disabled { opacity: .65; }
+:focus-visible { outline: 3px solid #244c8b; outline-offset: 3px; }
+.paper {
+  background: var(--paper); border: 1px solid var(--edge); border-radius: .55rem;
+  padding: clamp(.8rem, 3vw, 1.25rem); margin-block: 1rem;
+  box-shadow: 0 3px 0 #d0b99a;
+}
+.paper-title { border-left: .3rem solid var(--leaf); padding-inline-start: .7rem; }
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin-block: .65rem; }
+.choices { display: flex; flex-wrap: wrap; gap: .55rem; }
+.choices button { flex: 0 1 auto; }
+.feedback { min-height: 1.55em; }
+.marks { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; margin: .7rem 0; min-height: 2rem; }
+.fold {
+  width: 1.25rem; height: 1.35rem; display: inline-block; margin: .1rem;
+  background: linear-gradient(135deg, #f4c66b 50%, #cf8b41 50%);
+  clip-path: polygon(14% 0, 86% 0, 100% 20%, 100% 82%, 85% 100%, 13% 100%, 0 82%, 0 20%);
+}
+.fold.removed { background: #ab9e8c; }
+.pictured { font-size: 2.25rem; line-height: 1.2; }
+.activity-list { padding-inline-start: 1.25rem; }
+.activity-list li { margin-block: .5rem; }
+[hidden] { display: none !important; }
