@@ -13,7 +13,6 @@ const initial = { step: 0, heading: 1, earned: [] };
 const map = document.querySelector("#route-map");
 const actions = document.querySelector("#route-actions");
 const locationText = document.querySelector("#route-location");
-const pause = document.querySelector("#route-pause");
 const feedback = document.querySelector("#route-feedback");
 const time = document.querySelector("#route-time");
 const note = document.querySelector("#route-note");
@@ -22,7 +21,6 @@ const finish = document.querySelector("#route-finish");
 let state = initial;
 let database;
 let allowed = false;
-let paused = false;
 let busy = false;
 let clock;
 
@@ -53,19 +51,14 @@ function render() {
   }
   locationText.textContent = complete() ? "축제 안내판에 도착했어요."
     : `지금은 ${coordinates(position)}에서 ${heading.name} 방향을 봐요. 다음은 ${coordinates(next)}이에요.`;
-  pause.hidden = !(allowed || paused) || complete();
   actions.inert = !allowed || complete();
   finish.hidden = !complete();
 }
 
-function showTime({ wrongDate, gate, activityKind, remaining, paused: currentPause, blocked, wrongSubject, canStudy, persistenceFailed }) {
-  paused = currentPause;
+function showTime({ wrongDate, gate, activityKind, dayEnded, remaining, blocked, wrongSubject, canStudy, persistenceFailed }) {
   allowed = canStudy;
   time.textContent = wrongSubject ? "오늘의 과목 · 국어" : `오늘 수학 · 약 ${Math.ceil(remaining / 60000)}분 남았어요`;
-  pause.disabled = wrongSubject || blocked || wrongDate || persistenceFailed || Boolean(gate) || remaining === 0;
-  pause.textContent = paused ? "이어서 하기" : "잠깐 쉬기";
-  const status = clockMessage({ remaining, wrongSubject, blocked, wrongDate, gate, activityKind, persistenceFailed }, "math")
-    || (paused ? "쉬는 동안에는 시간이 줄지 않아요." : "");
+  const status = clockMessage({ remaining, wrongSubject, blocked, wrongDate, gate, activityKind, persistenceFailed, dayEnded }, "math");
   if (note.textContent !== status) note.textContent = status;
   showStudyEndLink(note.parentElement, remaining === 0 && !wrongSubject, actions);
   render();
@@ -110,7 +103,6 @@ for (const button of actions.querySelectorAll("[data-turn]")) {
   button.addEventListener("click", () => void move(Number(button.dataset.turn)));
 }
 
-pause.addEventListener("click", () => void clock.checkpoint(!paused));
 
 async function initialize() {
   try {

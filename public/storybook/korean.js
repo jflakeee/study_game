@@ -4,7 +4,6 @@ const time = document.querySelector("#korean-time");
 const message = document.querySelector("#korean-message");
 const start = document.querySelector("#korean-start");
 const finishWriting = document.querySelector("#korean-finish");
-const pause = document.querySelector("#korean-break");
 const photo = document.querySelector("#korean-photo");
 const preview = document.querySelector("#korean-preview");
 const removePhoto = document.querySelector("#korean-remove-photo");
@@ -34,13 +33,11 @@ function updateKoreanTime(action = "read") {
     const remaining = studyRemaining(localState, result?.now ?? Date.now());
     paperToken = writing ? { day: localState.day, id: localState.active.id } : undefined;
     time.textContent = mathDay ? "오늘의 과목 · 수학" : `국어 · 약 ${Math.ceil(remaining / 60000)}분 남았어요`;
-    start.textContent = localState.subject === "korean" ? "이어서 쓰기" : "쓰기 시작";
     start.disabled = !database || wrongDate || mathDay || writing || blocked || remaining === 0;
-    pause.hidden = !writing;
     finishWriting.hidden = !writing;
     photo.disabled = !localState.paperAvailable;
     const status = clockMessage({
-      remaining, wrongSubject: mathDay, blocked, wrongDate, persistenceFailed: !database,
+      remaining, wrongSubject: mathDay, blocked, activityKind: "screen", wrongDate, persistenceFailed: !database,
     }, "korean") || (writing ? "쓰는 동안 화면이 꺼져도 시간이 계속 흘러요." : "");
     if (message.textContent !== status) message.textContent = status;
     showStudyEndLink(message.parentElement, remaining === 0 && !mathDay);
@@ -59,7 +56,6 @@ function closePreview() {
 }
 
 start.addEventListener("click", () => void updateKoreanTime("start"));
-pause.addEventListener("click", () => void updateKoreanTime("stop"));
 finishWriting.addEventListener("click", async () => {
   await updateKoreanTime("finish");
   location.assign("index.html?view=summary");

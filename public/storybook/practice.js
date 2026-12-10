@@ -60,10 +60,8 @@ if (practiceMode) {
   const readOnly = new URLSearchParams(location.search).has("read");
   let studyProgress;
   const timeLeft = document.querySelector("#festival-time-left");
-  const pauseButton = document.querySelector("#festival-pause");
   const timeMessage = document.querySelector("#festival-time-message");
   let clock;
-  let timerPaused = false;
   let timerWrongSubject = false;
   let timerExpired = false;
   const ledger = document.querySelector("#festival-ledger");
@@ -191,6 +189,10 @@ if (practiceMode) {
 
   function blankAttempt(item) {
     return { id: crypto.randomUUID(), item, moved: false, answers: [] };
+  }
+
+  function sendsInvitations(item) {
+    return postScene && (item === "opening" || item === "followup");
   }
 
   function startingState() {
@@ -396,10 +398,9 @@ if (practiceMode) {
     if (postScene) {
       question.textContent = counting ? "보낼 초대장을 하나씩 세어 보세요. 모두 몇 장인가요?"
         : `초대장 ${exercise.start}장 중 ${exercise.moved ?? 1}장을 보냈어요. 몇 장이 남았나요?`;
-      moveButton.textContent = attempt.moved ? "보내기 다시 보기" : "초대장 보내기";
     }
     moveButton.disabled = finished || choosingNumber;
-    moveButton.hidden = choosingNumber || counting || (festivalMode && attempt.ledger);
+    moveButton.hidden = postScene || choosingNumber || counting || (festivalMode && attempt.ledger);
     document.querySelector(".numerals").hidden = choosingNumber;
     ballPanel.hidden = !ballMode || reviewing || (!choosingNumber && !attempt.item.startsWith("ball-"));
     if (ballMode) {
@@ -417,7 +418,7 @@ if (practiceMode) {
     }
     const easier = festivalMode ? easierChapterItem(state) : attempt.item !== followUpItem;
     next.hidden = counting ? !finished : result !== "answer_revealed" || !easier;
-    next.textContent = exercise?.counting ? "뺄셈 시작하기" : reviewing ? "이야기 이어 하기" : "쉬운 문제로";
+    next.textContent = exercise?.counting ? "다음" : reviewing ? "이야기 이어 하기" : "쉬운 문제로";
     skipReview.hidden = !reviewing || finished;
     reset.hidden = reviewing;
     actions.hidden = false;
@@ -510,9 +511,10 @@ if (practiceMode) {
   });
 
   function startItem(item) {
+    const moved = sendsInvitations(item);
     void apply((current) => ({
-      ...current, revision: current.revision + 1, attempt: blankAttempt(item),
-    }));
+      ...current, revision: current.revision + 1, attempt: { ...blankAttempt(item), moved },
+    }), moved);
   }
 
   next.addEventListener("click", () => {
@@ -593,7 +595,7 @@ if (practiceMode) {
         if (readOnly || busy || button.disabled || !Object.hasOwn(chapterItems, button.dataset.role)) return;
         busy = true;
         clock.setActive(true);
-        const active = await clock.checkpoint(false);
+        const active = await clock.checkpoint();
         busy = false;
         if (!active) {
           clock.setActive(false);
@@ -640,15 +642,9 @@ if (practiceMode) {
       const reset = await apply((current) => ({
         ...current, revision: current.revision + 1, doctorEnded: false, attempt: blankAttempt(firstItem),
       }), false, false);
-      if (reset && await clock.checkpoint(false)) moveButton.focus();
+      if (reset && await clock.checkpoint()) moveButton.focus();
     });
   }
-
-  pauseButton.addEventListener("click", () => {
-    stopSpin();
-    if (state) render(state);
-    void clock.checkpoint(!timerPaused);
-  });
 
   function updateTimerVisibility() {
     timerPanel.hidden = readOnly || (festivalMode
@@ -657,7 +653,7 @@ if (practiceMode) {
   }
 
   function showTime(details) {
-    const { remaining, paused, blocked, wrongSubject, canStudy, persistenceFailed, gate, wrongDate } = details;
+    const { remaining, wrongSubject, canStudy, gate } = details;
     const now = Date.now();
     const day = studyDay(now);
     if (activeReviewDay !== undefined && day !== activeReviewDay && !busy) {
@@ -665,19 +661,15 @@ if (practiceMode) {
       void apply(current => current, false, false);
     }
     const minutes = Math.ceil(remaining / 60000);
-    timerPaused = paused;
     timerWrongSubject = wrongSubject;
     timerExpired = remaining === 0;
     updateTimerVisibility();
-    const unavailable = wrongSubject || timerExpired || blocked || wrongDate || persistenceFailed || Boolean(gate) || readOnly;
+    const message = clockMessage(details, "math");
+    const unavailable = Boolean(message) || readOnly;
     for (const button of roles.querySelectorAll("[data-role]")) button.disabled = unavailable;
     timeLeft.textContent = wrongSubject ? "오늘의 과목 · 국어" : `오늘 수학 · 약 ${minutes}분 남았어요`;
-    pauseButton.textContent = paused ? "이어서 하기" : "잠깐 쉬기";
-    pauseButton.hidden = book.hidden || readOnly || !(canStudy || paused);
-    pauseButton.disabled = unavailable;
     showStudyEndLink(timeMessage.parentElement, remaining === 0 && !wrongSubject && !readOnly, book);
     book.inert = !canStudy || readOnly;
-    const message = clockMessage(details, "math") || (paused && !book.hidden ? "쉬는 동안에는 시간이 줄지 않아요." : "");
     if (timeMessage.textContent !== message) timeMessage.textContent = message;
     const requirement = document.querySelector("#festival-requirement");
     requirement.hidden = !gate || !festivalMode || readOnly;
@@ -693,6 +685,11 @@ if (practiceMode) {
     if (offerAtEntry && canStudy && !busy) {
       offerAtEntry = false;
       if (state.revision === 0) void apply(current => current, false, true, true);
+    }
+    if (canStudy && !busy && !readOnly && sendsInvitations(state.attempt.item) && !state.attempt.moved) {
+      void apply(current => ({
+        ...current, revision: current.revision + 1, attempt: { ...current.attempt, moved: true },
+      }));
     }
     if (!canStudy && spinTimer !== undefined) {
       stopSpin();

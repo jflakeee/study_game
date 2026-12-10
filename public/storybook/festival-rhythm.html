@@ -19,9 +19,9 @@
     [hidden] { display: none !important; }
   </style>
   <script defer src="practice-store.js"></script>
-  <script defer src="festival-clock.js?v=auto-start"></script>
-  <script defer src="study-progress.js?v=auto-start"></script>
-  <script defer src="festival-rhythm.js?v=auto-start"></script>
+  <script defer src="festival-clock.js?v=scene-flow"></script>
+  <script defer src="study-progress.js?v=scene-flow"></script>
+  <script defer src="festival-rhythm.js?v=scene-flow"></script>
 </head>
 <body>
   <main>
@@ -30,7 +30,6 @@
     <p>축제의 시작을 알리는 북을 준비해요. 견본을 보고 네 칸을 ‘둥’ 또는 ‘쉼’으로 바꾸세요.</p>
     <p id="rhythm-time"></p>
     <p id="rhythm-note" role="status"></p>
-    <button id="rhythm-pause" type="button" hidden>잠깐 쉬기</button>
     <section id="rhythm-activity" class="card" aria-label="북 박자 활동" inert>
       <h2>견본 박자</h2>
       <ol id="rhythm-sample" class="beats"></ol>

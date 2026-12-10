@@ -277,6 +277,7 @@ function mountScene(canvas, fallback, summary, reducedMotion, reviewMode, theme)
 
   function render(previous) {
     cancelAnimationFrame(frame);
+    frame = 0;
     canvas.hidden = staticMode;
     fallback.hidden = !staticMode;
     if (explorer) explorer.hidden = staticMode;
@@ -307,6 +308,7 @@ function mountScene(canvas, fallback, summary, reducedMotion, reviewMode, theme)
       }));
       draw(layout);
       if (progress < 1) frame = requestAnimationFrame(animate);
+      else frame = 0;
     }
     frame = requestAnimationFrame(animate);
   }
@@ -316,7 +318,8 @@ function mountScene(canvas, fallback, summary, reducedMotion, reviewMode, theme)
     const ratio = Math.min(devicePixelRatio, 2);
     canvas.width = Math.max(1, Math.round(canvas.clientWidth * ratio));
     canvas.height = Math.max(1, Math.round(canvas.clientHeight * ratio));
-    render();
+    // The next animation frame draws at the new size.
+    if (!frame) render();
   }
 
   function update(next, animateChange) {

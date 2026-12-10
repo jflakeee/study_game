@@ -26,7 +26,6 @@ const total = tiles.filter(isTarget).length;
 const initial = { found: [], earned: [] };
 const reference = document.querySelector("#reference-tiles");
 const comparison = document.querySelector("#comparison-tiles");
-const pause = document.querySelector("#difference-pause");
 const progress = document.querySelector("#difference-progress");
 const feedback = document.querySelector("#difference-feedback");
 const time = document.querySelector("#difference-time");
@@ -37,7 +36,6 @@ let state = initial;
 let database;
 let clock;
 let canStudy = false;
-let paused = false;
 let busy = false;
 
 function makeArt(text) {
@@ -101,18 +99,13 @@ function render() {
     button.querySelector(".mark").hidden = !found;
   }
   progress.textContent = `${collecting ? "모은 그림" : "찾은 곳"} ${state.found.length} / ${total}`;
-  pause.hidden = !(canStudy || paused) || complete();
   finish.hidden = !complete();
 }
 
-function showTime({ wrongDate, gate, activityKind, remaining, paused: currentPause, blocked, wrongSubject, persistenceFailed, canStudy: allowed }) {
-  paused = currentPause;
+function showTime({ wrongDate, gate, activityKind, dayEnded, remaining, blocked, wrongSubject, persistenceFailed, canStudy: allowed }) {
   canStudy = allowed;
   time.textContent = wrongSubject ? "오늘의 과목 · 국어" : `오늘 수학 · 약 ${Math.ceil(remaining / 60000)}분 남았어요`;
-  pause.disabled = wrongSubject || blocked || wrongDate || persistenceFailed || Boolean(gate) || remaining === 0;
-  pause.textContent = paused ? "이어서 하기" : "잠깐 쉬기";
-  const status = clockMessage({ remaining, wrongSubject, blocked, wrongDate, gate, activityKind, persistenceFailed }, "math")
-    || (paused ? "쉬는 동안에는 시간이 줄지 않아요." : "");
+  const status = clockMessage({ remaining, wrongSubject, blocked, wrongDate, gate, activityKind, persistenceFailed, dayEnded }, "math");
   if (note.textContent !== status) note.textContent = status;
   showStudyEndLink(note.parentElement, remaining === 0 && !wrongSubject, comparison);
   render();
@@ -156,7 +149,6 @@ async function select(tile) {
   }
 }
 
-pause.addEventListener("click", () => void clock.checkpoint(!paused));
 
 async function initialize() {
   try {

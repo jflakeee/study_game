@@ -9,7 +9,6 @@ const editor = document.querySelector("#rhythm-edit");
 const play = document.querySelector("#rhythm-play");
 const sound = document.querySelector("#rhythm-sound");
 const check = document.querySelector("#rhythm-check");
-const pause = document.querySelector("#rhythm-pause");
 const time = document.querySelector("#rhythm-time");
 const note = document.querySelector("#rhythm-note");
 const feedback = document.querySelector("#rhythm-feedback");
@@ -19,7 +18,6 @@ let state = initial;
 let database;
 let clock;
 let allowed = false;
-let paused = false;
 let busy = false;
 let timer;
 let playIndex = -1;
@@ -51,19 +49,14 @@ function render() {
   play.disabled = !allowed || timer !== undefined;
   sound.disabled = !allowed;
   check.disabled = !allowed || done;
-  pause.hidden = !(allowed || paused) || done;
   finish.hidden = !done;
 }
 
-function showTime({ wrongDate, gate, activityKind, remaining, paused: currentPause, blocked, wrongSubject, canStudy, persistenceFailed }) {
+function showTime({ wrongDate, gate, activityKind, dayEnded, remaining, blocked, wrongSubject, canStudy, persistenceFailed }) {
   allowed = canStudy;
-  paused = currentPause;
   if (!allowed) stopPlayback();
   time.textContent = wrongSubject ? "오늘의 과목 · 국어" : `오늘 수학 · 약 ${Math.ceil(remaining / 60000)}분 남았어요`;
-  pause.disabled = wrongSubject || blocked || wrongDate || persistenceFailed || Boolean(gate) || remaining === 0;
-  pause.textContent = paused ? "이어서 하기" : "잠깐 쉬기";
-  const status = clockMessage({ remaining, wrongSubject, blocked, wrongDate, gate, activityKind, persistenceFailed }, "math")
-    || (paused ? "쉬는 동안에는 시간이 줄지 않아요." : "");
+  const status = clockMessage({ remaining, wrongSubject, blocked, wrongDate, gate, activityKind, persistenceFailed, dayEnded }, "math");
   if (note.textContent !== status) note.textContent = status;
   showStudyEndLink(note.parentElement, remaining === 0 && !wrongSubject, activity);
   render();
@@ -151,7 +144,6 @@ check.addEventListener("click", async () => {
   }
 });
 
-pause.addEventListener("click", () => void clock.checkpoint(!paused));
 
 async function initialize() {
   try {

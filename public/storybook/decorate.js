@@ -39,7 +39,6 @@ const pieceList = document.querySelector("#decor-pieces");
 const model = document.querySelector("#decor-model");
 const color = document.querySelector("#decor-color");
 const card = document.querySelector("#decor-card");
-const pause = document.querySelector("#decor-pause");
 const end = document.querySelector("#decor-end");
 const check = document.querySelector("#decor-check");
 const example = document.querySelector("#decor-example");
@@ -54,9 +53,7 @@ let database;
 let clock;
 let chosen;
 let allowed = false;
-let paused = false;
 let pending = Promise.resolve();
-let blocked = false;
 
 document.querySelector("#decor-title").textContent = studyActivities[taskKey].title;
 document.querySelector("#decor-description").textContent = task.request;
@@ -88,12 +85,8 @@ for (const piece of task.pieces) {
 }
 
 function render() {
-  const open = allowed || paused;
-  card.hidden = !open && !state.done;
-  pause.hidden = !open || state.done;
-  pause.disabled = blocked;
-  pause.textContent = paused ? "이어서 하기" : "잠깐 쉬기";
-  end.hidden = !open || state.done;
+  card.hidden = !allowed && !state.done;
+  end.hidden = !allowed || state.done;
   color.disabled = !allowed || state.done;
   color.value = state.color;
   model.style.setProperty("--decoration", colors[state.color]);
@@ -123,10 +116,7 @@ function render() {
 
 function showTime(details) {
   allowed = details.canStudy;
-  paused = details.paused;
-  const clockNote = clockMessage(details, "math");
-  blocked = Boolean(clockNote);
-  const message = clockNote || (paused ? "쉬는 동안에는 시간이 줄지 않아요." : "");
+  const message = clockMessage(details, "math");
   time.textContent = details.wrongSubject ? "오늘의 과목 · 국어" : `오늘 수학 · 약 ${Math.ceil(details.remaining / 60_000)}분 남았어요`;
   if (note.textContent !== message) note.textContent = message;
   showStudyEndLink(note.parentElement, details.remaining === 0 && !details.wrongSubject, card);
@@ -206,7 +196,6 @@ skip.addEventListener("click", async () => {
   await clock.leave();
   location.assign(finish.href);
 });
-pause.addEventListener("click", () => void clock.checkpoint(!paused));
 end.addEventListener("click", async () => {
   await clock.leave();
   location.assign("index.html?view=summary");

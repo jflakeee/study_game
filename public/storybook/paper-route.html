@@ -19,9 +19,9 @@
     [hidden] { display: none !important; }
   </style>
   <script defer src="practice-store.js"></script>
-  <script defer src="festival-clock.js?v=auto-start"></script>
-  <script defer src="study-progress.js?v=auto-start"></script>
-  <script defer src="paper-route.js?v=auto-start"></script>
+  <script defer src="festival-clock.js?v=scene-flow"></script>
+  <script defer src="study-progress.js?v=scene-flow"></script>
+  <script defer src="paper-route.js?v=scene-flow"></script>
 </head>
 <body>
   <main>
@@ -30,7 +30,6 @@
     <p>축제 안내판까지 가요. 화살표가 바라보는 쪽이 앞이에요. 점선 칸으로 가려면 어느 쪽으로 움직여야 할까요?</p>
     <p id="route-time"></p>
     <p id="route-note" role="status"></p>
-    <button id="route-pause" type="button" hidden>잠깐 쉬기</button>
     <p id="route-location"></p>
     <div id="route-map" class="map" aria-hidden="true"></div>
     <div id="route-actions" class="actions" role="group" aria-label="움직일 방향" inert>

@@ -87,7 +87,7 @@ function renderHome(progress, day, remaining, now) {
   const notice = document.querySelector("#study-bookmark");
   notice.textContent = bookmark?.detail ?? locked ?? "";
   if (!navigation.hidden) {
-    navigation.textContent = `${bookmark && !recommended ? "이어서 하기" : "시작하기"} · ${studyActivities[available].title}`;
+    navigation.textContent = studyActivities[available].title;
     navigation.href = actLink(available, bookmark?.origin ?? (recommended && id === "festival" ? "festival" : null));
   }
   reviewLink.hidden = true;

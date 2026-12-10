@@ -6,7 +6,6 @@ const initial = { placed: 0, earned: [] };
 const activity = document.querySelector("#timing-activity");
 const signal = document.querySelector("#timing-signal");
 const place = document.querySelector("#timing-place");
-const pause = document.querySelector("#timing-pause");
 const time = document.querySelector("#timing-time");
 const note = document.querySelector("#timing-note");
 const progress = document.querySelector("#timing-progress");
@@ -17,7 +16,6 @@ let state = initial;
 let database;
 let clock;
 let allowed = false;
-let paused = false;
 let busy = false;
 let ready = false;
 let timer;
@@ -32,7 +30,6 @@ function render() {
   if (signal.textContent !== message) signal.textContent = message;
   signal.toggleAttribute("data-ready", ready);
   activity.inert = !allowed || complete();
-  pause.hidden = !(allowed || paused) || complete();
   progress.textContent = `올린 종이등 ${state.placed} / ${delays.length}`;
   finish.hidden = !complete();
 }
@@ -53,16 +50,12 @@ function queueSignal() {
   }, delays[state.placed]);
 }
 
-function showTime({ wrongDate, gate, activityKind, remaining, paused: currentPause, blocked, wrongSubject, canStudy, persistenceFailed }) {
+function showTime({ wrongDate, gate, activityKind, dayEnded, remaining, blocked, wrongSubject, canStudy, persistenceFailed }) {
   allowed = canStudy;
-  paused = currentPause;
   if (allowed) queueSignal();
   else clearSignal();
   time.textContent = wrongSubject ? "오늘의 과목 · 국어" : `오늘 수학 · 약 ${Math.ceil(remaining / 60000)}분 남았어요`;
-  pause.disabled = wrongSubject || blocked || wrongDate || persistenceFailed || Boolean(gate) || remaining === 0;
-  pause.textContent = paused ? "이어서 하기" : "잠깐 쉬기";
-  const status = clockMessage({ remaining, wrongSubject, blocked, wrongDate, gate, activityKind, persistenceFailed }, "math")
-    || (paused ? "쉬는 동안에는 시간이 줄지 않아요." : "");
+  const status = clockMessage({ remaining, wrongSubject, blocked, wrongDate, gate, activityKind, persistenceFailed, dayEnded }, "math");
   if (note.textContent !== status) note.textContent = status;
   showStudyEndLink(note.parentElement, remaining === 0 && !wrongSubject, activity);
   render();
@@ -104,7 +97,6 @@ place.addEventListener("click", async () => {
   }
 });
 
-pause.addEventListener("click", () => void clock.checkpoint(!paused));
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) clearSignal();
 });

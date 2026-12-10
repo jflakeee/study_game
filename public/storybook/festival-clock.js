@@ -116,10 +116,11 @@ function clockMessage(details, subject, mathLabel = "수학", koreanLabel = "국
   if (details.persistenceFailed) return "학습 기록을 열 수 없어요. 다른 학습 탭을 닫고 새로고침해 주세요.";
   if (details.gate) return details.gate;
   if (details.wrongDate) return "기기의 날짜를 확인한 뒤 다시 열어 주세요.";
+  if (details.dayEnded) return "날짜가 바뀌었어요. 동화책에서 오늘 할 활동을 골라 주세요.";
   if (details.wrongSubject) return `오늘은 ${subject === "math" ? koreanLabel : mathLabel} 공부를 시작했어요.`;
   if (details.remaining === 0) return "오늘 학습은 여기까지. 풀던 문제는 책갈피에 남아요.";
   if (details.blocked) return details.activityKind === "paper" ? "종이에 쓰는 중이에요. 쓰기를 마치고 돌아오세요."
-    : "다른 탭에서 학습 중이에요. 그 탭에서 쉬거나 닫고 돌아오세요.";
+    : "다른 탭에서 학습 중이에요. 그 탭을 닫고 돌아오세요.";
   return "";
 }
 
@@ -129,12 +130,12 @@ function createFestivalClock(database, onChange, options = {}) {
   let token = null;
   let requested = false;
   let failed = !database;
-  let paused = false;
+  let dayEnded = false;
   let leaving = false;
   let queue = Promise.resolve();
 
   const visible = () => !leaving && !document.hidden;
-  const wantsTime = () => requested && !paused && visible();
+  const wantsTime = () => requested && !dayEnded && visible();
 
   function run(action, keys = [], update = null, metadata = {}) {
     const submissionToken = token;
@@ -196,7 +197,7 @@ function createFestivalClock(database, onChange, options = {}) {
         token = { id: current.active.id, day: current.day };
       }
       if (token && (current.active?.id !== token.id || current.day !== token.day)) {
-        if (current.day !== token.day) paused = true;
+        if (current.day !== token.day) dayEnded = true;
         token = null;
       }
       const wrongDate = current.day > studyDay(now);
@@ -204,7 +205,7 @@ function createFestivalClock(database, onChange, options = {}) {
       const wrongSubject = Boolean(current.subject && current.subject !== subject);
       const blocked = Boolean(current.active && current.active.id !== token?.id);
       const canStudy = !failed && wantsTime() && !wrongDate && remaining > 0 && Boolean(token) && !result?.gate;
-      onChange({ remaining, wrongSubject, wrongDate, blocked, paused,
+      onChange({ remaining, wrongSubject, wrongDate, blocked, dayEnded,
         activityKind: current.active?.kind, canStudy, persistenceFailed: failed, gate: result?.gate });
       return { ok: ["ok", "repeated"].includes(result?.status), canStudy, value: result?.value,
         repeated: result?.status === "repeated", gate: result?.gate, awarded: result?.awarded };
@@ -214,8 +215,7 @@ function createFestivalClock(database, onChange, options = {}) {
     return next;
   }
 
-  function checkpoint(pause) {
-    if (typeof pause === "boolean") paused = pause;
+  function checkpoint() {
     return run("checkpoint").then(result => result.canStudy);
   }
 

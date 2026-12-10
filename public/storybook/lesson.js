@@ -10,7 +10,6 @@ const reviewKey = "math-review";
 const title = document.querySelector("#lesson-title");
 const note = document.querySelector("#lesson-note");
 const time = document.querySelector("#lesson-time");
-const pause = document.querySelector("#lesson-pause");
 const end = document.querySelector("#lesson-end");
 const card = document.querySelector("#lesson-card");
 const prompt = document.querySelector("#lesson-prompt");
@@ -37,7 +36,6 @@ let record = { history: [] };
 let allowed = false;
 let opened = false;
 let queuedQuestion = null;
-let paused = false;
 let busy = false;
 let awarded = false;
 let renderedItem;
@@ -158,9 +156,6 @@ function render() {
   const question = questionFor(attempt);
   const done = attempt?.phase === "completed";
   title.textContent = reviewRequested ? `${concept.name} 다시 만나기` : concept.name;
-  pause.hidden = !opened || done || !(allowed || paused);
-  pause.textContent = paused ? "이어서 하기" : "잠깐 쉬기";
-  pause.disabled = blocked;
   end.hidden = !opened || done;
   card.hidden = !question || (!opened && !done);
   if (!question) return;
@@ -215,14 +210,13 @@ function render() {
 }
 
 function showTime(details) {
-  const { remaining, wrongSubject, canStudy, paused: stopped } = details;
+  const { remaining, wrongSubject, canStudy } = details;
   allowed = canStudy;
-  paused = stopped;
   clockNote = clockMessage(details, concept.subject);
   blocked = Boolean(clockNote);
   const subject = concept.subject === "math" ? "수학" : "국어";
   time.textContent = wrongSubject ? `오늘의 과목 · ${subject === "국어" ? "수학" : "국어"}` : `${subject} · 약 ${Math.ceil(remaining / 60000)}분 남았어요`;
-  const message = clockNote || questionNote || (stopped && opened ? "쉬는 동안에는 시간이 줄지 않아요." : "");
+  const message = clockNote || questionNote;
   if (note.textContent !== message) note.textContent = message;
   showStudyEndLink(note.parentElement, remaining === 0 && !wrongSubject, card);
   render();
@@ -401,7 +395,6 @@ skip.addEventListener("click", async () => {
   }
 });
 
-pause.addEventListener("click", () => void clock.checkpoint(!paused));
 end.addEventListener("click", async () => {
   await clock.leave();
   location.assign("index.html?view=summary");
@@ -411,7 +404,7 @@ next.addEventListener("click", () => {
   questionNote = "";
   queuedQuestion = "advance";
   clock.setActive(true);
-  void clock.checkpoint(false);
+  void clock.checkpoint();
 });
 
 async function initialize() {

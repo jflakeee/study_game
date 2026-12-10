@@ -16,7 +16,6 @@ const numberCards = document.querySelector("#match-numbers");
 const bundleCards = document.querySelector("#match-bundles");
 const board = document.querySelector("#match-board");
 const orderSlots = document.querySelector("#order-slots");
-const pause = document.querySelector("#match-pause");
 const time = document.querySelector("#match-time");
 const timeNote = document.querySelector("#match-time-note");
 const progress = document.querySelector("#match-progress");
@@ -29,7 +28,6 @@ let database;
 let chosen = null;
 let busy = false;
 let allowed = false;
-let paused = false;
 let clock;
 
 if (paperMatching) {
@@ -99,17 +97,12 @@ function render() {
   }
   progress.textContent = `${ordering || placement ? "채운 자리" : "맞춘 짝"} ${saved.paired.length} / ${quantities.length}`;
   finish.hidden = !completed();
-  pause.hidden = !(allowed || paused) || completed();
 }
 
-function showTime({ wrongDate, gate, activityKind, remaining, paused: currentPause, blocked, wrongSubject, canStudy, persistenceFailed }) {
-  paused = currentPause;
+function showTime({ wrongDate, gate, activityKind, dayEnded, remaining, blocked, wrongSubject, canStudy, persistenceFailed }) {
   allowed = canStudy;
   time.textContent = wrongSubject ? "오늘의 과목 · 국어" : `오늘 수학 · 약 ${Math.ceil(remaining / 60000)}분 남았어요`;
-  pause.disabled = wrongSubject || blocked || wrongDate || persistenceFailed || Boolean(gate) || remaining === 0;
-  pause.textContent = paused ? "이어서 하기" : "잠깐 쉬기";
-  const status = clockMessage({ remaining, wrongSubject, blocked, wrongDate, gate, activityKind, persistenceFailed }, "math")
-    || (paused ? "쉬는 동안에는 시간이 줄지 않아요." : "");
+  const status = clockMessage({ remaining, wrongSubject, blocked, wrongDate, gate, activityKind, persistenceFailed, dayEnded }, "math");
   if (timeNote.textContent !== status) timeNote.textContent = status;
   showStudyEndLink(timeNote.parentElement, remaining === 0 && !wrongSubject, board);
   render();
@@ -221,7 +214,6 @@ function completionMessage() {
   return ordering ? "종이등을 적은 것부터 차례대로 놓았어요!" : "세 묶음의 짝을 모두 찾았어요!";
 }
 
-pause.addEventListener("click", () => void clock.checkpoint(!paused));
 
 async function initialize() {
   try {
