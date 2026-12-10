@@ -1,0 +1,55 @@
+﻿번호,과목,개념,문항 ID,장면 ID,형식,표시·대조,시각 표현,320px 가로 넘침,1440px 가로 넘침,캡처 PDF 쪽,공개 주소
+1,수학,1~5개 세기,count-small-1,festival,선택형,확인,공통 수량 도형,없음,없음,47,https://jflakeee.github.io/study_game/storybook/lesson.html?concept=count-small&item=count-small-1
+2,수학,1~5개 세기,count-small-2,post,선택형,확인,공통 수량 도형,없음,없음,47,https://jflakeee.github.io/study_game/storybook/lesson.html?concept=count-small&item=count-small-2
+3,수학,1~5개 세기,count-small-3,school,선택형,확인,공통 수량 도형,없음,없음,47,https://jflakeee.github.io/study_game/storybook/lesson.html?concept=count-small&item=count-small-3
+4,수학,수량과 숫자 연결,quantity-1,school,선택형,확인,공통 수량 도형,없음,없음,47,https://jflakeee.github.io/study_game/storybook/lesson.html?concept=quantity&item=quantity-1
+5,수학,수량과 숫자 연결,quantity-2,post,선택형,확인,공통 수량 도형,없음,없음,47,https://jflakeee.github.io/study_game/storybook/lesson.html?concept=quantity&item=quantity-2
+6,수학,수량과 숫자 연결,quantity-3,festival,선택형,확인,공통 수량 도형,없음,없음,47,https://jflakeee.github.io/study_game/storybook/lesson.html?concept=quantity&item=quantity-3
+7,수학,9까지의 수와 크기 비교,count-nine-1,post,선택형,확인,공통 수량 도형,없음,없음,48,https://jflakeee.github.io/study_game/storybook/lesson.html?concept=count-nine&item=count-nine-1
+8,수학,9까지의 수와 크기 비교,count-nine-2,festival,선택형,확인,공통 수량 도형,없음,없음,48,https://jflakeee.github.io/study_game/storybook/lesson.html?concept=count-nine&item=count-nine-2
+9,수학,9까지의 수와 크기 비교,count-nine-3,school,선택형,확인,공통 수량 도형,없음,없음,48,https://jflakeee.github.io/study_game/storybook/lesson.html?concept=count-nine&item=count-nine-3
+10,수학,9까지의 수와 크기 비교,count-nine-4,clinic,선택형,확인,공통 수량 도형,없음,없음,48,https://jflakeee.github.io/study_game/storybook/lesson.html?concept=count-nine&item=count-nine-4
+11,수학,9까지의 수와 크기 비교,count-nine-5,square,선택형,확인,공통 수량 도형,없음,없음,48,https://jflakeee.github.io/study_game/storybook/lesson.html?concept=count-nine&item=count-nine-5
+12,수학,9까지의 수와 크기 비교,count-nine-6,post,선택형,확인,공통 수량 도형,없음,없음,48,https://jflakeee.github.io/study_game/storybook/lesson.html?concept=count-nine&item=count-nine-6
+13,수학,모아 세기,add-small-1,post,선택형,확인,공통 수량 도형,없음,없음,49,https://jflakeee.github.io/study_game/storybook/lesson.html?concept=add-small&item=add-small-1
+14,수학,모아 세기,add-small-2,school,선택형,확인,공통 수량 도형,없음,없음,49,https://jflakeee.github.io/study_game/storybook/lesson.html?concept=add-small&item=add-small-2
+15,수학,모아 세기,add-small-3,festival,선택형,확인,공통 수량 도형,없음,없음,49,https://jflakeee.github.io/study_game/storybook/lesson.html?concept=add-small&item=add-small-3
+16,수학,옮긴 뒤 남은 수,lantern-subtract-four,festival,사지선다,확인,장면 배경 또는 전용 소품,없음,없음,49,https://jflakeee.github.io/study_game/storybook/lesson.html?concept=subtract-small&item=lantern-subtract-four
+17,수학,옮긴 뒤 남은 수,subtract-small-2,clinic,선택형,확인,공통 수량 도형,없음,없음,49,https://jflakeee.github.io/study_game/storybook/lesson.html?concept=subtract-small&item=subtract-small-2
+18,수학,옮긴 뒤 남은 수,subtract-small-3,square,선택형,확인,공통 수량 도형,없음,없음,49,https://jflakeee.github.io/study_game/storybook/lesson.html?concept=subtract-small&item=subtract-small-3
+19,수학,옮긴 뒤 남은 수,subtract-small-4,school,선택형,확인,공통 수량 도형,없음,없음,50,https://jflakeee.github.io/study_game/storybook/lesson.html?concept=subtract-small&item=subtract-small-4
+20,수학,옮긴 뒤 남은 수,subtract-small-5,post,선택형,확인,공통 수량 도형,없음,없음,50,https://jflakeee.github.io/study_game/storybook/lesson.html?concept=subtract-small&item=subtract-small-5
+21,수학,옮긴 뒤 남은 수,subtract-small-6,festival,선택형,확인,공통 수량 도형,없음,없음,50,https://jflakeee.github.io/study_game/storybook/lesson.html?concept=subtract-small&item=subtract-small-6
+22,수학,열 개 묶음과 낱개,tens-1,post,선택형,확인,공통 수량 도형,없음,없음,50,https://jflakeee.github.io/study_game/storybook/lesson.html?concept=tens&item=tens-1
+23,수학,열 개 묶음과 낱개,tens-2,school,선택형,확인,공통 수량 도형,없음,없음,50,https://jflakeee.github.io/study_game/storybook/lesson.html?concept=tens&item=tens-2
+24,수학,열 개 묶음과 낱개,tens-3,square,선택형,확인,공통 수량 도형,없음,없음,50,https://jflakeee.github.io/study_game/storybook/lesson.html?concept=tens&item=tens-3
+25,수학,아무것도 없을 때 0,zero-1,festival,선택형,확인,공통 수량 도형,없음,없음,51,https://jflakeee.github.io/study_game/storybook/lesson.html?concept=zero&item=zero-1
+26,국어,받침 없는 낱말,letter-open-1,post,선택형,확인,이모지 단서,없음,없음,51,https://jflakeee.github.io/study_game/storybook/lesson.html?concept=letter-open&item=letter-open-1
+27,국어,받침 없는 낱말,letter-open-2,school,선택형,확인,이모지 단서,없음,없음,51,https://jflakeee.github.io/study_game/storybook/lesson.html?concept=letter-open&item=letter-open-2
+28,국어,받침 없는 낱말,letter-open-3,stage,선택형,확인,이모지 단서,없음,없음,51,https://jflakeee.github.io/study_game/storybook/lesson.html?concept=letter-open&item=letter-open-3
+29,국어,받침 있는 낱말,letter-final-1,gate,선택형,확인,이모지 단서,없음,없음,51,https://jflakeee.github.io/study_game/storybook/lesson.html?concept=letter-final&item=letter-final-1
+30,국어,받침 있는 낱말,letter-final-2,stage,선택형,확인,이모지 단서,없음,없음,51,https://jflakeee.github.io/study_game/storybook/lesson.html?concept=letter-final&item=letter-final-2
+31,국어,받침 있는 낱말,letter-final-3,square,선택형,확인,이모지 단서,없음,없음,52,https://jflakeee.github.io/study_game/storybook/lesson.html?concept=letter-final&item=letter-final-3
+32,국어,받침 있는 낱말,letter-final-4,school,선택형,확인,이모지 단서,없음,없음,52,https://jflakeee.github.io/study_game/storybook/lesson.html?concept=letter-final&item=letter-final-4
+33,국어,받침 있는 낱말,letter-final-5,gate,선택형,확인,이모지 단서,없음,없음,52,https://jflakeee.github.io/study_game/storybook/lesson.html?concept=letter-final&item=letter-final-5
+34,국어,받침 있는 낱말,letter-final-6,post,선택형,확인,글자 또는 카드 중심,없음,없음,52,https://jflakeee.github.io/study_game/storybook/lesson.html?concept=letter-final&item=letter-final-6
+35,국어,틀린 글자 찾고 고치기,letter-correction-stage,stage,틀린 글자 찾고 고치기,확인,장면 배경 또는 전용 소품,없음,없음,52,https://jflakeee.github.io/study_game/storybook/lesson.html?concept=letter-correction&item=letter-correction-stage
+36,국어,틀린 글자 찾고 고치기,letter-correction-flag,gate,틀린 글자 찾고 고치기,확인,장면 배경 또는 전용 소품,없음,없음,52,https://jflakeee.github.io/study_game/storybook/lesson.html?concept=letter-correction&item=letter-correction-flag
+37,국어,틀린 글자 찾고 고치기,letter-correction-desk,school,틀린 글자 찾고 고치기,확인,글자 또는 카드 중심,없음,없음,53,https://jflakeee.github.io/study_game/storybook/lesson.html?concept=letter-correction&item=letter-correction-desk
+38,국어,문장과 그림 연결,sentence-1,gate,선택형,확인,이모지 선택지,없음,없음,53,https://jflakeee.github.io/study_game/storybook/lesson.html?concept=sentence&item=sentence-1
+39,국어,문장과 그림 연결,sentence-2,post,선택형,확인,이모지 선택지,없음,없음,53,https://jflakeee.github.io/study_game/storybook/lesson.html?concept=sentence&item=sentence-2
+40,국어,문장과 그림 연결,sentence-3,stage,선택형,확인,이모지 선택지,없음,없음,53,https://jflakeee.github.io/study_game/storybook/lesson.html?concept=sentence&item=sentence-3
+41,수학,수량과 숫자 연결,quantity-4,clinic,선택형,확인,공통 수량 도형,없음,없음,53,https://jflakeee.github.io/study_game/storybook/lesson.html?concept=quantity&item=quantity-4
+42,수학,수량과 숫자 연결,quantity-5,square,선택형,확인,공통 수량 도형,없음,없음,53,https://jflakeee.github.io/study_game/storybook/lesson.html?concept=quantity&item=quantity-5
+43,수학,수량과 숫자 연결,quantity-6,stage,선택형,확인,공통 수량 도형,없음,없음,54,https://jflakeee.github.io/study_game/storybook/lesson.html?concept=quantity&item=quantity-6
+44,수학,수량과 숫자 연결,quantity-7,festival,선택형,확인,공통 수량 도형,없음,없음,54,https://jflakeee.github.io/study_game/storybook/lesson.html?concept=quantity&item=quantity-7
+45,수학,수량과 숫자 연결,quantity-8,post,선택형,확인,공통 수량 도형,없음,없음,54,https://jflakeee.github.io/study_game/storybook/lesson.html?concept=quantity&item=quantity-8
+46,수학,9까지의 수와 크기 비교,count-nine-7,school,선택형,확인,공통 수량 도형,없음,없음,54,https://jflakeee.github.io/study_game/storybook/lesson.html?concept=count-nine&item=count-nine-7
+47,수학,9까지의 수와 크기 비교,count-nine-8,gate,선택형,확인,공통 수량 도형,없음,없음,54,https://jflakeee.github.io/study_game/storybook/lesson.html?concept=count-nine&item=count-nine-8
+48,국어,받침 없는 낱말,letter-open-4,square,선택형,확인,이모지 단서,없음,없음,54,https://jflakeee.github.io/study_game/storybook/lesson.html?concept=letter-open&item=letter-open-4
+49,국어,받침 없는 낱말,letter-open-5,clinic,선택형,확인,이모지 단서,없음,없음,55,https://jflakeee.github.io/study_game/storybook/lesson.html?concept=letter-open&item=letter-open-5
+50,국어,받침 없는 낱말,letter-open-6,gate,선택형,확인,이모지 단서,없음,없음,55,https://jflakeee.github.io/study_game/storybook/lesson.html?concept=letter-open&item=letter-open-6
+51,국어,받침 없는 낱말,letter-open-7,post,선택형,확인,이모지 단서,없음,없음,55,https://jflakeee.github.io/study_game/storybook/lesson.html?concept=letter-open&item=letter-open-7
+52,국어,받침 없는 낱말,letter-open-8,school,선택형,확인,이모지 단서,없음,없음,55,https://jflakeee.github.io/study_game/storybook/lesson.html?concept=letter-open&item=letter-open-8
+53,국어,문장과 그림 연결,sentence-4,stage,선택형,확인,글자 또는 카드 중심,없음,없음,55,https://jflakeee.github.io/study_game/storybook/lesson.html?concept=sentence&item=sentence-4
+54,국어,문장과 그림 연결,sentence-5,gate,선택형,확인,글자 또는 카드 중심,없음,없음,55,https://jflakeee.github.io/study_game/storybook/lesson.html?concept=sentence&item=sentence-5

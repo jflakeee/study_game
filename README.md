@@ -20,6 +20,7 @@
 
 ## 개발 및 검증
 
+- [동화책 전체 화면 시각검증 목록](https://jflakeee.github.io/study_game/storybook/audit/)
 - [소스 코드](https://github.com/jflakeee/study_game)
 - [GitHub Actions 검증](https://github.com/jflakeee/study_game/actions)
 - [개발 변경사항 검토 PR #1](https://github.com/jflakeee/study_game/pull/1)
