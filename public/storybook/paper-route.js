@@ -23,6 +23,10 @@ let database;
 let allowed = false;
 let busy = false;
 let clock;
+let displayedStep = -1;
+const walker = makePaperPiece("friend");
+const arrow = document.createElement("span");
+arrow.className = "paper-direction";
 
 const cells = Array.from({ length: 9 }, () => {
   const cell = document.createElement("span");
@@ -47,7 +51,20 @@ function render() {
     cell.classList.toggle("path", path.includes(index));
     cell.classList.toggle("next", index === next);
     cell.classList.toggle("walker", index === position);
-    cell.textContent = index === position ? heading.arrow : index === path.at(-1) ? "안내판" : "";
+    if (index !== position) cell.textContent = index === path.at(-1) ? "안내판" : "";
+  }
+  arrow.textContent = heading.arrow;
+  if (displayedStep !== state.step) {
+    const previous = displayedStep >= 0 ? cells[path[displayedStep]].getBoundingClientRect() : null;
+    const current = cells[position].getBoundingClientRect();
+    cells[position].replaceChildren(walker, arrow);
+    if (previous && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      walker.animate([
+        { transform: `translate(${previous.left - current.left}px, ${previous.top - current.top}px)` },
+        { transform: "translate(0, 0)" },
+      ], { duration: 320, easing: "ease-out" });
+    }
+    displayedStep = state.step;
   }
   locationText.textContent = complete() ? "축제 안내판에 도착했어요."
     : `지금은 ${coordinates(position)}에서 ${heading.name} 방향을 봐요. 다음은 ${coordinates(next)}이에요.`;

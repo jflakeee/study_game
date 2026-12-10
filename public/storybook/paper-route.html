@@ -18,10 +18,12 @@
     .walker { background: #ffdb82; color: #3b2917; font-size: 1.55rem; font-weight: bold; }
     [hidden] { display: none !important; }
   </style>
+  <link rel="stylesheet" href="paper-world.css?v=visual-review">
+  <script defer src="paper-world.js?v=visual-review"></script>
   <script defer src="practice-store.js"></script>
   <script defer src="festival-clock.js?v=scene-flow"></script>
   <script defer src="study-progress.js?v=scene-flow"></script>
-  <script defer src="paper-route.js?v=scene-flow"></script>
+  <script defer src="paper-route.js?v=visual-review"></script>
 </head>
 <body>
   <main>
@@ -31,7 +33,7 @@
     <p id="route-time"></p>
     <p id="route-note" role="status"></p>
     <p id="route-location"></p>
-    <div id="route-map" class="map" aria-hidden="true"></div>
+    <div id="route-map" class="map paper-place" data-paper-place="gate" aria-hidden="true"></div>
     <div id="route-actions" class="actions" role="group" aria-label="움직일 방향" inert>
       <button type="button" data-turn="-1">왼쪽으로</button>
       <button type="button" data-turn="0">앞으로</button>

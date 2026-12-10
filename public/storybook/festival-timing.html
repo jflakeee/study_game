@@ -14,16 +14,20 @@
     #timing-signal[data-ready] { background: #ffdb82; box-shadow: inset 0 0 0 2px #734521; }
     [hidden] { display: none !important; }
   </style>
+  <link rel="stylesheet" href="papercraft.css">
+  <link rel="stylesheet" href="paper-world.css?v=visual-review">
+  <script defer src="paper-world.js?v=visual-review"></script>
   <script defer src="practice-store.js"></script>
   <script defer src="festival-clock.js?v=scene-flow"></script>
   <script defer src="study-progress.js?v=scene-flow"></script>
-  <script defer src="festival-timing.js?v=scene-flow"></script>
+  <script defer src="festival-timing.js?v=visual-review"></script>
 </head>
 <body>
   <main>
     <nav aria-label="학습 화면"><a href="practice.html?mode=festival">광장 이야기로</a></nav>
     <h1>종이등 신호 맞추기</h1>
-    <p>친구가 손을 들어 신호를 주면 축제 길에 종이등을 하나씩 올려요. 신호가 뜨면 편한 속도로 눌러도 돼요.</p>
+    <p>친구가 깃발을 들어 신호를 주면 축제 길에 종이등을 하나씩 올려요. 신호가 뜨면 편한 속도로 눌러도 돼요.</p>
+    <div id="timing-scene" class="paper-place paper-mini-scene" data-paper-place="festival" aria-hidden="true"></div>
     <p id="timing-time"></p>
     <p id="timing-note" role="status"></p>
     <section aria-label="종이등 올리기" id="timing-activity" inert>

@@ -7,7 +7,7 @@ const modes = {
       { label: "왼쪽 위 창", kind: "light" }, { label: "오른쪽 위 창", kind: "light" },
       { label: "왼쪽 아래 창", kind: "light" }, { label: "오른쪽 아래 창", kind: "light" },
     ],
-    pieces: [1, 2, 3, 4].map(number => ({ id: `light-${number}`, label: `종이등 ${number}`, icon: "▰", kind: "light" })),
+    pieces: [1, 2, 3, 4].map(number => ({ id: `light-${number}`, label: `종이등 ${number}`, kind: "light" })),
   },
   clothes: {
     request: "공연을 준비해요. 모자, 상의, 신발을 모양이 맞는 자리에 하나씩 놓아 주세요.",
@@ -16,15 +16,15 @@ const modes = {
       { label: "발 · 신발 자리", kind: "shoes" },
     ],
     pieces: [
-      { id: "hat", label: "모자", icon: "♢", kind: "hat" },
-      { id: "shirt", label: "상의", icon: "◆", kind: "shirt" },
-      { id: "shoes", label: "신발", icon: "◒", kind: "shoes" },
+      { id: "hat", label: "모자", kind: "hat" },
+      { id: "shirt", label: "상의", kind: "shirt" },
+      { id: "shoes", label: "신발", kind: "shoes" },
     ],
   },
   makeup: {
     request: "종이 인형이 공연을 앞뒀어요. 자리표를 보고 왼쪽 볼에는 별, 오른쪽 볼에는 동그라미를 붙여 주세요.",
     slots: [{ label: "왼쪽 볼 · 별", kind: "star" }, { label: "오른쪽 볼 · 동그라미", kind: "circle" }],
-    pieces: [{ id: "star", label: "별", icon: "★", kind: "star" }, { id: "circle", label: "동그라미", icon: "●", kind: "circle" }],
+    pieces: [{ id: "star", label: "별", kind: "star" }, { id: "circle", label: "동그라미", kind: "circle" }],
   },
 };
 
@@ -37,6 +37,7 @@ const initial = { placements: {}, color: "amber", earned: [], checked: false, do
 const slotList = document.querySelector("#decor-slots");
 const pieceList = document.querySelector("#decor-pieces");
 const model = document.querySelector("#decor-model");
+const preview = document.querySelector("#decor-preview");
 const color = document.querySelector("#decor-color");
 const card = document.querySelector("#decor-card");
 const end = document.querySelector("#decor-end");
@@ -58,6 +59,18 @@ let pending = Promise.resolve();
 document.querySelector("#decor-title").textContent = studyActivities[taskKey].title;
 document.querySelector("#decor-description").textContent = task.request;
 model.dataset.mode = mode;
+preview.dataset.paperPlace = mode === "house" ? "square" : "stage";
+const paperFigure = document.createElement("div");
+paperFigure.className = "decoration-figure";
+if (mode !== "house") paperFigure.append(makePaperPiece("friend"));
+preview.append(paperFigure);
+const pictureSlots = task.slots.map(() => {
+  const window = document.createElement("span");
+  window.className = "decoration-window";
+  paperFigure.append(window);
+  return window;
+});
+const pictureKind = kind => kind === "light" ? "lantern" : kind;
 finish.href = storyReturnLink(taskKey);
 
 function pieceFor(id) {
@@ -75,7 +88,7 @@ for (const [index, slot] of task.slots.entries()) {
 for (const piece of task.pieces) {
   const button = document.createElement("button");
   button.type = "button";
-  button.textContent = `${piece.icon} ${piece.label}`;
+  button.append(makePaperPiece(pictureKind(piece.kind)), piece.label);
   button.addEventListener("click", () => {
     chosen = chosen === piece.id ? undefined : piece.id;
     feedback.textContent = chosen ? `${piece.label}을 골랐어요. 놓을 자리를 누르세요.` : "조각 선택을 취소했어요.";
@@ -96,7 +109,13 @@ function render() {
     button.disabled = !allowed || state.done;
     button.toggleAttribute("data-full", Boolean(piece));
     button.toggleAttribute("data-incorrect", state.checked && Boolean(piece) && !matches);
-    button.querySelector("small").textContent = piece ? `${piece.icon} ${piece.label} 놓음` : "빈자리";
+    button.querySelector("small").textContent = piece ? `${piece.label} 놓음` : "빈자리";
+    const pictureSlot = pictureSlots[index];
+    const pieceId = piece?.id ?? "";
+    if (pictureSlot.dataset.placed !== pieceId) {
+      pictureSlot.dataset.placed = pieceId;
+      pictureSlot.replaceChildren(...(piece ? [makePaperPiece(pictureKind(piece.kind))] : []));
+    }
   }
   for (const [index, button] of Array.from(pieceList.children).entries()) {
     const { id } = task.pieces[index];

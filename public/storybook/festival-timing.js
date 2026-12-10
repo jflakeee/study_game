@@ -1,6 +1,13 @@
 "use strict";
 
 const timingKey = "festival-timing";
+const timingScene = document.querySelector("#timing-scene");
+const helper = makePaperPiece("friend");
+const flag = makePaperPiece("flag");
+const lamps = document.createElement("span");
+lamps.className = "timing-lamps";
+timingScene.append(helper, flag, lamps);
+let displayedLamps = -1;
 const delays = [1200, 1600, 1400];
 const initial = { placed: 0, earned: [] };
 const activity = document.querySelector("#timing-activity");
@@ -29,6 +36,15 @@ function render() {
     : ready ? "지금! 종이등을 올려요." : "신호를 기다려요.";
   if (signal.textContent !== message) signal.textContent = message;
   signal.toggleAttribute("data-ready", ready);
+  timingScene.toggleAttribute("data-ready", ready);
+  if (displayedLamps !== state.placed) {
+    const previous = displayedLamps;
+    displayedLamps = state.placed;
+    lamps.replaceChildren(...Array.from({ length: state.placed }, () => makePaperPiece("lantern")));
+    if (previous >= 0 && state.placed > previous && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      lamps.lastElementChild.animate([{ transform: "translateY(-15px)", opacity: .4 }, { transform: "translateY(0)", opacity: 1 }], 300);
+    }
+  }
   activity.inert = !allowed || complete();
   progress.textContent = `올린 종이등 ${state.placed} / ${delays.length}`;
   finish.hidden = !complete();

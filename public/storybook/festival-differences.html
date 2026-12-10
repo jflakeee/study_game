@@ -19,10 +19,13 @@
     .mark { font-size: .9rem; }
     [hidden] { display: none !important; }
   </style>
+  <link rel="stylesheet" href="papercraft.css">
+  <link rel="stylesheet" href="paper-world.css?v=visual-review">
+  <script defer src="paper-world.js?v=visual-review"></script>
   <script defer src="practice-store.js"></script>
   <script defer src="festival-clock.js?v=scene-flow"></script>
   <script defer src="study-progress.js?v=scene-flow"></script>
-  <script defer src="festival-differences.js?v=scene-flow"></script>
+  <script defer src="festival-differences.js?v=visual-review"></script>
 </head>
 <body>
   <main>
@@ -32,15 +35,16 @@
     <p id="difference-time"></p>
     <p id="difference-note" role="status"></p>
     <div class="pictures">
-      <section class="sheet" aria-labelledby="reference-heading">
+      <section class="sheet paper-place" data-paper-place="festival" aria-labelledby="reference-heading">
         <h2 id="reference-heading">첫 번째 그림</h2>
         <div id="reference-tiles" class="tiles" role="list"></div>
       </section>
-      <section class="sheet" aria-labelledby="comparison-heading">
+      <section class="sheet paper-place" data-paper-place="festival" aria-labelledby="comparison-heading">
         <h2 id="comparison-heading">두 번째 그림</h2>
         <div id="comparison-tiles" class="tiles" inert></div>
       </section>
     </div>
+    <div id="collection-flag" class="paper-flag-preview" aria-hidden="true" hidden></div>
     <p id="difference-progress"></p>
     <p id="difference-feedback" role="status"></p>
     <a id="difference-finish" href="practice.html?mode=festival" hidden>광장 이야기로 돌아가기</a>

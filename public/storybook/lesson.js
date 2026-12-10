@@ -80,50 +80,113 @@ function setFeedback(text) {
 
 function renderIllustration(question) {
   illustration.replaceChildren();
-  if (question.choiceArt) return;
-  if (question.operation) {
-    const marks = document.createElement("div");
-    const festival = question.scene === "festival" && question.operation === "subtract" && question.object === "종이등";
-    marks.className = festival ? "paper-lantern-trays" : "marks";
-    const addMarks = (count, removed = false) => {
-      const group = document.createElement("span");
-      if (festival) {
-        const label = document.createElement("span");
-        label.textContent = removed ? "길에 단 종이등" : "남은 종이등";
-        group.className = "paper-lantern-tray";
-        group.setAttribute("role", "img");
-        group.setAttribute("aria-label", `${label.textContent} ${count}개`);
-        group.append(label);
-      } else {
-        group.setAttribute("aria-label", `${removed ? "옮긴" : "놓인"} ${question.object} ${count}개`);
-      }
-      for (let index = 0; index < count; index++) {
-        const marker = document.createElement("span");
-        marker.className = festival ? "paper-lantern" : removed ? "fold removed" : "fold";
-        marker.setAttribute("aria-hidden", "true");
-        group.append(marker);
-      }
-      return group;
-    };
-    if (question.operation === "count") marks.append(addMarks(question.amount));
-    if (question.operation === "add") marks.append(addMarks(question.left), " + ", addMarks(question.right));
-    if (question.operation === "compare") marks.append(addMarks(question.left), " │ ", addMarks(question.right));
-    if (question.operation === "subtract") {
-      marks.append(addMarks(question.amount - question.moved));
-      if (!festival) marks.append(" │ ");
-      marks.append(addMarks(question.moved, true));
+  if (question.format === "correction") {
+    if (question.clue) illustration.textContent = question.clue;
+    return;
+  }
+
+  const picture = document.createElement("div");
+  picture.className = "paper-place paper-picture";
+  picture.dataset.paperPlace = question.scene;
+  picture.dataset.layout = question.operation ? "groups" : "single";
+  illustration.append(picture);
+  if (!question.operation) {
+    if (!question.choiceArt && question.clue) {
+      picture.append(makePaperPiece(paperPictureKinds[question.icon] ?? "desk"));
+      const clue = document.createElement("p");
+      clue.className = "paper-clue";
+      clue.textContent = question.clue;
+      illustration.append(clue);
     }
-    if (question.operation === "tens") marks.append("열 개 묶음 + ", addMarks(question.units));
-    illustration.append(marks);
-  } else {
-    if (question.icon && !(question.format === "correction" && question.scene === "stage")) {
-      const picture = document.createElement("span");
-      picture.className = "pictured";
-      picture.setAttribute("aria-hidden", "true");
-      picture.textContent = question.icon;
-      illustration.append(picture);
+    return;
+  }
+
+  const object = paperMathObjects[question.object] ?? "fold";
+  const group = (label, amount, { removed = false, bundled = false } = {}) => {
+    const tray = document.createElement("div");
+    const title = document.createElement("span");
+    title.className = "paper-group-label";
+    title.textContent = label;
+    tray.className = removed ? "paper-group paper-group-removed" : "paper-group";
+    tray.setAttribute("role", "img");
+    const accessibleLabel = label.endsWith(question.object) ? label : `${label}, ${question.object}`;
+    tray.setAttribute("aria-label", `${accessibleLabel} ${amount}개`);
+    tray.append(title);
+    const contents = bundled ? document.createElement("span") : tray;
+    if (bundled) {
+      contents.className = "paper-ten";
+      tray.append(contents);
     }
-    if (question.clue) illustration.append(` ${question.clue}`);
+    for (let i = 0; i < amount; i++) contents.append(makePaperPiece(object));
+    if (!amount) {
+      const empty = document.createElement("span");
+      empty.textContent = "비었어요";
+      tray.append(makePaperPiece("box"), empty);
+    }
+    return tray;
+  };
+  const symbol = text => {
+    const badge = document.createElement("span");
+    badge.className = "paper-symbol";
+    badge.textContent = text;
+    return badge;
+  };
+  switch (question.operation) {
+    case "count":
+      picture.append(group(question.amount ? question.object : "종이 상자", question.amount));
+      break;
+    case "add":
+      picture.append(group("첫 번째 묶음", question.left), symbol("+"), group("두 번째 묶음", question.right));
+      break;
+    case "compare":
+      picture.append(group("왼쪽 묶음", question.left), group("오른쪽 묶음", question.right));
+      break;
+    case "subtract": {
+      const lantern = question.object === "종이등";
+      picture.append(
+        group(lantern ? "남은 종이등" : "남은 곳", question.amount - question.moved),
+        group(lantern ? "길에 단 종이등" : "옮긴 곳", question.moved, { removed: true }),
+      );
+      break;
+    }
+    case "tens":
+      picture.append(group("열 개 묶음", 10, { bundled: true }), symbol("+"), group("낱개", question.units));
+      break;
+  }
+}
+
+function sequenceArt(answer) {
+  const actions = answer.split(" → ").map(text => paperActionKinds[text]);
+  if (actions.length !== 2 || !actions.every(Boolean)) return null;
+  const visual = document.createElement("span");
+  visual.className = "paper-choice-art";
+  visual.setAttribute("aria-hidden", "true");
+  visual.append(makePaperPiece(actions[0]), "→", makePaperPiece(actions[1]));
+  return visual;
+}
+
+function completePaperPicture(question) {
+  const picture = illustration.querySelector(".paper-picture");
+  if (!picture) return;
+  if (question.concept === "sentence") {
+    const option = question.choices.find(value => value.id === question.answer);
+    const kind = paperPictureKinds[question.choiceArt?.[question.choices.indexOf(option)]];
+    const scene = kind ? makePaperPiece(kind) : sequenceArt(option.value);
+    if (scene && !picture.childElementCount) picture.append(scene);
+  }
+}
+
+function animatePaperAnswer(question) {
+  const picture = illustration.querySelector(".paper-picture");
+  if (!picture || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const target = question.operation === "subtract" ? ".paper-group-removed .paper-object" : ".paper-object";
+  const distance = question.operation === "subtract" ? -(picture.clientWidth * .28) : 0;
+  for (const [index, piece] of [...picture.querySelectorAll(target)].entries()) {
+    piece.animate([
+      { transform: `translate(${distance}px, 6px) scale(.87)`, opacity: .54 },
+      { transform: `translate(${distance * .38}px, -8px) scale(1.03)`, opacity: 1 },
+      { transform: "translate(0) scale(1)", opacity: 1 },
+    ], { duration: 350, delay: index * 28, easing: "ease-out" });
   }
 }
 
@@ -137,6 +200,7 @@ function renderPaperNotice(attempt, question) {
   noticeWords.replaceChildren();
   if (!correction) return;
   notice.dataset.setting = question.scene;
+  notice.dataset.paperPlace = question.scene;
   if (finding) return;
   const done = attempt.phase === "completed";
   const word = done ? question.correctWord : question.word;
@@ -182,6 +246,7 @@ function render() {
   finish.textContent = params.get("from") === "festival" ? "광장 이야기로 돌아가기" : "동화책으로 돌아가기";
 
   if (renderedItem !== attempt.instance) renderIllustration(question);
+  if (done) completePaperPicture(question);
   if (renderedItem !== attempt.instance || renderedPhase !== attempt.phase) {
     renderPaperNotice(attempt, question);
     choices.replaceChildren();
@@ -195,7 +260,19 @@ function render() {
       if (attempt.phase === "find") button.className = "paper-letter";
       button.dataset.choice = option.id;
       const art = question.choiceArt?.[question.choices.indexOf(option)];
-      button.textContent = art ?? option.value;
+      if (art && paperPictureKinds[art]) {
+        const visual = document.createElement("span");
+        visual.className = "paper-choice-art";
+        visual.append(makePaperPiece(paperPictureKinds[art]));
+        button.append(visual);
+      } else {
+        const sequence = question.concept === "sentence" ? sequenceArt(option.value) : null;
+        if (sequence) {
+          button.classList.add("paper-sequence");
+          button.append(sequence);
+        }
+        button.append(String(option.value));
+      }
       if (art || option.accessible) button.setAttribute("aria-label", option.accessible ?? option.value);
       button.addEventListener("click", () => void select(option.id));
       choices.append(button);
@@ -355,6 +432,7 @@ async function submit(showAnswer = false) {
   }), `${attempt.instance}:${attempt.phase}:${attempt.mistakes}`);
   if (!saved) return;
   if (solved || showAnswer) {
+    animatePaperAnswer(questionFor(currentAttempt()));
     playPaperArrival(noticeWords.querySelector("[data-corrected]"));
     setFeedback(solved ? (awarded ? "맞았어요! 10 XP를 받았어요." : "맞았어요. 이야기를 이어 가요.") : "풀이를 함께 확인했어요.");
     clock.setActive(false);

@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>꿈을 접는 동화책</title>
   <link rel="stylesheet" href="study-paper.css">
+  <link rel="stylesheet" href="paper-world.css?v=visual-review">
   <script defer src="practice-store.js"></script>
   <script defer src="festival-clock.js"></script>
   <script defer src="study-progress.js"></script>
@@ -23,10 +24,10 @@
     <section id="study-home" class="paper" aria-labelledby="study-home-heading" hidden>
       <h2 id="study-home-heading">오늘의 동화</h2>
       <p id="study-time"></p>
-      <div class="controls" id="study-careers" role="group" aria-label="장래희망 캐릭터">
-        <button type="button" data-career="doctor">의사</button>
-        <button type="button" data-career="teacher">교사</button>
-        <button type="button" data-career="friend">종이 마을 친구</button>
+      <div class="controls paper-character-select" id="study-careers" role="group" aria-label="장래희망 캐릭터">
+        <button type="button" data-career="doctor"><span class="paper-object" data-piece="doctor" aria-hidden="true"></span>의사</button>
+        <button type="button" data-career="teacher"><span class="paper-object" data-piece="teacher" aria-hidden="true"></span>교사</button>
+        <button type="button" data-career="friend"><span class="paper-object" data-piece="friend" aria-hidden="true"></span>종이 마을 친구</button>
       </div>
       <p id="study-story"></p>
       <div class="controls" aria-label="오늘 할 과목">

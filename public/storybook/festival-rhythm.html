@@ -18,16 +18,19 @@
     :focus-visible { outline: 3px solid #365692; outline-offset: 2px; }
     [hidden] { display: none !important; }
   </style>
+  <link rel="stylesheet" href="paper-world.css?v=visual-review">
+  <script defer src="paper-world.js?v=visual-review"></script>
   <script defer src="practice-store.js"></script>
   <script defer src="festival-clock.js?v=scene-flow"></script>
   <script defer src="study-progress.js?v=scene-flow"></script>
-  <script defer src="festival-rhythm.js?v=scene-flow"></script>
+  <script defer src="festival-rhythm.js?v=visual-review"></script>
 </head>
 <body>
   <main>
     <nav aria-label="학습 화면"><a href="practice.html?mode=festival">광장 이야기로</a></nav>
     <h1>축제 북 박자 맞추기</h1>
     <p>축제의 시작을 알리는 북을 준비해요. 견본을 보고 네 칸을 ‘둥’ 또는 ‘쉼’으로 바꾸세요.</p>
+    <div id="rhythm-scene" class="paper-place paper-mini-scene" data-paper-place="stage" aria-hidden="true"></div>
     <p id="rhythm-time"></p>
     <p id="rhythm-note" role="status"></p>
     <section id="rhythm-activity" class="card" aria-label="북 박자 활동" inert>

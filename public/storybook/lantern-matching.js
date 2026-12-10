@@ -30,10 +30,12 @@ let busy = false;
 let allowed = false;
 let clock;
 
-if (paperMatching) {
-  document.body.classList.add("paper-matching");
-  document.querySelector("#paper-match-banner").hidden = false;
-}
+document.body.classList.add("paper-matching");
+const banner = document.querySelector("#paper-match-banner");
+banner.hidden = false;
+banner.classList.add("paper-place");
+banner.dataset.paperPlace = placement ? "square" : ordering ? "gate" : "festival";
+board.dataset.paperMode = ordering ? "order" : placement ? "placement" : "matching";
 
 if (ordering) {
   document.title = "종이등 순서 맞추기 · 꿈을 접는 동화책";
@@ -69,11 +71,21 @@ function render() {
     card.disabled = matched;
     card.setAttribute("aria-pressed", String(chosen === value));
     card.querySelector(".mark").textContent = matched ? (placement ? "놓았어요" : "✓") : "";
-    if (paperMatching) card.toggleAttribute("data-matched", matched);
+    card.toggleAttribute("data-matched", matched);
     if (placement) {
       const position = positions[quantities.indexOf(value)];
       const label = matched ? `${position} 자리, 종이등 ${value}개 놓았어요` : `${position} 자리, 종이등 ${value}개 필요`;
       card.setAttribute("aria-label", label);
+    }
+  }
+  if (ordering) {
+    for (const [index, slot] of Array.from(orderSlots.children).entries()) {
+      const count = saved.paired[index];
+      const label = count === undefined ? "빈자리" : `종이등 ${count}개`;
+      if (slot.dataset.label !== label) {
+        slot.dataset.label = label;
+        slot.textContent = label;
+      }
     }
   }
   for (const card of bundleCards.children) {
@@ -81,19 +93,11 @@ function render() {
     const matched = saved.paired.includes(value);
     card.disabled = matched || (!ordering && chosen === null);
     card.querySelector(".mark").textContent = matched ? "✓" : "";
-    if (paperMatching) {
-      card.toggleAttribute("data-matched", matched);
-      const bundle = paperBundles.get(value);
-      const destination = matched ? numberCards.querySelector(`[data-value="${value}"]`) : card;
-      if (bundle.parentElement !== destination) destination.insertBefore(bundle, destination.querySelector(".mark"));
-    }
-  }
-  if (ordering) {
-    for (const [index, slot] of Array.from(orderSlots.children).entries()) {
-      const count = saved.paired[index];
-      const label = count === undefined ? "빈자리" : `종이등 ${count}개`;
-      if (slot.textContent !== label) slot.textContent = label;
-    }
+    card.toggleAttribute("data-matched", matched);
+    const bundle = paperBundles.get(value);
+    const destination = !matched ? card : ordering ? orderSlots.children[saved.paired.indexOf(value)]
+      : numberCards.querySelector(`[data-value="${value}"]`);
+    if (bundle.parentElement !== destination) destination.insertBefore(bundle, destination.querySelector(".mark"));
   }
   progress.textContent = `${ordering || placement ? "채운 자리" : "맞춘 짝"} ${saved.paired.length} / ${quantities.length}`;
   finish.hidden = !completed();
@@ -144,16 +148,14 @@ for (const [index, value] of (ordering ? [] : quantities).entries()) {
 for (const [index, value] of bundles.entries()) {
   const description = Array(value).fill("종이등").join(", ");
   const card = makeCard(bundleCards, value, `묶음 ${index + 1}, ${description}`, "");
-  const bundle = paperMatching ? document.createElement("span") : card;
-  if (paperMatching) {
-    bundle.className = "paper-bundle";
-    bundle.setAttribute("aria-hidden", "true");
-    card.prepend(bundle);
-    paperBundles.set(value, bundle);
-  }
+  const bundle = document.createElement("span");
+  bundle.className = "paper-bundle";
+  bundle.setAttribute("aria-hidden", "true");
+  card.prepend(bundle);
+  paperBundles.set(value, bundle);
   for (let i = 0; i < value; i++) {
     const lantern = document.createElement("span");
-    lantern.className = paperMatching ? "paper-lantern" : "lantern";
+    lantern.className = "paper-lantern";
     lantern.setAttribute("aria-hidden", "true");
     bundle.prepend(lantern);
   }

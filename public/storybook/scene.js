@@ -8,6 +8,20 @@ const sceneDescriptions = {
     change: "토큰이 옮겨졌어요.",
     result: "놓인 곳에 남은 토큰을 살펴보세요.",
   },
+  friend: {
+    object: "종이 조각",
+    labels: ["조각 상자", "축제 깃발"],
+    setup: "깃발을 꾸밀 종이 조각이 상자에 있어요.",
+    change: "종이 조각을 깃발로 옮겼어요.",
+    result: "상자에 남은 종이 조각을 살펴보세요.",
+  },
+  ball: {
+    object: "종이등",
+    labels: ["종이등 상자", "축제 길"],
+    setup: "등을 몇 개 옮길지 숫자 종이공으로 정해요.",
+    change: "종이공에서 나온 수만큼 등을 옮겼어요.",
+    result: "상자에 남은 종이등을 살펴보세요.",
+  },
   doctor: {
     object: "사람",
     labels: ["대기실", "진료실"],
@@ -44,12 +58,15 @@ function createFixture(tokenCount, movedCount = 1) {
 
 function mountScene(canvas, fallback, summary, reducedMotion, reviewMode, theme) {
   const doctorScene = theme === "doctor";
-  const lanternScene = theme === "lantern";
+  const lanternScene = theme === "lantern" || theme === "ball";
+  const friendScene = theme === "friend";
   const postScene = theme === "post";
-  const paperScene = postScene || lanternScene;
+  const paperScene = postScene || lanternScene || doctorScene || friendScene;
   const description = sceneDescriptions[theme];
   canvas.parentElement.toggleAttribute("data-paper-festival", lanternScene);
   canvas.parentElement.toggleAttribute("data-paper-post", postScene);
+  canvas.parentElement.toggleAttribute("data-paper-clinic", doctorScene);
+  canvas.parentElement.toggleAttribute("data-paper-friend", friendScene);
   const context = canvas.getContext("2d");
   let snapshot;
   let frame = 0;
@@ -201,16 +218,36 @@ function mountScene(canvas, fallback, summary, reducedMotion, reviewMode, theme)
         continue;
       }
       if (doctorScene) {
-        context.fillStyle = "#f3d8b5";
-        context.strokeStyle = "#3d4744";
-        context.lineWidth = Math.max(1, width / 450);
+        const shape = (fill, points) => {
+          context.fillStyle = fill;
+          context.beginPath();
+          for (const [index, [x, y]] of points.entries()) {
+            if (index) context.lineTo(x * size, y * size);
+            else context.moveTo(x * size, y * size);
+          }
+          context.closePath();
+          context.fill();
+        };
+        shape("#5b7f77", [[-.38,-.05],[.38,-.05],[.72,.65],[.38,.67],[.3,1],[-.28,1],[-.35,.68],[-.73,.63]]);
+        shape("#98b9ab", [[-.38,-.04],[.08,0],[.22,.98],[-.27,.98],[-.39,.64],[-.71,.63]]);
+        shape("#edbb90", [[-.44,-.63],[-.18,-.98],[.32,-.94],[.48,-.64],[.34,-.18],[-.17,-.1],[-.42,-.25]]);
+        shape("#724b36", [[-.45,-.65],[-.18,-.99],[.32,-.96],[.48,-.66],[.2,-.76],[-.12,-.53]]);
+        context.fillStyle = "#442f28";
+        context.fillRect(-size * .22, -size * .45, size * .08, size * .09);
+        context.fillRect(size * .17, -size * .45, size * .08, size * .09);
+        context.restore();
+        continue;
+      }
+      if (friendScene) {
+        context.rotate(.17);
+        context.fillStyle = "#b97560";
+        context.fillRect(-size * .57, -size * .6, size * 1.14, size * 1.2);
+        context.fillStyle = "#f1b978";
         context.beginPath();
-        context.arc(0, -size * .5, size * .42, 0, Math.PI * 2);
+        context.moveTo(-size * .57, -size * .6);
+        context.lineTo(size * .57, -size * .6);
+        context.lineTo(-size * .57, size * .6);
         context.fill();
-        context.stroke();
-        context.fillStyle = "#93afa2";
-        context.fillRect(-size * .65, 0, size * 1.3, size * .9);
-        context.strokeRect(-size * .65, 0, size * 1.3, size * .9);
         context.restore();
         continue;
       }
@@ -255,12 +292,15 @@ function mountScene(canvas, fallback, summary, reducedMotion, reviewMode, theme)
       for (const entity of snapshot.entities.filter((item) => item.zone === zone)) {
         const token = document.createElement("span");
         token.textContent = object;
-        if (paperScene) {
-          token.className = postScene ? "paper-invitation" : "paper-lantern";
+        if (postScene || lanternScene || friendScene) {
+          token.className = postScene ? "paper-invitation" : lanternScene ? "paper-lantern" : "paper-object paper-token";
+          if (friendScene) token.dataset.piece = "diamond";
           token.setAttribute("role", "img");
           token.setAttribute("aria-label", object);
         }
         if (doctorScene) {
+          token.className = "paper-object paper-token";
+          token.dataset.piece = "person";
           token.dataset.entity = entity.id;
           token.setAttribute("role", "img");
           token.setAttribute("aria-label", `${label}에 있는 사람`);

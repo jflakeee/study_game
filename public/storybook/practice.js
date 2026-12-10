@@ -70,7 +70,7 @@ if (practiceMode) {
   const ledgerButton = document.querySelector("#view-ledger");
   const roleText = {
     doctor: "대기실의 친구들이 진료를 기다려요. 다음 차례를 안내해 볼까요?",
-    friend: "종이 마을 친구가 토큰을 옮기고 있어요. 남은 토큰을 세어 볼까요?",
+    friend: "종이 마을 친구가 축제 깃발에 종이 조각을 붙여요. 상자에 몇 개가 남았을까요?",
     teacher: "교실 친구들이 초대장을 들고 광장 입구에 모였어요. 교사는 모두 함께 들어갈 수 있게 안내판 길을 밝혀요.",
   };
   const rewardsPerItem = 10;
@@ -80,6 +80,12 @@ if (practiceMode) {
     teacher: ["teacher-main", "teacher-followup"],
     friend: ["opening", "followup"],
   };
+  const secondChapterText = {
+    doctor: "축제에 가기 전, 진료를 기다리는 친구들을 한 번 더 안내해요.",
+    teacher: "친구들이 광장 입구에 도착했어요. 교사가 종이등을 더 달아 문까지 이어지는 길을 밝혀요.",
+    friend: "광장 입구에 깃발이 하나 더 필요해요. 종이 조각을 옮겨 마지막 깃발을 꾸며요.",
+  };
+
   const endings = {
     doctor: "차례를 안내했어요. 진료를 마친 친구들과 광장으로 가요.",
     teacher: "안내판 길에 불이 켜졌어요. 친구들이 광장에 도착했어요.",
@@ -323,6 +329,8 @@ if (practiceMode) {
     const role = state.chapter?.role;
     const doctorScene = !exercise?.review && (doctorReview || (festivalMode && role === "doctor" && attempt.item.startsWith("doctor-")));
     const lanternScene = festivalMode && !doctorScene && role !== "friend" && role !== "doctor";
+    const friendScene = festivalMode && role === "friend";
+    const secondChapter = state.chapter?.number === 2;
     const reviewing = Boolean(exercise?.review);
     const counting = reviewing || Boolean(exercise?.counting);
     const choosingNumber = attempt.item === "ball-setup";
@@ -359,7 +367,7 @@ if (practiceMode) {
       finishStory.hidden = !finished || reviewing;
       narration.textContent = ending
         ? endings[role]
-        : roleText[role] ?? "해가 저물었어요. 종이 마을의 안내판 길을 밝혀 줄까요?";
+        : (secondChapter ? secondChapterText : roleText)[role] ?? "해가 저물었어요. 종이 마을의 안내판 길을 밝혀 줄까요?";
       if (book.hidden) {
         renderer?.dispose();
         renderer = undefined;
@@ -368,7 +376,9 @@ if (practiceMode) {
     }
     if (!renderer || !lastState || lastState.attempt.item !== attempt.item || !attempt.moved && lastState.attempt.moved) {
       if (!doctorScene) document.querySelector('#doctor-explore').hidden = true;
-      sceneTheme = doctorScene ? "doctor" : lanternScene ? "lantern" : postScene ? "post" : "token";
+      sceneTheme = doctorScene ? "doctor" : lanternScene ? "lantern" : postScene ? "post"
+        : ballMode ? "ball" : friendScene ? "friend" : "token";
+      canvas.parentElement.toggleAttribute("data-paper-second-chapter", secondChapter);
       const { labels } = sceneDescriptions[sceneTheme];
       document.querySelectorAll(".zones span").forEach((label, index) => { label.textContent = labels[index]; });
       fixture = createFixture(exercise?.start ?? 9, exercise?.moved ?? 1);
@@ -378,7 +388,7 @@ if (practiceMode) {
     }
     if (replay) showPhase(1);
     if (attempt.moved) {
-      const animateChange = !(lanternScene || postScene) || replay || lastState?.attempt.moved === false;
+      const animateChange = !(lanternScene || postScene || ballMode) || replay || lastState?.attempt.moved === false;
       showPhase(finished ? 3 : 2, animateChange);
     }
     renderLedger(attempt, reviewing || !lanternScene);
@@ -388,13 +398,16 @@ if (practiceMode) {
     if (doctorReview) document.querySelector("#doctor-intro").hidden = attempt.moved;
     question.textContent = exercise?.counting ? "처음 배우는 개수 세기 · 하나씩 세어 보세요. 토큰은 몇 개 있나요?"
       : reviewing
-      ? lanternScene ? "예전에 배운 것 · 종이등이 몇 개 있나요?" : "예전에 배운 것 · 종이 토큰이 몇 개 있나요?"
+      ? `예전에 배운 것 · ${sceneDescriptions[sceneTheme].object}은 몇 개 있나요?`
       : doctorScene
         ? `${exercise.start}명 중 ${exercise.moved}명이 진료실에 들어갔어요. 대기실에 몇 명이 남았나요?`
         : lanternScene ? `종이등 ${exercise?.start ?? 9}개 중 ${exercise?.moved ?? 1}개를 길에 달았어요. 상자에 몇 개 남았나요?`
+          : ballMode ? `종이등 9개 중 ${exercise?.moved ?? 0}개를 옮겼어요. 상자에 몇 개 남았나요?`
+          : friendScene ? `종이 조각 ${exercise.start}개 중 ${exercise.moved}개를 깃발에 붙였어요. 상자에 몇 개 남았나요?`
           : "놓인 곳에 토큰이 몇 개 남았나요?";
     moveButton.textContent = attempt.moved ? "옮기기 다시 보기"
-      : doctorScene ? "진료실로 안내하기" : lanternScene ? "길에 종이등 달기" : "토큰 하나 옮기기";
+      : doctorScene ? "진료실로 안내하기" : lanternScene ? "길에 종이등 달기"
+      : friendScene ? "깃발에 종이 조각 붙이기" : "토큰 하나 옮기기";
     if (postScene) {
       question.textContent = counting ? "보낼 초대장을 하나씩 세어 보세요. 모두 몇 장인가요?"
         : `초대장 ${exercise.start}장 중 ${exercise.moved ?? 1}장을 보냈어요. 몇 장이 남았나요?`;
@@ -441,9 +454,13 @@ if (practiceMode) {
     else feedback.textContent = [
       "",
       postScene ? "‘보낼 초대장’에 남아 있는 것만 살펴보세요."
-        : doctorScene ? "대기실에 남아 있는 사람을 살펴보세요." : lanternScene ? "상자에 남아 있는 종이등을 살펴보세요." : "‘놓인 곳’에 남아 있는 토큰만 다시 살펴보세요.",
+        : doctorScene ? "대기실에 남아 있는 사람을 살펴보세요." : lanternScene || ballMode ? "상자에 남아 있는 종이등을 살펴보세요."
+        : friendScene ? "상자에 남아 있는 종이 조각을 살펴보세요." : "‘놓인 곳’에 남아 있는 토큰만 다시 살펴보세요.",
       postScene ? "오른쪽은 이미 보낸 초대장이에요. 왼쪽만 한 장씩 세어 보세요."
-        : doctorScene ? "진료실로 들어간 사람은 오른쪽에 있어요. 대기실에 남은 사람만 한 명씩 세어 보세요." : lanternScene ? "길에 걸린 등은 오른쪽에 있어요. 상자에 있는 등만 하나씩 세어 보세요." : "옮긴 토큰은 오른쪽에 있어요. 왼쪽의 토큰만 하나씩 세어 보세요.",
+        : doctorScene ? "진료실로 들어간 사람은 오른쪽에 있어요. 대기실에 남은 사람만 한 명씩 세어 보세요."
+        : lanternScene || ballMode ? "길에 걸린 등은 오른쪽에 있어요. 상자에 있는 등만 하나씩 세어 보세요."
+        : friendScene ? "깃발에 붙인 조각은 오른쪽에 있어요. 상자의 조각만 하나씩 세어 보세요."
+        : "옮긴 토큰은 오른쪽에 있어요. 왼쪽의 토큰만 하나씩 세어 보세요.",
     ][attempt.answers.length];
   }
 

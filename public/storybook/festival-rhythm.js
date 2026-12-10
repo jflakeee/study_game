@@ -1,6 +1,8 @@
 "use strict";
 
 const rhythmKey = "festival-rhythm";
+const drum = makePaperPiece("drum");
+document.querySelector("#rhythm-scene").append(drum);
 const pattern = [true, false, true, false];
 const initial = { beats: pattern.map(() => null), earned: [] };
 const activity = document.querySelector("#rhythm-activity");
@@ -78,6 +80,9 @@ function playBeat() {
     return;
   }
   sample.children[playIndex].setAttribute("data-current", "");
+  if (pattern[playIndex] && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    drum.animate([{ transform: "scale(1)" }, { transform: "scale(1.17, .86)" }, { transform: "scale(1)" }], 250);
+  }
   if (pattern[playIndex] && sound.checked && audio?.state === "running") {
     const oscillator = audio.createOscillator();
     const gain = audio.createGain();

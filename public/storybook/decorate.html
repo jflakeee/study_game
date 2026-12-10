@@ -7,11 +7,6 @@
   <link rel="stylesheet" href="study-paper.css">
   <style>
     #decor-model { --decoration: #e8b772; background: #f3e6cb; padding: .75rem; }
-    #decor-roof { display: block; height: 3.25rem; max-width: 20rem; margin: auto;
-      background: linear-gradient(145deg, #ffffff44 49%, #0000000d 50%), var(--decoration);
-      clip-path: polygon(50% 0, 100% 100%, 0 100%); }
-    #decor-model[data-mode="clothes"] #decor-roof { width: 5rem; height: 5rem; border-radius: 40% 40% 10% 10%; clip-path: none; }
-    #decor-model[data-mode="makeup"] #decor-roof { width: 5rem; height: 5rem; border-radius: 50% 50% 44% 44%; clip-path: none; }
     #decor-slots { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .55rem; }
     #decor-model[data-mode="clothes"] #decor-slots { max-width: 12rem; margin: auto; grid-template-columns: 1fr; }
     #decor-slots button { display: flex; flex-direction: column; min-height: 70px; border: 2px solid #77513a; }
@@ -19,10 +14,13 @@
     #decor-slots [data-incorrect] { border-style: dashed; border-color: #8d3327; }
     #decor-slots small { line-height: 1.3; }
   </style>
+  <link rel="stylesheet" href="papercraft.css">
+  <link rel="stylesheet" href="paper-world.css?v=visual-review">
+  <script defer src="paper-world.js?v=visual-review"></script>
   <script defer src="practice-store.js"></script>
   <script defer src="festival-clock.js?v=scene-flow"></script>
   <script defer src="study-progress.js?v=scene-flow"></script>
-  <script defer src="decorate.js?v=scene-flow"></script>
+  <script defer src="decorate.js?v=visual-review"></script>
 </head>
 <body>
   <main>
@@ -37,7 +35,7 @@
     <section id="decor-card" class="paper" aria-labelledby="decor-place-title" hidden>
       <h2 id="decor-place-title">조각을 놓을 자리</h2>
       <div id="decor-model">
-        <span id="decor-roof" aria-hidden="true"></span>
+        <div id="decor-preview" class="paper-place" aria-hidden="true"></div>
         <div id="decor-slots" role="group" aria-label="꾸밀 자리"></div>
       </div>
       <p id="decor-count"></p>

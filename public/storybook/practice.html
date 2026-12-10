@@ -57,12 +57,13 @@
     #selection { min-height: 1.5em; margin: 8px 0 0; }
   </style>
   <link rel="stylesheet" href="papercraft.css?v=auto-start">
-  <script defer src="scene.js?v=scene-flow"></script>
+  <script defer src="scene.js?v=visual-review"></script>
+  <link rel="stylesheet" href="paper-world.css?v=visual-review">
   <script defer src="practice-store.js"></script>
   <script defer src="festival-clock.js?v=scene-flow"></script>
   <script defer src="study-progress.js?v=scene-flow"></script>
   <script defer src="math-review.js"></script>
-  <script defer src="practice.js?v=scene-flow"></script>
+  <script defer src="practice.js?v=visual-review"></script>
 </head>
 <body>
   <main>
@@ -98,10 +99,10 @@
     <section id="festival-story" class="story-scene" aria-labelledby="festival-title" hidden>
       <h2 id="festival-title" tabindex="-1">광장에 켜진 종이등</h2>
       <p id="festival-narration">해가 저물었어요. 종이 마을의 안내판 길을 밝혀 줄까요?</p>
-      <div id="festival-roles" class="controls">
-        <button type="button" data-role="doctor">의사로 시작하기</button>
-        <button type="button" data-role="teacher">교사로 시작하기</button>
-        <button type="button" data-role="friend">일단 시작하기</button>
+      <div id="festival-roles" class="controls paper-character-select">
+        <button type="button" data-role="doctor"><span class="paper-object" data-piece="doctor" aria-hidden="true"></span>의사로 시작하기</button>
+        <button type="button" data-role="teacher"><span class="paper-object" data-piece="teacher" aria-hidden="true"></span>교사로 시작하기</button>
+        <button type="button" data-role="friend"><span class="paper-object" data-piece="friend" aria-hidden="true"></span>일단 시작하기</button>
         <button type="button" id="festival-keep-role" data-role="" hidden>같은 캐릭터로 계속</button>
       </div>
       <div id="festival-lights" class="lantern-row" aria-hidden="true" hidden><span></span><span></span><span></span></div>
