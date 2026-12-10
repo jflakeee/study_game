@@ -24,9 +24,11 @@
     h2 { font-size: 1rem; margin: 0 0 .35rem; }
     [hidden] { display: none !important; }
   </style>
+  <link rel="stylesheet" href="papercraft.css">
   <script defer src="practice-store.js"></script>
   <script defer src="festival-clock.js"></script>
   <script defer src="study-progress.js"></script>
+  <script defer src="papercraft-motion.js"></script>
   <script defer src="lantern-matching.js"></script>
 </head>
 <body>
@@ -38,6 +40,7 @@
     <p id="match-time-note" role="status"></p>
     <button id="match-start" type="button" disabled>시작하기</button>
     <button id="match-pause" type="button" hidden>잠깐 쉬기</button>
+    <div id="paper-match-banner" class="paper-match-banner" aria-hidden="true" hidden></div>
     <section id="match-board" class="board" aria-label="종이등 짝짓기 카드" inert>
       <div>
         <h2 id="match-number-title">숫자 카드</h2>

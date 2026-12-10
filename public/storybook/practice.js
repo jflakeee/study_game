@@ -367,7 +367,10 @@ if (practiceMode) {
       showPhase(1);
     }
     if (replay) showPhase(1);
-    if (attempt.moved) showPhase(finished ? 3 : 2);
+    if (attempt.moved) {
+      const animateChange = !lanternScene || replay || lastState?.attempt.moved === false;
+      showPhase(finished ? 3 : 2, animateChange);
+    }
     renderLedger(attempt, reviewing || !lanternScene);
     ledgerButton.hidden = !lanternScene || reviewing;
     showRewards();

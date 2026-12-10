@@ -14,6 +14,7 @@ function createFixture(tokenCount, movedCount = 1) {
 function mountScene(canvas, fallback, summary, reducedMotion, reviewMode, theme) {
   const doctorScene = theme === "doctor";
   const lanternScene = theme === "lantern";
+  canvas.parentElement.toggleAttribute("data-paper-festival", lanternScene);
   const context = canvas.getContext("2d");
   let snapshot;
   let frame = 0;
@@ -23,34 +24,89 @@ function mountScene(canvas, fallback, summary, reducedMotion, reviewMode, theme)
   let describedTarget;
   let staticMode = !context;
   const positions = (state) => Object.fromEntries(state.entities.map(({ id, zone }, index) => [
-    id, state.entities.length > 5
+    id, lanternScene
+      ? zone === "removed"
+        ? [.73 + index % 2 * .15, .41 + Math.floor(index / 2) * .27]
+        : [.15 + index % 3 * .17, .27 + Math.floor(index / 3) * .245]
+      : state.entities.length > 5
       ? zone === "removed"
         ? [0.75 + index % 2 * 0.16, 0.32 + Math.floor(index / 2) * 0.36]
         : [0.13 + index % 3 * 0.205, 0.18 + Math.floor(index / 3) * 0.32]
       : zone === "removed" ? [0.815, 0.50] : [0.13 + index % 3 * 0.205, 0.31 + Math.floor(index / 3) * 0.39],
   ]));
 
+  function drawLantern(size, lit) {
+    const w = size * .75;
+    const top = -size;
+    const bottom = size;
+    context.fillStyle = "#6c3c2740";
+    context.beginPath();
+    context.ellipse(0, bottom + size * .14, w * 1.12, size * .23, 0, 0, 2 * Math.PI);
+    context.fill();
+
+    context.beginPath();
+    context.moveTo(-w * .7, top);
+    context.lineTo(w * .7, top);
+    context.lineTo(w, top + size * .36);
+    context.lineTo(w, bottom - size * .28);
+    context.lineTo(w * .65, bottom);
+    context.lineTo(-w * .65, bottom);
+    context.lineTo(-w, bottom - size * .28);
+    context.lineTo(-w, top + size * .36);
+    context.closePath();
+    context.fillStyle = "#a64432";
+    context.fill();
+    context.strokeStyle = "#71351f";
+    context.lineWidth = Math.max(1, size * .085);
+    context.stroke();
+
+    const panel = context.createLinearGradient(-w * .65, 0, w * .65, 0);
+    panel.addColorStop(0, "#dfa06a");
+    panel.addColorStop(.28, lit ? "#ffe3a2" : "#f6bd83");
+    panel.addColorStop(.58, lit ? "#fff1c3" : "#ffdaa0");
+    panel.addColorStop(1, "#d4814d");
+    context.fillStyle = panel;
+    context.fillRect(-w * .62, top + size * .24, w * 1.24, size * 1.5);
+    context.strokeStyle = "#8342294c";
+    for (const edge of [-.35, .35]) {
+      context.beginPath();
+      context.moveTo(w * edge, top + size * .29);
+      context.lineTo(w * edge, bottom - size * .3);
+      context.stroke();
+    }
+    context.fillStyle = "#753b2e";
+    context.fillRect(-w * .59, top - size * .08, w * 1.18, size * .16);
+    context.fillRect(-w * .59, bottom - size * .05, w * 1.18, size * .16);
+  }
+
   function draw(layout) {
     const width = canvas.width;
     const height = canvas.height;
     context.clearRect(0, 0, width, height);
-    context.fillStyle = "#dedac7";
-    context.fillRect(0, 0, width * .66, height);
-    context.fillStyle = "#e9ddc1";
-    context.fillRect(width * .67, 0, width * .33, height);
-    for (const [x, y] of Object.values(layout)) {
-      const size = height * (snapshot.entities.length > 5 ? .093 : .115);
+    if (lanternScene) {
+      for (const [x, w, fill] of [[.045, .55, "#fff0d8e8"], [.625, .325, "#f1ecd8df"]]) {
+        context.beginPath();
+        context.roundRect(x * width, height * .08, w * width, height * .84, Math.min(width, height) * .045);
+        context.fillStyle = fill;
+        context.fill();
+        context.strokeStyle = "#866144";
+        context.lineWidth = Math.max(1, width / 450);
+        context.stroke();
+      }
+    } else {
+      context.fillStyle = "#dedac7";
+      context.fillRect(0, 0, width * .66, height);
+      context.fillStyle = "#e9ddc1";
+      context.fillRect(width * .67, 0, width * .33, height);
+    }
+    for (const [id, [x, y]] of Object.entries(layout)) {
+      const size = lanternScene ? Math.min(height * .085, width * .051)
+        : height * (snapshot.entities.length > 5 ? .093 : .115);
       context.save();
       context.translate(x * width, y * height);
       if (lanternScene) {
-        const bodyWidth = size * 1.28;
-        context.fillStyle = "#a04e2a";
-        context.fillRect(-bodyWidth / 2, -size, bodyWidth, size * 2);
-        context.fillStyle = "#ffd17a";
-        context.fillRect(-bodyWidth * .35, -size * .72, bodyWidth * .7, size * 1.44);
-        context.strokeStyle = "#71371d";
-        context.lineWidth = Math.max(1, width / 450);
-        context.strokeRect(-bodyWidth / 2, -size, bodyWidth, size * 2);
+        const moved = snapshot.entities.find(item => item.id === id)?.zone === "removed";
+        drawLantern(size, moved && x >= .62);
         context.restore();
         continue;
       }
@@ -109,6 +165,11 @@ function mountScene(canvas, fallback, summary, reducedMotion, reviewMode, theme)
       for (const entity of snapshot.entities.filter((item) => item.zone === zone)) {
         const token = document.createElement("span");
         token.textContent = doctorScene ? "사람" : lanternScene ? "종이등" : "토큰";
+        if (lanternScene) {
+          token.className = "paper-lantern";
+          token.setAttribute("role", "img");
+          token.setAttribute("aria-label", "종이등");
+        }
         if (doctorScene) {
           token.dataset.entity = entity.id;
           token.setAttribute("role", "img");
@@ -143,10 +204,16 @@ function mountScene(canvas, fallback, summary, reducedMotion, reviewMode, theme)
     }
     const start = performance.now();
     function animate(now) {
-      const progress = Math.min(1, (now - start) / 430);
-      const layout = Object.fromEntries(Object.entries(next).map(([id, target]) => [
-        id, target.map((value, i) => previous[id][i] + progress * (value - previous[id][i])),
-      ]));
+      const progress = Math.min(1, (now - start) / (lanternScene ? 350 : 430));
+      const ease = lanternScene ? 1 - (1 - progress) ** 3 : progress;
+      const layout = Object.fromEntries(Object.entries(next).map(([id, target]) => {
+        const from = previous[id];
+        const moved = lanternScene && from[0] !== target[0];
+        return [id, [
+          from[0] + ease * (target[0] - from[0]),
+          from[1] + ease * (target[1] - from[1]) - (moved ? Math.sin(progress * Math.PI) * .1 : 0),
+        ]];
+      }));
       draw(layout);
       if (progress < 1) frame = requestAnimationFrame(animate);
     }
@@ -161,14 +228,14 @@ function mountScene(canvas, fallback, summary, reducedMotion, reviewMode, theme)
     render();
   }
 
-  function update(next) {
+  function update(next, animateChange) {
     if (!["setup", "change", "result"].includes(next.phase)
       || new Set(next.entities.map(({ id }) => id)).size !== next.entities.length
       || next.entities.some(({ zone }) => zone !== "stage" && zone !== "removed")) {
       throw new Error("Invalid synthetic scene snapshot");
     }
     if (snapshot && snapshot.revision >= next.revision) return;
-    const previous = snapshot && positions(snapshot);
+    const previous = next.phase === "change" && animateChange && snapshot ? positions(snapshot) : undefined;
     snapshot = next;
     const stageCount = next.entities.filter(({ zone }) => zone === "stage").length;
     summary.textContent = reviewMode
@@ -178,7 +245,7 @@ function mountScene(canvas, fallback, summary, reducedMotion, reviewMode, theme)
         : lanternScene
         ? { setup: "상자에 종이등이 있어요.", change: "종이등을 안내판 길로 옮겼어요.", result: "상자에 남은 종이등을 살펴보세요." }[next.phase]
         : { setup: "토큰이 놓여 있어요.", change: "토큰이 옮겨졌어요.", result: "놓인 곳에 남은 토큰을 살펴보세요." }[next.phase];
-    render(next.phase === "change" && previous ? previous : undefined);
+    render(previous);
   }
 
   const observer = new ResizeObserver(resize);
@@ -219,7 +286,7 @@ const displayMode = document.querySelector("#static-view");
 let renderer;
 let phase = 0;
 
-function showPhase(revision) {
+function showPhase(revision, animateChange = true) {
   if (!renderer || revision === 1 && phase !== 1) {
     renderer?.dispose();
     renderer = mountScene(canvas, fallback, summary, reducedMotion, !practiceMode, sceneTheme);
@@ -227,7 +294,7 @@ function showPhase(revision) {
     phase = 0;
   }
   if (revision < phase) return;
-  renderer.update(fixture[revision - 1]);
+  renderer.update(fixture[revision - 1], animateChange);
   phase = revision;
   for (const button of phases) button.setAttribute("aria-pressed", Number(button.dataset.phase) === phase);
 }

@@ -1,0 +1,198 @@
+/* Art is decorative. Counts, letters and phase controls stay in the activity DOM or scene data. */
+.scene-frame[data-paper-festival] {
+  overflow: hidden;
+  border: 1px solid #8b7155;
+  border-radius: .7rem;
+  background: #dac39d url("art/paper-festival.webp") center 58% / cover no-repeat;
+  box-shadow: 0 3px 0 #c5a981;
+}
+.scene-frame[data-paper-festival] .zones {
+  margin: 0;
+  padding: .5rem .65rem 0;
+  gap: .4rem;
+}
+.scene-frame[data-paper-festival] .zones span {
+  width: max-content;
+  max-width: 100%;
+  padding: .15rem .45rem;
+  border: 1px solid #84664c;
+  border-radius: .3rem;
+  background: #fffaec;
+  color: #412d20;
+}
+.scene-frame[data-paper-festival] canvas {
+  aspect-ratio: 2.35;
+  min-height: 158px;
+}
+.scene-frame[data-paper-festival]:has(#fallback:not([hidden])) .zones { display: none; }
+.scene-frame[data-paper-festival] .fallback {
+  background: #fff6e2e8;
+  border: 0;
+  color: #412d20;
+}
+.scene-frame[data-paper-festival] .fallback-items .paper-lantern {
+  padding: 0;
+  font-size: 0;
+}
+
+.paper-lantern {
+  display: inline-block;
+  flex-shrink: 0;
+  position: relative;
+  width: 1.12rem;
+  height: 1.4rem;
+  border: 1px solid #792f24;
+  border-radius: .4rem .4rem .35rem .35rem;
+  background: linear-gradient(90deg, #be5542 0 20%, #f2ac68 20% 35%, #ffd491 35% 62%, #e99456 62% 81%, #a84534 81%);
+  box-shadow: inset 0 2px #fff0bf, 1px 2px 0 #83482944;
+}
+.paper-lantern::before,
+.paper-lantern::after {
+  content: "";
+  position: absolute;
+  inset-inline: .22rem;
+  height: .15rem;
+  background: #75392d;
+}
+.paper-lantern::before { top: -.07rem; }
+.paper-lantern::after { bottom: -.08rem; }
+
+.paper-lantern-trays {
+  display: grid;
+  grid-template-columns: 3fr 2fr;
+  gap: .4rem;
+  margin: .65rem 0;
+  padding: clamp(.65rem, 2vw, 1.3rem);
+  border: 1px solid #8b7155;
+  border-radius: .6rem;
+  background: #dac39d url("art/paper-festival.webp") center 58% / cover no-repeat;
+}
+.paper-lantern-tray {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  justify-content: center;
+  gap: .35rem;
+  padding: .45rem .3rem;
+  border: 1px solid #9a7951;
+  border-radius: .32rem;
+  background: #fff0d8ec;
+}
+.paper-lantern-tray:last-child { background: #f1ecd8ec; }
+.paper-lantern-tray > :first-child {
+  width: 100%;
+  padding-bottom: .18rem;
+  font-size: .82rem;
+  font-weight: 680;
+  text-align: center;
+}
+
+.paper-notice {
+  min-height: clamp(9.5rem, 34vw, 15rem);
+  display: grid;
+  place-items: center;
+  margin: .6rem 0 1rem;
+  border: 1px solid #9a7951;
+  border-radius: .6rem;
+  background: linear-gradient(160deg, #ead6a8, #bca583);
+}
+.paper-notice[data-setting="stage"] {
+  background: #ddad7a url("art/paper-stage.webp") center / cover no-repeat;
+}
+.paper-notice[data-setting="gate"] {
+  background: #dcc89e url("art/paper-festival.webp") center 58% / cover no-repeat;
+}
+.paper-notice-words, .paper-notice > .choices {
+  display: flex;
+  justify-content: center;
+  gap: .55rem;
+  padding: .6rem .85rem;
+  perspective: 260px;
+  background: #f8e2ae;
+  border: 1px solid #7e543a;
+  box-shadow: 0 4px 0 #795335, 0 8px 14px #58321c4d;
+  border-radius: .2rem .4rem .45rem .3rem;
+}
+.paper-letter {
+  min-width: 2.75rem;
+  padding: .17rem .38rem;
+  text-align: center;
+  color: #473124;
+  font-weight: 720;
+  font-size: clamp(1.5rem, 6vw, 2.25rem);
+  background: #fff9e7;
+  border: 2px solid #a17a57;
+  box-shadow: 0 2px 0 #b99365;
+  transform-origin: center bottom;
+}
+.paper-letter[data-found] {
+  border: 2px dashed #9a4028;
+  background: #ffe6b9;
+}
+.paper-letter[data-corrected] {
+  border: 2px solid #45634d;
+  background: #dcebc9;
+}
+
+.paper-matching .paper-match-banner {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  aspect-ratio: 3.5;
+  margin: .6rem 0;
+  border-radius: .7rem .7rem .3rem .3rem;
+  border: 1px solid #93765c;
+  background: #dbc39b url("art/paper-festival.webp") center 35% / cover no-repeat;
+}
+.paper-matching .board {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-color: #a68962;
+  background: #f4e5c7;
+  box-shadow: inset 0 2px #fff1d1;
+  perspective: 500px;
+}
+.paper-matching .cards > button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .35rem;
+  min-height: 4.25rem;
+  padding: .35rem;
+  background: #fffaeb;
+  border-color: #8b6341;
+  box-shadow: 0 2px 0 #c1a37d;
+}
+.paper-matching .cards > button[aria-pressed="true"] {
+  background: #ffdc91;
+  border-color: #73431f;
+}
+.paper-matching .cards > button[data-matched] {
+  opacity: 1;
+  background: #e5edcf;
+  border-color: #6a7b56;
+}
+.paper-matching #match-bundles > button[data-matched] { border-style: dashed; }
+.paper-matching #match-numbers > button[data-matched] { z-index: 1; }
+.paper-matching .paper-bundle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: .19rem;
+  pointer-events: none;
+}
+.paper-matching .paper-bundle .paper-lantern {
+  width: clamp(.61rem, 3vw, 1.05rem);
+  height: clamp(.95rem, 4vw, 1.45rem);
+  margin: 0;
+  vertical-align: middle;
+}
+.paper-matching .paper-bundle:empty { display: none; }
+.paper-matching .paper-match-value { font-size: 1.35rem; font-weight: 720; }
+
+@media (max-width: 390px) {
+  .paper-matching .board { gap: .4rem; padding: .5rem; }
+  .paper-matching .cards > button { gap: .18rem; }
+  .scene-frame[data-paper-festival] .zones span { font-size: .78rem; }
+}

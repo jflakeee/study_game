@@ -5,9 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>동화 속 연습장</title>
   <link rel="stylesheet" href="study-paper.css">
+  <link rel="stylesheet" href="papercraft.css">
   <script defer src="practice-store.js"></script>
   <script defer src="festival-clock.js"></script>
   <script defer src="study-progress.js"></script>
+  <script defer src="papercraft-motion.js"></script>
   <script defer src="lesson.js"></script>
 </head>
 <body>
@@ -26,7 +28,12 @@
       <h2 id="lesson-prompt" tabindex="-1"></h2>
       <div id="lesson-illustration"></div>
       <p id="lesson-instruction"></p>
-      <div id="lesson-choices" class="choices" role="group" aria-label="글자와 답안 선택"></div>
+      <div id="lesson-notice" class="paper-notice" hidden>
+        <div id="lesson-notice-words" class="paper-notice-words" aria-hidden="true" hidden></div>
+      </div>
+      <div id="lesson-answer-area">
+        <div id="lesson-choices" class="choices" role="group" aria-label="글자와 답안 선택"></div>
+      </div>
       <div class="controls">
         <button id="lesson-confirm" class="primary" type="button">확인하기</button>
         <button id="lesson-hint" type="button">힌트 보기</button>

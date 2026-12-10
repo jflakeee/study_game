@@ -3,6 +3,7 @@
 const mode = new URLSearchParams(location.search).get("mode");
 const ordering = mode === "order";
 const placement = mode === "placement";
+const paperMatching = !ordering && !placement;
 const variants = {
   order: { taskKey: "lantern-order", quantities: [2, 4, 5], bundles: [4, 5, 2] },
   placement: { taskKey: "lantern-placement", quantities: [4, 2, 5], bundles: [2, 5, 4] },
@@ -23,6 +24,7 @@ const progress = document.querySelector("#match-progress");
 const feedback = document.querySelector("#match-feedback");
 const finish = document.querySelector("#match-finish");
 const initial = { paired: [], mistakes: 0, earned: [] };
+const paperBundles = new Map();
 let saved = initial;
 let database;
 let chosen = null;
@@ -31,6 +33,11 @@ let started = false;
 let allowed = false;
 let paused = false;
 let clock;
+
+if (paperMatching) {
+  document.body.classList.add("paper-matching");
+  document.querySelector("#paper-match-banner").hidden = false;
+}
 
 if (ordering) {
   document.title = "종이등 순서 맞추기 · 꿈을 접는 동화책";
@@ -66,6 +73,7 @@ function render() {
     card.disabled = matched;
     card.setAttribute("aria-pressed", String(chosen === value));
     card.querySelector(".mark").textContent = matched ? (placement ? "놓았어요" : "✓") : "";
+    if (paperMatching) card.toggleAttribute("data-matched", matched);
     if (placement) {
       const position = positions[quantities.indexOf(value)];
       const label = matched ? `${position} 자리, 종이등 ${value}개 놓았어요` : `${position} 자리, 종이등 ${value}개 필요`;
@@ -73,9 +81,16 @@ function render() {
     }
   }
   for (const card of bundleCards.children) {
-    const matched = saved.paired.includes(Number(card.dataset.value));
+    const value = Number(card.dataset.value);
+    const matched = saved.paired.includes(value);
     card.disabled = matched || (!ordering && chosen === null);
     card.querySelector(".mark").textContent = matched ? "✓" : "";
+    if (paperMatching) {
+      card.toggleAttribute("data-matched", matched);
+      const bundle = paperBundles.get(value);
+      const destination = matched ? numberCards.querySelector(`[data-value="${value}"]`) : card;
+      if (bundle.parentElement !== destination) destination.insertBefore(bundle, destination.querySelector(".mark"));
+    }
   }
   if (ordering) {
     for (const [index, slot] of Array.from(orderSlots.children).entries()) {
@@ -122,6 +137,12 @@ function makeCard(container, value, label, visibleText) {
 for (const [index, value] of (ordering ? [] : quantities).entries()) {
   const text = placement ? `${positions[index]} · ${value}개` : value;
   const card = makeCard(numberCards, value, `숫자 ${value}`, text);
+  if (paperMatching) {
+    const label = document.createElement("span");
+    label.className = "paper-match-value";
+    label.textContent = value;
+    card.firstChild.replaceWith(label);
+  }
   card.addEventListener("click", () => {
     if (!allowed || busy || saved.paired.includes(value)) return;
     chosen = value;
@@ -135,11 +156,18 @@ for (const [index, value] of (ordering ? [] : quantities).entries()) {
 for (const [index, value] of bundles.entries()) {
   const description = Array(value).fill("종이등").join(", ");
   const card = makeCard(bundleCards, value, `묶음 ${index + 1}, ${description}`, "");
+  const bundle = paperMatching ? document.createElement("span") : card;
+  if (paperMatching) {
+    bundle.className = "paper-bundle";
+    bundle.setAttribute("aria-hidden", "true");
+    card.prepend(bundle);
+    paperBundles.set(value, bundle);
+  }
   for (let i = 0; i < value; i++) {
     const lantern = document.createElement("span");
-    lantern.className = "lantern";
+    lantern.className = paperMatching ? "paper-lantern" : "lantern";
     lantern.setAttribute("aria-hidden", "true");
-    card.prepend(lantern);
+    bundle.prepend(lantern);
   }
   card.addEventListener("click", () => void pair(value));
 }
@@ -150,6 +178,8 @@ async function pair(value) {
   const number = ordering ? quantities[saved.paired.length] : chosen;
   try {
     const correct = number === value;
+    const piece = correct && !saved.paired.includes(value) ? paperBundles.get(value) : undefined;
+    const previousBounds = piece?.getBoundingClientRect();
     const update = stored => {
       const current = stored ?? initial;
       if (current.paired.includes(number) || current.paired.includes(value) ||
@@ -178,6 +208,7 @@ async function pair(value) {
             : "종이등을 하나씩 세어 보고 다시 골라 보세요.");
     if (completed()) clock.setActive(false);
     render();
+    if (saved.paired.includes(value)) playPaperArrival(piece, previousBounds);
     if (completed()) finish.focus();
     else if (correct) focusFirstCard();
   } finally {

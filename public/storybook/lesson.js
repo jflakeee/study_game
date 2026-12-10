@@ -18,6 +18,9 @@ const prompt = document.querySelector("#lesson-prompt");
 const scene = document.querySelector("#lesson-scene");
 const illustration = document.querySelector("#lesson-illustration");
 const instructions = document.querySelector("#lesson-instruction");
+const notice = document.querySelector("#lesson-notice");
+const noticeWords = document.querySelector("#lesson-notice-words");
+const answerArea = document.querySelector("#lesson-answer-area");
 const choices = document.querySelector("#lesson-choices");
 const confirm = document.querySelector("#lesson-confirm");
 const hint = document.querySelector("#lesson-hint");
@@ -81,13 +84,23 @@ function renderIllustration(question) {
   if (question.choiceArt) return;
   if (question.operation) {
     const marks = document.createElement("div");
-    marks.className = "marks";
+    const festival = question.scene === "festival" && question.operation === "subtract" && question.object === "종이등";
+    marks.className = festival ? "paper-lantern-trays" : "marks";
     const addMarks = (count, removed = false) => {
       const group = document.createElement("span");
-      group.setAttribute("aria-label", `${removed ? "옮긴" : "놓인"} ${question.object} ${count}개`);
+      if (festival) {
+        const label = document.createElement("span");
+        label.textContent = removed ? "길에 단 종이등" : "남은 종이등";
+        group.className = "paper-lantern-tray";
+        group.setAttribute("role", "img");
+        group.setAttribute("aria-label", `${label.textContent} ${count}개`);
+        group.append(label);
+      } else {
+        group.setAttribute("aria-label", `${removed ? "옮긴" : "놓인"} ${question.object} ${count}개`);
+      }
       for (let index = 0; index < count; index++) {
         const marker = document.createElement("span");
-        marker.className = removed ? "fold removed" : "fold";
+        marker.className = festival ? "paper-lantern" : removed ? "fold removed" : "fold";
         marker.setAttribute("aria-hidden", "true");
         group.append(marker);
       }
@@ -96,11 +109,15 @@ function renderIllustration(question) {
     if (question.operation === "count") marks.append(addMarks(question.amount));
     if (question.operation === "add") marks.append(addMarks(question.left), " + ", addMarks(question.right));
     if (question.operation === "compare") marks.append(addMarks(question.left), " │ ", addMarks(question.right));
-    if (question.operation === "subtract") marks.append(addMarks(question.amount - question.moved), " │ ", addMarks(question.moved, true));
+    if (question.operation === "subtract") {
+      marks.append(addMarks(question.amount - question.moved));
+      if (!festival) marks.append(" │ ");
+      marks.append(addMarks(question.moved, true));
+    }
     if (question.operation === "tens") marks.append("열 개 묶음 + ", addMarks(question.units));
     illustration.append(marks);
   } else {
-    if (question.icon) {
+    if (question.icon && !(question.format === "correction" && question.scene === "stage")) {
       const picture = document.createElement("span");
       picture.className = "pictured";
       picture.setAttribute("aria-hidden", "true");
@@ -108,6 +125,29 @@ function renderIllustration(question) {
       illustration.append(picture);
     }
     if (question.clue) illustration.append(` ${question.clue}`);
+  }
+}
+
+function renderPaperNotice(attempt, question) {
+  const correction = question.format === "correction";
+  const finding = correction && attempt.phase === "find";
+  const container = finding ? notice : answerArea;
+  if (choices.parentElement !== container) container.append(choices);
+  notice.hidden = !correction;
+  noticeWords.hidden = !correction || finding;
+  noticeWords.replaceChildren();
+  if (!correction) return;
+  notice.dataset.setting = question.scene;
+  if (finding) return;
+  const done = attempt.phase === "completed";
+  const word = done ? question.correctWord : question.word;
+  for (const [index, value] of [...word].entries()) {
+    const letter = document.createElement("span");
+    letter.className = "paper-letter";
+    letter.textContent = value;
+    if (done && index === question.position) letter.dataset.corrected = "";
+    if (!done && index === attempt.position) letter.dataset.found = "";
+    noticeWords.append(letter);
   }
 }
 
@@ -150,6 +190,7 @@ function render() {
 
   if (renderedItem !== attempt.instance) renderIllustration(question);
   if (renderedItem !== attempt.instance || renderedPhase !== attempt.phase) {
+    renderPaperNotice(attempt, question);
     choices.replaceChildren();
     const options = attempt.phase === "find"
       ? [...question.word].map((value, index) => ({ id: String(index), value, accessible: `${index + 1}번째 글자, ${value}` }))
@@ -158,6 +199,7 @@ function render() {
       if (done) break;
       const button = document.createElement("button");
       button.type = "button";
+      if (attempt.phase === "find") button.className = "paper-letter";
       button.dataset.choice = option.id;
       const art = question.choiceArt?.[question.choices.indexOf(option)];
       button.textContent = art ?? option.value;
@@ -313,6 +355,7 @@ async function submit(showAnswer = false) {
   }), `${attempt.instance}:${attempt.phase}:${attempt.mistakes}`);
   if (!saved) return;
   if (solved || showAnswer) {
+    playPaperArrival(noticeWords.querySelector("[data-corrected]"));
     setFeedback(solved ? (awarded ? "맞았어요! 10 XP를 받았어요." : "맞았어요. 이야기를 이어 가요.") : "풀이를 함께 확인했어요.");
     await clock.checkpoint(true);
     finish.focus();
@@ -352,15 +395,20 @@ skip.addEventListener("click", async () => {
   }
 });
 
-start.addEventListener("click", async () => {
-  if (started || start.disabled) return;
+async function begin(advance = false) {
+  const wasStarted = started;
   started = true;
   clock.setActive(true);
-  if (await clock.checkpoint(false)) await openQuestion();
+  if (await clock.checkpoint(false)) await openQuestion(advance);
   else {
-    started = false;
+    started = wasStarted;
+    if (!started) clock.setActive(false);
     render();
   }
+}
+
+start.addEventListener("click", () => {
+  if (!started && !start.disabled) void begin();
 });
 
 pause.addEventListener("click", () => void clock.checkpoint(!paused));
@@ -368,10 +416,7 @@ end.addEventListener("click", async () => {
   await clock.checkpoint(true);
   location.assign("index.html?view=summary");
 });
-next.addEventListener("click", async () => {
-  clock.setActive(true);
-  if (await clock.checkpoint(false)) await openQuestion(true);
-});
+next.addEventListener("click", () => void begin(true));
 
 async function initialize() {
   if (!activity || !concept) {
