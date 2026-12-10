@@ -1,17 +1,22 @@
-/* Art is decorative. Counts, letters and phase controls stay in the activity DOM or scene data. */
-.scene-frame[data-paper-festival] {
+/* The background sets the scene. Countable pieces come from the activity state. */
+.scene-frame:is([data-paper-festival], [data-paper-post]) {
   overflow: hidden;
   border: 1px solid #8b7155;
   border-radius: .7rem;
-  background: #dac39d url("art/paper-festival.webp") center 58% / cover no-repeat;
+  background: #dac39d center 58% / cover no-repeat;
   box-shadow: 0 3px 0 #c5a981;
 }
-.scene-frame[data-paper-festival] .zones {
+.scene-frame[data-paper-festival] { background-image: url("art/paper-festival.webp"); }
+.scene-frame[data-paper-post] {
+  background-image: url("art/paper-post-office.webp");
+  background-position: center 34%;
+}
+.scene-frame:is([data-paper-festival], [data-paper-post]) .zones {
   margin: 0;
   padding: .5rem .65rem 0;
   gap: .4rem;
 }
-.scene-frame[data-paper-festival] .zones span {
+.scene-frame:is([data-paper-festival], [data-paper-post]) .zones span {
   width: max-content;
   max-width: 100%;
   padding: .15rem .45rem;
@@ -20,20 +25,113 @@
   background: #fffaec;
   color: #412d20;
 }
-.scene-frame[data-paper-festival] canvas {
+.scene-frame:is([data-paper-festival], [data-paper-post]) canvas {
   aspect-ratio: 2.35;
   min-height: 158px;
 }
-.scene-frame[data-paper-festival]:has(#fallback:not([hidden])) .zones { display: none; }
-.scene-frame[data-paper-festival] .fallback {
+.scene-frame:is([data-paper-festival], [data-paper-post]):has(#fallback:not([hidden])) .zones { display: none; }
+.scene-frame:is([data-paper-festival], [data-paper-post]) .fallback {
   background: #fff6e2e8;
   border: 0;
   color: #412d20;
 }
-.scene-frame[data-paper-festival] .fallback-items .paper-lantern {
+.scene-frame .fallback-items :is(.paper-lantern, .paper-invitation) {
   padding: 0;
   font-size: 0;
 }
+.scene-frame[data-paper-post] #fallback:not([hidden]) {
+  display: grid;
+  grid-template-columns: 3fr 2fr;
+  gap: .75rem;
+}
+.paper-invitation {
+  display: inline-block;
+  position: relative;
+  width: 2rem;
+  height: 1.3rem;
+  flex-shrink: 0;
+  border-radius: .14rem;
+  background: linear-gradient(145deg, #e7ac6e 49%, #a66e48 50%, #f0cb8e 53%);
+  box-shadow: 1px 2px 0 #7b4e3644;
+}
+.paper-invitation::before {
+  content: "";
+  position: absolute;
+  inset: 0 1px 25%;
+  background: #ffefc7;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+.paper-invitation::after {
+  content: "";
+  position: absolute;
+  width: .33rem;
+  height: .33rem;
+  left: calc(50% - .165rem);
+  top: 50%;
+  border-radius: 50%;
+  background: #a74439;
+}
+
+.practice-nav { align-items: center; }
+.practice-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: #325442;
+  text-underline-offset: .16em;
+}
+.practice-nav summary {
+  min-height: 44px;
+  padding: .65rem .2rem;
+  color: #62462d;
+  cursor: pointer;
+}
+.practice-nav details[open] { flex-basis: 100%; }
+.practice-nav :is(summary, a):focus-visible { outline: 3px solid #264993; outline-offset: 2px; }
+.practice-links {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: .95rem;
+  padding: 0 .65rem .25rem;
+  border-left: 2px solid #b68e63;
+}
+.paper-post-practice { display: flow-root; color: #35271e; background: #f1e5d0; }
+.paper-post-practice main { margin-top: clamp(1rem, 3vh, 2rem); }
+.paper-post-practice header { margin-bottom: .45rem; }
+.paper-post-practice #practice-setting {
+  width: max-content;
+  padding: .18rem .55rem;
+  border-radius: .25rem;
+  color: #603c27;
+  background: #e9d0a8;
+  font-weight: 650;
+}
+.paper-post-practice #practice-intro {
+  margin: .3rem 0 0;
+  color: #493629;
+  font-size: 1rem;
+}
+.paper-post-practice :is(#festival-start, #practice-next, button[data-phase="2"]:not([aria-pressed="true"])) {
+  border-color: #835335;
+  background: #f5d38d;
+  color: #35271e;
+}
+.paper-post-practice #practice-prompt {
+  margin: .6rem 0 0;
+  font-size: clamp(1.08rem, 3vw, 1.25rem);
+  font-weight: 680;
+}
+.paper-post-practice #festival-time a { color: #325442; text-underline-offset: .16em; }
+.post-session-details {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .25rem 1rem;
+  margin-top: .85rem;
+  border-top: 1px solid #d8c5ab;
+}
+.post-session-details :is(.mode, p) { margin: 0; }
 
 .paper-lantern {
   display: inline-block;
@@ -194,5 +292,5 @@
 @media (max-width: 390px) {
   .paper-matching .board { gap: .4rem; padding: .5rem; }
   .paper-matching .cards > button { gap: .18rem; }
-  .scene-frame[data-paper-festival] .zones span { font-size: .78rem; }
+  .scene-frame:is([data-paper-festival], [data-paper-post]) .zones span { font-size: .78rem; }
 }

@@ -1,5 +1,36 @@
 "use strict";
 
+const sceneDescriptions = {
+  token: {
+    object: "토큰",
+    labels: ["놓인 곳", "옮긴 곳"],
+    setup: "토큰이 놓여 있어요.",
+    change: "토큰이 옮겨졌어요.",
+    result: "놓인 곳에 남은 토큰을 살펴보세요.",
+  },
+  doctor: {
+    object: "사람",
+    labels: ["대기실", "진료실"],
+    setup: "대기실에 진료를 기다리는 사람이 있어요.",
+    change: "일부가 진료실로 들어갔어요.",
+    result: "대기실에 남은 사람을 살펴보세요.",
+  },
+  lantern: {
+    object: "종이등",
+    labels: ["종이등 상자", "안내판 길"],
+    setup: "상자에 종이등이 있어요.",
+    change: "종이등을 안내판 길로 옮겼어요.",
+    result: "상자에 남은 종이등을 살펴보세요.",
+  },
+  post: {
+    object: "초대장",
+    labels: ["보낼 초대장", "보낸 초대장"],
+    setup: "우체국 책상 위에 초대장이 있어요.",
+    change: "부친 초대장이 오른쪽으로 옮겨졌어요.",
+    result: "아직 보내지 않은 초대장을 살펴보세요.",
+  },
+};
+
 function createFixture(tokenCount, movedCount = 1) {
   return [1, 2, 3].map((revision) => Object.freeze({
     revision,
@@ -14,7 +45,11 @@ function createFixture(tokenCount, movedCount = 1) {
 function mountScene(canvas, fallback, summary, reducedMotion, reviewMode, theme) {
   const doctorScene = theme === "doctor";
   const lanternScene = theme === "lantern";
+  const postScene = theme === "post";
+  const paperScene = postScene || lanternScene;
+  const description = sceneDescriptions[theme];
   canvas.parentElement.toggleAttribute("data-paper-festival", lanternScene);
+  canvas.parentElement.toggleAttribute("data-paper-post", postScene);
   const context = canvas.getContext("2d");
   let snapshot;
   let frame = 0;
@@ -23,17 +58,24 @@ function mountScene(canvas, fallback, summary, reducedMotion, reviewMode, theme)
   let describedSnapshot;
   let describedTarget;
   let staticMode = !context;
-  const positions = (state) => Object.fromEntries(state.entities.map(({ id, zone }, index) => [
-    id, lanternScene
-      ? zone === "removed"
+  function positions(state) {
+    const columns = postScene && state.entities.length <= 4 ? 2 : 3;
+    return Object.fromEntries(state.entities.map(({ id, zone }, index) => {
+      if (postScene) {
+        if (zone === "removed") return [id, [.73 + index % 2 * .15, .42 + Math.floor(index / 2) * .27]];
+        const x = columns === 2 ? .19 + index % 2 * .25 : .15 + index % 3 * .17;
+        const y = state.entities.length <= 6 ? .34 + Math.floor(index / columns) * .32 : .25 + Math.floor(index / columns) * .25;
+        return [id, [x, y]];
+      }
+      if (lanternScene) return [id, zone === "removed"
         ? [.73 + index % 2 * .15, .41 + Math.floor(index / 2) * .27]
-        : [.15 + index % 3 * .17, .27 + Math.floor(index / 3) * .245]
-      : state.entities.length > 5
-      ? zone === "removed"
-        ? [0.75 + index % 2 * 0.16, 0.32 + Math.floor(index / 2) * 0.36]
-        : [0.13 + index % 3 * 0.205, 0.18 + Math.floor(index / 3) * 0.32]
-      : zone === "removed" ? [0.815, 0.50] : [0.13 + index % 3 * 0.205, 0.31 + Math.floor(index / 3) * 0.39],
-  ]));
+        : [.15 + index % 3 * .17, .27 + Math.floor(index / 3) * .245]];
+      if (state.entities.length > 5) return [id, zone === "removed"
+        ? [.75 + index % 2 * .16, .32 + Math.floor(index / 2) * .36]
+        : [.13 + index % 3 * .205, .18 + Math.floor(index / 3) * .32]];
+      return [id, zone === "removed" ? [.815, .50] : [.13 + index % 3 * .205, .31 + Math.floor(index / 3) * .39]];
+    }));
+  }
 
   function drawLantern(size, lit) {
     const w = size * .75;
@@ -79,11 +121,52 @@ function mountScene(canvas, fallback, summary, reducedMotion, reviewMode, theme)
     context.fillRect(-w * .59, bottom - size * .05, w * 1.18, size * .16);
   }
 
+  function drawInvitation(size) {
+    const w = size * 1.18;
+    const h = size * .78;
+    context.fillStyle = "#76503744";
+    context.beginPath();
+    context.roundRect(-w + size * .08, -h + size * .17, w * 2, h * 2, size * .09);
+    context.fill();
+
+    context.fillStyle = "#efc27f";
+    context.strokeStyle = "#88563c";
+    context.lineWidth = Math.max(1, size * .064);
+    context.beginPath();
+    context.roundRect(-w, -h, w * 2, h * 2, size * .09);
+    context.fill();
+    context.stroke();
+
+    context.fillStyle = "#f7d499";
+    context.beginPath();
+    context.moveTo(-w + size * .07, h - size * .05);
+    context.lineTo(0, -h * .35);
+    context.lineTo(w - size * .07, h - size * .05);
+    context.closePath();
+    context.fill();
+    context.strokeStyle = "#b37b52";
+    context.stroke();
+
+    context.fillStyle = "#fff0c7";
+    context.beginPath();
+    context.moveTo(-w + size * .06, -h + size * .05);
+    context.lineTo(0, h * .35);
+    context.lineTo(w - size * .06, -h + size * .05);
+    context.closePath();
+    context.fill();
+    context.stroke();
+
+    context.fillStyle = "#a74439";
+    context.beginPath();
+    context.arc(0, h * .28, size * .18, 0, 2 * Math.PI);
+    context.fill();
+  }
+
   function draw(layout) {
     const width = canvas.width;
     const height = canvas.height;
     context.clearRect(0, 0, width, height);
-    if (lanternScene) {
+    if (paperScene) {
       for (const [x, w, fill] of [[.045, .55, "#fff0d8e8"], [.625, .325, "#f1ecd8df"]]) {
         context.beginPath();
         context.roundRect(x * width, height * .08, w * width, height * .84, Math.min(width, height) * .045);
@@ -99,11 +182,18 @@ function mountScene(canvas, fallback, summary, reducedMotion, reviewMode, theme)
       context.fillStyle = "#e9ddc1";
       context.fillRect(width * .67, 0, width * .33, height);
     }
-    for (const [id, [x, y]] of Object.entries(layout)) {
+    for (const [id, [x, y, angle]] of Object.entries(layout)) {
       const size = lanternScene ? Math.min(height * .085, width * .051)
         : height * (snapshot.entities.length > 5 ? .093 : .115);
       context.save();
       context.translate(x * width, y * height);
+      if (postScene) {
+        if (angle) context.rotate(angle);
+        const limit = snapshot.entities.length <= 4 ? .07 : .053;
+        drawInvitation(Math.min(height * .142, width * limit));
+        context.restore();
+        continue;
+      }
       if (lanternScene) {
         const moved = snapshot.entities.find(item => item.id === id)?.zone === "removed";
         drawLantern(size, moved && x >= .62);
@@ -152,23 +242,23 @@ function mountScene(canvas, fallback, summary, reducedMotion, reviewMode, theme)
       return;
     }
     const zones = document.createDocumentFragment();
-    const labels = doctorScene ? ["대기실", "진료실"] : lanternScene ? ["종이등 상자", "안내판 길"] : ["놓인 곳", "옮긴 곳"];
+    const { labels, object } = description;
     for (const [zone, label] of [["stage", labels[0]], ["removed", labels[1]]]) {
       const group = document.createElement("div");
       const tokens = document.createElement("div");
       tokens.className = "fallback-items";
       group.textContent = label;
-      if (doctorScene) {
+      if (doctorScene || paperScene) {
         group.setAttribute("role", "group");
         group.setAttribute("aria-label", label);
       }
       for (const entity of snapshot.entities.filter((item) => item.zone === zone)) {
         const token = document.createElement("span");
-        token.textContent = doctorScene ? "사람" : lanternScene ? "종이등" : "토큰";
-        if (lanternScene) {
-          token.className = "paper-lantern";
+        token.textContent = object;
+        if (paperScene) {
+          token.className = postScene ? "paper-invitation" : "paper-lantern";
           token.setAttribute("role", "img");
-          token.setAttribute("aria-label", "종이등");
+          token.setAttribute("aria-label", object);
         }
         if (doctorScene) {
           token.dataset.entity = entity.id;
@@ -204,14 +294,15 @@ function mountScene(canvas, fallback, summary, reducedMotion, reviewMode, theme)
     }
     const start = performance.now();
     function animate(now) {
-      const progress = Math.min(1, (now - start) / (lanternScene ? 350 : 430));
-      const ease = lanternScene ? 1 - (1 - progress) ** 3 : progress;
+      const progress = Math.min(1, (now - start) / (paperScene ? 350 : 430));
+      const ease = paperScene ? 1 - (1 - progress) ** 3 : progress;
       const layout = Object.fromEntries(Object.entries(next).map(([id, target]) => {
         const from = previous[id];
-        const moved = lanternScene && from[0] !== target[0];
+        const arc = paperScene && from[0] !== target[0] ? Math.sin(progress * Math.PI) : 0;
         return [id, [
           from[0] + ease * (target[0] - from[0]),
-          from[1] + ease * (target[1] - from[1]) - (moved ? Math.sin(progress * Math.PI) * .1 : 0),
+          from[1] + ease * (target[1] - from[1]) - arc * .1,
+          postScene ? -.16 * arc : 0,
         ]];
       }));
       draw(layout);
@@ -240,11 +331,7 @@ function mountScene(canvas, fallback, summary, reducedMotion, reviewMode, theme)
     const stageCount = next.entities.filter(({ zone }) => zone === "stage").length;
     summary.textContent = reviewMode
       ? `놓인 곳에 토큰 ${stageCount}개, 옮긴 곳에 ${next.entities.length - stageCount}개가 있어요.`
-      : doctorScene
-        ? { setup: "대기실에 진료를 기다리는 사람이 있어요.", change: "일부가 진료실로 들어갔어요.", result: "대기실에 남은 사람을 살펴보세요." }[next.phase]
-        : lanternScene
-        ? { setup: "상자에 종이등이 있어요.", change: "종이등을 안내판 길로 옮겼어요.", result: "상자에 남은 종이등을 살펴보세요." }[next.phase]
-        : { setup: "토큰이 놓여 있어요.", change: "토큰이 옮겨졌어요.", result: "놓인 곳에 남은 토큰을 살펴보세요." }[next.phase];
+      : description[next.phase];
     render(previous);
   }
 

@@ -56,18 +56,44 @@
     .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
     #selection { min-height: 1.5em; margin: 8px 0 0; }
   </style>
-  <link rel="stylesheet" href="papercraft.css">
-  <script defer src="scene.js"></script>
+  <link rel="stylesheet" href="papercraft.css?v=paper-post">
+  <script defer src="scene.js?v=paper-post"></script>
   <script defer src="practice-store.js"></script>
   <script defer src="festival-clock.js"></script>
   <script defer src="study-progress.js"></script>
   <script defer src="math-review.js"></script>
-  <script defer src="practice.js"></script>
+  <script defer src="practice.js?v=paper-post"></script>
 </head>
 <body>
   <main>
-    <header><p>합성 장면 · 개발 검토용</p><h1>종이 토큰 장면</h1>
-      <nav aria-label="시제품 모드"><a href="index.html">동화책</a> <a id="mode-link" href="?mode=practice">문제 풀이 모드</a> <a id="ball-link" href="?mode=ball">숫자 종이공</a> <a id="festival-link" href="?mode=festival">광장 이야기</a> <a href="korean.html">국어 종이 학습</a> <a href="homework.html">숙제</a> <a href="lantern-matching.html">종이등 짝짓기</a> <a href="lantern-matching.html?mode=order">종이등 순서 맞추기</a> <a href="paper-route.html">종이 마을 길 찾기</a> <a href="festival-differences.html">틀린 그림 찾기</a> <a href="festival-differences.html?mode=collect">같은 그림 3개 모으기</a> <a href="festival-rhythm.html">축제 북 박자 맞추기</a> <a href="festival-timing.html">종이등 신호 맞추기</a> <a href="lantern-matching.html?mode=placement">종이등 자리 맞추기</a> <a id="doctor-link" href="?mode=doctor-review">의사 첫 장 검토</a></nav>
+    <header>
+      <p id="practice-setting">합성 장면 · 개발 검토용</p>
+      <h1>종이 토큰 장면</h1>
+      <p id="practice-intro" hidden>마을 친구들에게 축제 초대장을 보내요.</p>
+      <nav class="practice-nav" aria-label="학습 화면">
+        <a href="index.html">동화책</a>
+        <a id="festival-return" href="?mode=festival" hidden>광장 이야기로 돌아가기</a>
+        <a id="practice-library" href="index.html?view=activities" hidden>활동 모아보기</a>
+        <details id="practice-shortcuts" open>
+          <summary>다른 연습</summary>
+          <div class="practice-links">
+            <a id="mode-link" href="?mode=practice">문제 풀이 모드</a>
+            <a id="ball-link" href="?mode=ball">숫자 종이공</a>
+            <a id="festival-link" href="?mode=festival">광장 이야기</a>
+            <a href="korean.html">국어 종이 학습</a>
+            <a href="homework.html">숙제</a>
+            <a href="lantern-matching.html">종이등 짝짓기</a>
+            <a href="lantern-matching.html?mode=order">종이등 순서 맞추기</a>
+            <a href="paper-route.html">종이 마을 길 찾기</a>
+            <a href="festival-differences.html">틀린 그림 찾기</a>
+            <a href="festival-differences.html?mode=collect">같은 그림 3개 모으기</a>
+            <a href="festival-rhythm.html">축제 북 박자 맞추기</a>
+            <a href="festival-timing.html">종이등 신호 맞추기</a>
+            <a href="lantern-matching.html?mode=placement">종이등 자리 맞추기</a>
+            <a id="doctor-link" href="?mode=doctor-review">의사 첫 장 검토</a>
+          </div>
+        </details>
+      </nav>
     </header>
     <section id="festival-story" class="story-scene" aria-labelledby="festival-title" hidden>
       <h2 id="festival-title" tabindex="-1">광장에 켜진 종이등</h2>
@@ -96,7 +122,7 @@
       <p id="festival-time-message" role="status"></p>
       <a id="festival-requirement" hidden>먼저 할 연습</a>
     </section>
-    <section class="book" aria-label="종이 토큰 검토">
+    <section class="book" aria-label="수학 장면">
       <div class="scene-frame">
         <div class="zones" aria-hidden="true"><span>놓인 곳</span><span>옮긴 곳</span></div>
         <canvas id="scene" aria-hidden="true"></canvas>

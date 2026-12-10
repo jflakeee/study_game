@@ -34,6 +34,7 @@ if (practiceMode) {
   const firstItem = doctorReview ? "doctor-main" : ballMode ? "ball-setup" : "learn-count";
   const followUpItem = doctorReview ? "doctor-followup" : "followup";
   const ballPanel = document.querySelector("#ball-panel");
+  const postScene = mode === "practice";
   const face = document.querySelector("#ball-face");
   const spinButton = document.querySelector("#ball-spin");
   const cardsMode = document.querySelector("#ball-cards-mode");
@@ -149,25 +150,34 @@ if (practiceMode) {
 
   modeLink.href = "practice.html";
   modeLink.textContent = "장면 점검 모드";
-  document.querySelector("h1").textContent = festivalMode ? "종이 마을의 저녁 축제" : ballMode ? "숫자 종이공" : "남은 토큰을 찾아요";
+  const heading = document.querySelector("h1");
+  const setting = document.querySelector("#practice-setting");
+  heading.textContent = festivalMode ? "종이 마을의 저녁 축제" : ballMode ? "숫자 종이공" : "초대장을 준비해요";
+  document.querySelector("#practice-library").hidden = false;
+  document.querySelector("#practice-shortcuts").open = doctorReview;
+  setting.hidden = !doctorReview && !postScene;
+  if (postScene) {
+    document.body.classList.add("paper-post-practice");
+    document.title = "초대장을 준비해요 · 꿈을 접는 동화책";
+    setting.textContent = "종이 우체국";
+    document.querySelector("#practice-intro").hidden = false;
+    const sessionDetails = document.createElement("div");
+    sessionDetails.className = "post-session-details";
+    sessionDetails.append(displayMode.closest("label"), xp);
+    actions.after(sessionDetails);
+  }
   document.querySelector("#festival-link").hidden = festivalMode;
   document.querySelector("#doctor-link").hidden = doctorReview;
   if (doctorReview) {
-    document.querySelector("header p").textContent = "비공개 문항 검토용 · 1장";
-    document.querySelector("h1").textContent = "진료실로 안내해요";
+    setting.textContent = "비공개 문항 검토용 · 1장";
+    heading.textContent = "진료실로 안내해요";
     document.querySelector("#doctor-intro").hidden = false;
-    const labels = document.querySelectorAll(".zones span");
-    labels[0].textContent = "대기실";
-    labels[1].textContent = "진료실";
   }
   if (festivalMode) {
     story.hidden = false;
     roles.hidden = true;
     book.hidden = true;
     book.inert = true;
-    const labels = document.querySelectorAll(".zones span");
-    labels[0].textContent = "종이등 상자";
-    labels[1].textContent = "안내판 길";
   }
   document.querySelector("#ball-link").hidden = ballMode;
   if (ballMode) {
@@ -358,8 +368,8 @@ if (practiceMode) {
     }
     if (!renderer || !lastState || lastState.attempt.item !== attempt.item || !attempt.moved && lastState.attempt.moved) {
       if (!doctorScene) document.querySelector('#doctor-explore').hidden = true;
-      sceneTheme = doctorScene ? "doctor" : lanternScene ? "lantern" : "token";
-      const labels = doctorScene ? ["대기실", "진료실"] : lanternScene ? ["종이등 상자", "안내판 길"] : ["놓인 곳", "옮긴 곳"];
+      sceneTheme = doctorScene ? "doctor" : lanternScene ? "lantern" : postScene ? "post" : "token";
+      const { labels } = sceneDescriptions[sceneTheme];
       document.querySelectorAll(".zones span").forEach((label, index) => { label.textContent = labels[index]; });
       fixture = createFixture(exercise?.start ?? 9, exercise?.moved ?? 1);
       renderer?.dispose();
@@ -368,7 +378,7 @@ if (practiceMode) {
     }
     if (replay) showPhase(1);
     if (attempt.moved) {
-      const animateChange = !lanternScene || replay || lastState?.attempt.moved === false;
+      const animateChange = !(lanternScene || postScene) || replay || lastState?.attempt.moved === false;
       showPhase(finished ? 3 : 2, animateChange);
     }
     renderLedger(attempt, reviewing || !lanternScene);
@@ -385,6 +395,11 @@ if (practiceMode) {
           : "놓인 곳에 토큰이 몇 개 남았나요?";
     moveButton.textContent = attempt.moved ? "옮기기 다시 보기"
       : doctorScene ? "진료실로 안내하기" : lanternScene ? "길에 종이등 달기" : "토큰 하나 옮기기";
+    if (postScene) {
+      question.textContent = counting ? "보낼 초대장을 하나씩 세어 보세요. 모두 몇 장인가요?"
+        : `초대장 ${exercise.start}장 중 ${exercise.moved ?? 1}장을 보냈어요. 몇 장이 남았나요?`;
+      moveButton.textContent = attempt.moved ? "보내기 다시 보기" : "초대장 보내기";
+    }
     moveButton.disabled = finished || choosingNumber;
     moveButton.hidden = choosingNumber || counting || (festivalMode && attempt.ledger);
     document.querySelector(".numerals").hidden = choosingNumber;
@@ -412,19 +427,24 @@ if (practiceMode) {
     else feedback.dataset.firstAnswer = firstAnswer === exercise.answer ? "correct" : "incorrect";
     if (result) feedback.dataset.outcome = result;
     else delete feedback.dataset.outcome;
-    const explanation = exercise && (doctorScene
+    const explanation = exercise && (postScene
+      ? `${exercise.start}장에서 ${exercise.moved ?? 1}장을 보내면 ${exercise.answer}장이 남아요.`
+      : doctorScene
       ? `${exercise.start}명 중 ${exercise.moved}명이 진료실에 들어가서 대기실에 ${exercise.answer}명이 남았어요.`
       : `${exercise.start}개에서 ${exercise.moved ?? 1}개를 옮기면 ${exercise.answer}개가 남아요.`);
-    const object = lanternScene ? "종이등" : "토큰";
-    if (counting && result) feedback.textContent = result === "independent_correct"
-      ? `맞았어요. ${object}이 ${exercise.answer}개 있어요.`
-      : `함께 세어 보세요. ${object}이 ${exercise.answer}개 있어요.`;
+    if (counting && result) {
+      const { object } = sceneDescriptions[sceneTheme];
+      const count = `${object}이 ${exercise.answer}${postScene ? "장" : "개"} 있어요.`;
+      feedback.textContent = `${result === "independent_correct" ? "맞았어요." : "함께 세어 보세요."} ${count}`;
+    }
     else if (result === "answer_revealed") feedback.textContent = `함께 확인해요. ${explanation}`;
     else if (result) feedback.textContent = `맞았어요. ${explanation}`;
     else feedback.textContent = [
       "",
-      doctorScene ? "대기실에 남아 있는 사람을 살펴보세요." : lanternScene ? "상자에 남아 있는 종이등을 살펴보세요." : "‘놓인 곳’에 남아 있는 토큰만 다시 살펴보세요.",
-      doctorScene ? "진료실로 들어간 사람은 오른쪽에 있어요. 대기실에 남은 사람만 한 명씩 세어 보세요." : lanternScene ? "길에 걸린 등은 오른쪽에 있어요. 상자에 있는 등만 하나씩 세어 보세요." : "옮긴 토큰은 오른쪽에 있어요. 왼쪽의 토큰만 하나씩 세어 보세요.",
+      postScene ? "‘보낼 초대장’에 남아 있는 것만 살펴보세요."
+        : doctorScene ? "대기실에 남아 있는 사람을 살펴보세요." : lanternScene ? "상자에 남아 있는 종이등을 살펴보세요." : "‘놓인 곳’에 남아 있는 토큰만 다시 살펴보세요.",
+      postScene ? "오른쪽은 이미 보낸 초대장이에요. 왼쪽만 한 장씩 세어 보세요."
+        : doctorScene ? "진료실로 들어간 사람은 오른쪽에 있어요. 대기실에 남은 사람만 한 명씩 세어 보세요." : lanternScene ? "길에 걸린 등은 오른쪽에 있어요. 상자에 있는 등만 하나씩 세어 보세요." : "옮긴 토큰은 오른쪽에 있어요. 왼쪽의 토큰만 하나씩 세어 보세요.",
     ][attempt.answers.length];
   }
 
@@ -711,8 +731,8 @@ if (practiceMode) {
     book.inert = true;
     render();
     if (paramsFromStory()) {
-      const back = document.querySelector("#festival-link");
-      back.textContent = "광장 이야기로 돌아가기";
+      document.querySelector("#festival-return").hidden = false;
+      document.querySelector("#festival-link").hidden = true;
     }
     bindStudySummary(clock, timerPanel);
     activeReviewDay = studyDay(Date.now());
