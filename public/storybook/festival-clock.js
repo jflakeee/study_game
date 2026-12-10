@@ -130,15 +130,23 @@ function createFestivalClock(database, onChange, options = {}) {
   let requested = false;
   let failed = !database;
   let paused = false;
+  let leaving = false;
   let queue = Promise.resolve();
 
-  function run(type, keys = [], update = null, metadata = {}) {
-    const requestedToken = token;
+  const visible = () => !leaving && !document.hidden;
+  const wantsTime = () => requested && !paused && visible();
+
+  function run(action, keys = [], update = null, metadata = {}) {
+    const submissionToken = token;
     const execute = async () => {
       let result;
+      let type = action;
       if (!failed) {
         try {
           result = await practiceTransaction(database, [studyClockKey, studyProgressKey, ...(activity ? [activity] : []), ...(review ? ["math-review"] : []), ...keys], (records, put) => {
+            if (action === "checkpoint") {
+              type = token ? (wantsTime() ? "pulse" : "stop") : (wantsTime() ? "start" : "read");
+            }
             const now = Date.now();
             const previous = records.get(studyClockKey);
             const saved = previous && expireActivity(previous, now);
@@ -151,8 +159,9 @@ function createFestivalClock(database, onChange, options = {}) {
               }
             }
             const command = {
-              type, subject, tabId, visible: !document.hidden,
-              ...(type === "start" ? { kind: "screen", id: crypto.randomUUID() } : requestedToken),
+              type, subject, tabId, visible: visible(),
+              ...(type === "start" ? { kind: "screen", id: crypto.randomUUID() }
+                : type === "submit" ? submissionToken : token),
             };
             const repeated = metadata.submissionId && progress?.receipts?.[metadata.submissionId];
             if (repeated) return { clock: saved, now, status: "repeated", value: repeated };
@@ -161,7 +170,7 @@ function createFestivalClock(database, onChange, options = {}) {
                 (review ? reviewGate(records, activity, studyDayState(saved, now), now) : "") : "";
             if (gate) return { clock: saved, now, status: "gate", gate };
             const transition = changeStudyClock(saved, command, now);
-            if (transition.clock !== undefined) put(studyClockKey, transition.clock);
+            if (transition.clock !== undefined && transition.clock !== previous) put(studyClockKey, transition.clock);
             if (transition.status === "limit" && transition.clock && typeof recordStudyProgress === "function") {
               put(studyProgressKey, recordStudyProgress(progress, subject, activity, transition.clock, now, {}, null, "pulse"));
             }
@@ -185,18 +194,17 @@ function createFestivalClock(database, onChange, options = {}) {
       const current = studyDayState(result?.clock, now);
       if (type === "start" && result?.status === "ok") {
         token = { id: current.active.id, day: current.day };
-        paused = false;
       }
       if (token && (current.active?.id !== token.id || current.day !== token.day)) {
+        if (current.day !== token.day) paused = true;
         token = null;
-        paused = true;
       }
       const wrongDate = current.day > studyDay(now);
       const remaining = studyRemaining(current, now);
       const wrongSubject = Boolean(current.subject && current.subject !== subject);
       const blocked = Boolean(current.active && current.active.id !== token?.id);
-      const canStudy = !failed && !document.hidden && !wrongDate && remaining > 0 && Boolean(token);
-      onChange({ remaining, wrongSubject, wrongDate, blocked, paused: paused || current.paused,
+      const canStudy = !failed && wantsTime() && !wrongDate && remaining > 0 && Boolean(token) && !result?.gate;
+      onChange({ remaining, wrongSubject, wrongDate, blocked, paused,
         activityKind: current.active?.kind, canStudy, persistenceFailed: failed, gate: result?.gate });
       return { ok: ["ok", "repeated"].includes(result?.status), canStudy, value: result?.value,
         repeated: result?.status === "repeated", gate: result?.gate, awarded: result?.awarded };
@@ -207,25 +215,31 @@ function createFestivalClock(database, onChange, options = {}) {
   }
 
   function checkpoint(pause) {
-    if (pause === true) {
-      paused = true;
-      return run(token ? "stop" : "read").then(result => result.canStudy);
-    }
-    if (pause === false && requested && !token) {
-      return run("start").then(result => result.canStudy);
-    }
-    return run(token ? "pulse" : "read").then(result => result.canStudy);
+    if (typeof pause === "boolean") paused = pause;
+    return run("checkpoint").then(result => result.canStudy);
+  }
+
+  function leave() {
+    leaving = true;
+    return checkpoint();
   }
 
   setInterval(() => void checkpoint(), 1000);
-  document.addEventListener("visibilitychange", () => void checkpoint(document.hidden ? true : undefined));
-  window.addEventListener("pagehide", () => { if (token) void checkpoint(true); });
+  document.addEventListener("visibilitychange", () => void checkpoint());
+  window.addEventListener("pagehide", () => void leave());
+  window.addEventListener("pageshow", () => {
+    if (!leaving) return;
+    leaving = false;
+    void checkpoint();
+  });
   return {
     setActive(value) {
+      if (value === requested) return;
       requested = value;
-      if (!value && token) void checkpoint(true);
+      if (!value) void checkpoint();
     },
     checkpoint,
+    leave,
     commit(keys, update, metadata) {
       return run("submit", keys, update, metadata);
     },

@@ -26,7 +26,6 @@ const total = tiles.filter(isTarget).length;
 const initial = { found: [], earned: [] };
 const reference = document.querySelector("#reference-tiles");
 const comparison = document.querySelector("#comparison-tiles");
-const start = document.querySelector("#difference-start");
 const pause = document.querySelector("#difference-pause");
 const progress = document.querySelector("#difference-progress");
 const feedback = document.querySelector("#difference-feedback");
@@ -39,7 +38,6 @@ let database;
 let clock;
 let canStudy = false;
 let paused = false;
-let started = false;
 let busy = false;
 
 function makeArt(text) {
@@ -95,7 +93,7 @@ function complete() {
 }
 
 function render() {
-  comparison.inert = !started || !canStudy || complete();
+  comparison.inert = !canStudy || complete();
   for (const button of comparison.children) {
     const found = state.found.includes(button.dataset.tile);
     button.disabled = found;
@@ -103,9 +101,7 @@ function render() {
     button.querySelector(".mark").hidden = !found;
   }
   progress.textContent = `${collecting ? "모은 그림" : "찾은 곳"} ${state.found.length} / ${total}`;
-  start.hidden = started || complete();
-  start.textContent = state.found.length ? "이어서 하기" : "시작하기";
-  pause.hidden = !started || complete();
+  pause.hidden = !(canStudy || paused) || complete();
   finish.hidden = !complete();
 }
 
@@ -113,11 +109,10 @@ function showTime({ wrongDate, gate, activityKind, remaining, paused: currentPau
   paused = currentPause;
   canStudy = allowed;
   time.textContent = wrongSubject ? "오늘의 과목 · 국어" : `오늘 수학 · 약 ${Math.ceil(remaining / 60000)}분 남았어요`;
-  start.disabled = wrongSubject || blocked || wrongDate || persistenceFailed || Boolean(gate) || remaining === 0;
-  pause.disabled = start.disabled;
+  pause.disabled = wrongSubject || blocked || wrongDate || persistenceFailed || Boolean(gate) || remaining === 0;
   pause.textContent = paused ? "이어서 하기" : "잠깐 쉬기";
   const status = clockMessage({ remaining, wrongSubject, blocked, wrongDate, gate, activityKind, persistenceFailed }, "math")
-    || (paused && started ? "쉬는 동안에는 시간이 줄지 않아요." : "");
+    || (paused ? "쉬는 동안에는 시간이 줄지 않아요." : "");
   if (note.textContent !== status) note.textContent = status;
   showStudyEndLink(note.parentElement, remaining === 0 && !wrongSubject, comparison);
   render();
@@ -161,17 +156,6 @@ async function select(tile) {
   }
 }
 
-start.addEventListener("click", async () => {
-  if (started || start.disabled) return;
-  started = true;
-  clock.setActive(true);
-  if (await clock.checkpoint(false)) focusNext(); else {
-    started = false;
-    clock.setActive(false);
-    render();
-  }
-});
-
 pause.addEventListener("click", () => void clock.checkpoint(!paused));
 
 async function initialize() {
@@ -183,6 +167,7 @@ async function initialize() {
   }
   clock = createFestivalClock(database, showTime, { activity: gameKey });
   bindStudySummary(clock, document.querySelector("#difference-note").parentElement);
+  clock.setActive(!complete());
   await clock.checkpoint();
 }
 

@@ -56,13 +56,13 @@
     .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
     #selection { min-height: 1.5em; margin: 8px 0 0; }
   </style>
-  <link rel="stylesheet" href="papercraft.css?v=paper-post">
+  <link rel="stylesheet" href="papercraft.css?v=auto-start">
   <script defer src="scene.js?v=paper-post"></script>
   <script defer src="practice-store.js"></script>
-  <script defer src="festival-clock.js"></script>
-  <script defer src="study-progress.js"></script>
+  <script defer src="festival-clock.js?v=auto-start"></script>
+  <script defer src="study-progress.js?v=auto-start"></script>
   <script defer src="math-review.js"></script>
-  <script defer src="practice.js?v=paper-post"></script>
+  <script defer src="practice.js?v=auto-start"></script>
 </head>
 <body>
   <main>
@@ -117,8 +117,7 @@
     </section>
     <section id="festival-time" class="controls" aria-label="오늘의 수학 시간" hidden>
       <span id="festival-time-left"></span>
-      <button type="button" id="festival-start" hidden>학습 시작</button>
-      <button type="button" id="festival-pause">잠깐 쉬기</button>
+      <button type="button" id="festival-pause" hidden>잠깐 쉬기</button>
       <p id="festival-time-message" role="status"></p>
       <a id="festival-requirement" hidden>먼저 할 연습</a>
     </section>

@@ -16,7 +16,6 @@ const numberCards = document.querySelector("#match-numbers");
 const bundleCards = document.querySelector("#match-bundles");
 const board = document.querySelector("#match-board");
 const orderSlots = document.querySelector("#order-slots");
-const start = document.querySelector("#match-start");
 const pause = document.querySelector("#match-pause");
 const time = document.querySelector("#match-time");
 const timeNote = document.querySelector("#match-time-note");
@@ -29,7 +28,6 @@ let saved = initial;
 let database;
 let chosen = null;
 let busy = false;
-let started = false;
 let allowed = false;
 let paused = false;
 let clock;
@@ -66,7 +64,7 @@ function completed() {
 }
 
 function render() {
-  board.inert = !allowed || !started || completed();
+  board.inert = !allowed || completed();
   for (const card of numberCards.children) {
     const value = Number(card.dataset.value);
     const matched = saved.paired.includes(value);
@@ -101,20 +99,17 @@ function render() {
   }
   progress.textContent = `${ordering || placement ? "채운 자리" : "맞춘 짝"} ${saved.paired.length} / ${quantities.length}`;
   finish.hidden = !completed();
-  pause.hidden = !started || completed();
-  start.hidden = started || completed();
-  start.textContent = saved.paired.length ? "이어서 하기" : "시작하기";
+  pause.hidden = !(allowed || paused) || completed();
 }
 
 function showTime({ wrongDate, gate, activityKind, remaining, paused: currentPause, blocked, wrongSubject, canStudy, persistenceFailed }) {
   paused = currentPause;
   allowed = canStudy;
   time.textContent = wrongSubject ? "오늘의 과목 · 국어" : `오늘 수학 · 약 ${Math.ceil(remaining / 60000)}분 남았어요`;
-  start.disabled = wrongSubject || blocked || wrongDate || persistenceFailed || Boolean(gate) || remaining === 0;
-  pause.disabled = start.disabled;
+  pause.disabled = wrongSubject || blocked || wrongDate || persistenceFailed || Boolean(gate) || remaining === 0;
   pause.textContent = paused ? "이어서 하기" : "잠깐 쉬기";
   const status = clockMessage({ remaining, wrongSubject, blocked, wrongDate, gate, activityKind, persistenceFailed }, "math")
-    || (paused && started ? "쉬는 동안에는 시간이 줄지 않아요." : "");
+    || (paused ? "쉬는 동안에는 시간이 줄지 않아요." : "");
   if (timeNote.textContent !== status) timeNote.textContent = status;
   showStudyEndLink(timeNote.parentElement, remaining === 0 && !wrongSubject, board);
   render();
@@ -226,17 +221,6 @@ function completionMessage() {
   return ordering ? "종이등을 적은 것부터 차례대로 놓았어요!" : "세 묶음의 짝을 모두 찾았어요!";
 }
 
-start.addEventListener("click", async () => {
-  if (busy || started || start.disabled) return;
-  started = true;
-  clock.setActive(true);
-  if (await clock.checkpoint(false)) focusFirstCard(); else {
-    started = false;
-    clock.setActive(false);
-    render();
-  }
-});
-
 pause.addEventListener("click", () => void clock.checkpoint(!paused));
 
 async function initialize() {
@@ -249,6 +233,7 @@ async function initialize() {
   if (completed()) feedback.textContent = completionMessage();
   clock = createFestivalClock(database, showTime, { activity: taskKey });
   bindStudySummary(clock, document.querySelector("#match-time-note").parentElement);
+  clock.setActive(!completed());
   await clock.checkpoint();
 }
 

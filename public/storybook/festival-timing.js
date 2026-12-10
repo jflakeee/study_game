@@ -6,7 +6,6 @@ const initial = { placed: 0, earned: [] };
 const activity = document.querySelector("#timing-activity");
 const signal = document.querySelector("#timing-signal");
 const place = document.querySelector("#timing-place");
-const start = document.querySelector("#timing-start");
 const pause = document.querySelector("#timing-pause");
 const time = document.querySelector("#timing-time");
 const note = document.querySelector("#timing-note");
@@ -17,7 +16,6 @@ const finish = document.querySelector("#timing-finish");
 let state = initial;
 let database;
 let clock;
-let started = false;
 let allowed = false;
 let paused = false;
 let busy = false;
@@ -33,10 +31,8 @@ function render() {
     : ready ? "지금! 종이등을 올려요." : "신호를 기다려요.";
   if (signal.textContent !== message) signal.textContent = message;
   signal.toggleAttribute("data-ready", ready);
-  activity.inert = !started || !allowed || complete();
-  start.hidden = started || complete();
-  start.textContent = state.placed ? "이어서 하기" : "시작하기";
-  pause.hidden = !started || complete();
+  activity.inert = !allowed || complete();
+  pause.hidden = !(allowed || paused) || complete();
   progress.textContent = `올린 종이등 ${state.placed} / ${delays.length}`;
   finish.hidden = !complete();
 }
@@ -48,7 +44,7 @@ function clearSignal() {
 }
 
 function queueSignal() {
-  if (!started || !allowed || busy || complete() || ready || timer !== undefined) return;
+  if (!allowed || busy || complete() || ready || timer !== undefined) return;
   timer = setTimeout(() => {
     timer = undefined;
     ready = allowed && !document.hidden;
@@ -63,11 +59,10 @@ function showTime({ wrongDate, gate, activityKind, remaining, paused: currentPau
   if (allowed) queueSignal();
   else clearSignal();
   time.textContent = wrongSubject ? "오늘의 과목 · 국어" : `오늘 수학 · 약 ${Math.ceil(remaining / 60000)}분 남았어요`;
-  start.disabled = wrongSubject || blocked || wrongDate || persistenceFailed || Boolean(gate) || remaining === 0;
-  pause.disabled = start.disabled;
+  pause.disabled = wrongSubject || blocked || wrongDate || persistenceFailed || Boolean(gate) || remaining === 0;
   pause.textContent = paused ? "이어서 하기" : "잠깐 쉬기";
   const status = clockMessage({ remaining, wrongSubject, blocked, wrongDate, gate, activityKind, persistenceFailed }, "math")
-    || (paused && started ? "쉬는 동안에는 시간이 줄지 않아요." : "");
+    || (paused ? "쉬는 동안에는 시간이 줄지 않아요." : "");
   if (note.textContent !== status) note.textContent = status;
   showStudyEndLink(note.parentElement, remaining === 0 && !wrongSubject, activity);
   render();
@@ -109,17 +104,6 @@ place.addEventListener("click", async () => {
   }
 });
 
-start.addEventListener("click", async () => {
-  if (started || start.disabled) return;
-  started = true;
-  clock.setActive(true);
-  if (await clock.checkpoint(false)) place.focus(); else {
-    started = false;
-    clock.setActive(false);
-    render();
-  }
-});
-
 pause.addEventListener("click", () => void clock.checkpoint(!paused));
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) clearSignal();
@@ -134,6 +118,7 @@ async function initialize() {
   }
   clock = createFestivalClock(database, showTime, { activity: timingKey });
   bindStudySummary(clock, document.querySelector("#timing-note").parentElement);
+  clock.setActive(!complete());
   await clock.checkpoint();
 }
 

@@ -200,7 +200,7 @@ function taskEvidence(key, complete) {
   return complete && concept ? { concept, item: key, group: key, solved: true } : undefined;
 }
 
-function bindStudySummary(clock, container, close = () => clock.checkpoint(true)) {
+function bindStudySummary(clock, container, close = () => clock.leave()) {
   const link = document.createElement("a");
   link.href = "index.html?view=summary";
   link.textContent = "오늘은 여기까지";

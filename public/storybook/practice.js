@@ -55,11 +55,9 @@ if (practiceMode) {
   const doctorEnding = document.querySelector("#doctor-ending");
   const doctorFinish = document.querySelector("#doctor-finish");
   const timerPanel = document.querySelector("#festival-time");
-  const activityStart = document.querySelector("#festival-start");
   const storyPractice = document.querySelector("#festival-practice");
   const nextLesson = document.querySelector("#festival-next-lesson");
   const readOnly = new URLSearchParams(location.search).has("read");
-  let studyStarted = false;
   let studyProgress;
   const timeLeft = document.querySelector("#festival-time-left");
   const pauseButton = document.querySelector("#festival-pause");
@@ -593,14 +591,23 @@ if (practiceMode) {
     for (const button of roles.querySelectorAll("[data-role]")) {
       button.addEventListener("click", async () => {
         if (readOnly || busy || button.disabled || !Object.hasOwn(chapterItems, button.dataset.role)) return;
+        busy = true;
         clock.setActive(true);
-        if (!await clock.checkpoint(false)) return;
-        studyStarted = true;
-        void apply(current => {
+        const active = await clock.checkpoint(false);
+        busy = false;
+        if (!active) {
+          clock.setActive(false);
+          return;
+        }
+        const opened = await apply(current => {
           const chapter = { role: button.dataset.role, number: current.chapter?.number ?? 1, ended: false };
           const history = chapterHistory(current);
           return setChapterAttempt({ ...current, chapterHistory: history }, chapter, chooseChapterItem(chapter, history));
-        }, false, true, true).then(() => (question.hidden ? moveButton : question).focus());
+        }, false, true, true);
+        if (opened) {
+          await clock.checkpoint();
+          (question.hidden ? moveButton : question).focus();
+        } else clock.setActive(false);
       });
     }
     finishStory.addEventListener("click", () => {
@@ -609,14 +616,12 @@ if (practiceMode) {
       })).then(() => storyTitle.focus());
     });
     nextChapter.addEventListener("click", () => {
-      studyStarted = false;
       void apply(current => ({
         ...current, revision: current.revision + 1, chapterHistory: chapterHistory(current),
         chapter: { role: null, previousRole: current.chapter.role, number: 2, ended: false },
       }), false, false).then(() => keepRole.focus());
     });
     reopenStory.addEventListener("click", () => {
-      studyStarted = false;
       stopSpin();
       setCard(0);
       void apply((current) => ({
@@ -631,24 +636,13 @@ if (practiceMode) {
       void apply((current) => ({ ...current, revision: current.revision + 1, doctorEnded: true }))
         .then(() => document.querySelector("#doctor-ending-title").focus());
     });
-    document.querySelector("#doctor-restart").addEventListener("click", () => {
-      studyStarted = false;
-      void apply((current) => ({
+    document.querySelector("#doctor-restart").addEventListener("click", async () => {
+      const reset = await apply((current) => ({
         ...current, revision: current.revision + 1, doctorEnded: false, attempt: blankAttempt(firstItem),
-      }), false, false).then(() => moveButton.focus());
+      }), false, false);
+      if (reset && await clock.checkpoint(false)) moveButton.focus();
     });
   }
-
-  activityStart.addEventListener("click", async () => {
-    if (readOnly || busy || activityStart.disabled) return;
-    clock.setActive(true);
-    studyStarted = await clock.checkpoint(false);
-    await clock.checkpoint();
-    if (studyStarted) {
-      const first = question.hidden ? (moveButton.hidden ? (cardsMode.checked ? numberButtons[0] : spinButton) : moveButton) : question;
-      first.focus();
-    }
-  });
 
   pauseButton.addEventListener("click", () => {
     stopSpin();
@@ -677,15 +671,13 @@ if (practiceMode) {
     updateTimerVisibility();
     const unavailable = wrongSubject || timerExpired || blocked || wrongDate || persistenceFailed || Boolean(gate) || readOnly;
     for (const button of roles.querySelectorAll("[data-role]")) button.disabled = unavailable;
-    activityStart.hidden = studyStarted || readOnly || (festivalMode && !state.chapter?.role);
-    activityStart.disabled = unavailable;
     timeLeft.textContent = wrongSubject ? "오늘의 과목 · 국어" : `오늘 수학 · 약 ${minutes}분 남았어요`;
     pauseButton.textContent = paused ? "이어서 하기" : "잠깐 쉬기";
-    pauseButton.hidden = !studyStarted || readOnly;
+    pauseButton.hidden = book.hidden || readOnly || !(canStudy || paused);
     pauseButton.disabled = unavailable;
     showStudyEndLink(timeMessage.parentElement, remaining === 0 && !wrongSubject && !readOnly, book);
     book.inert = !canStudy || readOnly;
-    const message = clockMessage(details, "math") || (paused && studyStarted ? "쉬는 동안에는 시간이 줄지 않아요." : "");
+    const message = clockMessage(details, "math") || (paused && !book.hidden ? "쉬는 동안에는 시간이 줄지 않아요." : "");
     if (timeMessage.textContent !== message) timeMessage.textContent = message;
     const requirement = document.querySelector("#festival-requirement");
     requirement.hidden = !gate || !festivalMode || readOnly;

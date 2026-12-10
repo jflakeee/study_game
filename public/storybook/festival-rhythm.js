@@ -9,7 +9,6 @@ const editor = document.querySelector("#rhythm-edit");
 const play = document.querySelector("#rhythm-play");
 const sound = document.querySelector("#rhythm-sound");
 const check = document.querySelector("#rhythm-check");
-const start = document.querySelector("#rhythm-start");
 const pause = document.querySelector("#rhythm-pause");
 const time = document.querySelector("#rhythm-time");
 const note = document.querySelector("#rhythm-note");
@@ -19,7 +18,6 @@ const finish = document.querySelector("#rhythm-finish");
 let state = initial;
 let database;
 let clock;
-let started = false;
 let allowed = false;
 let paused = false;
 let busy = false;
@@ -43,7 +41,7 @@ for (const [index, beat] of pattern.entries()) {
 
 function render() {
   const done = state.earned.length > 0;
-  activity.inert = !started && !done;
+  activity.inert = !allowed && !done;
   for (const [index, button] of Array.from(editor.children).entries()) {
     const name = label(state.beats[index]);
     button.textContent = name;
@@ -53,9 +51,7 @@ function render() {
   play.disabled = !allowed || timer !== undefined;
   sound.disabled = !allowed;
   check.disabled = !allowed || done;
-  start.hidden = started || done;
-  start.textContent = state.beats.some(beat => beat !== null) ? "이어서 하기" : "시작하기";
-  pause.hidden = !started || done;
+  pause.hidden = !(allowed || paused) || done;
   finish.hidden = !done;
 }
 
@@ -64,11 +60,10 @@ function showTime({ wrongDate, gate, activityKind, remaining, paused: currentPau
   paused = currentPause;
   if (!allowed) stopPlayback();
   time.textContent = wrongSubject ? "오늘의 과목 · 국어" : `오늘 수학 · 약 ${Math.ceil(remaining / 60000)}분 남았어요`;
-  start.disabled = wrongSubject || blocked || wrongDate || persistenceFailed || Boolean(gate) || remaining === 0;
-  pause.disabled = start.disabled;
+  pause.disabled = wrongSubject || blocked || wrongDate || persistenceFailed || Boolean(gate) || remaining === 0;
   pause.textContent = paused ? "이어서 하기" : "잠깐 쉬기";
   const status = clockMessage({ remaining, wrongSubject, blocked, wrongDate, gate, activityKind, persistenceFailed }, "math")
-    || (paused && started ? "쉬는 동안에는 시간이 줄지 않아요." : "");
+    || (paused ? "쉬는 동안에는 시간이 줄지 않아요." : "");
   if (note.textContent !== status) note.textContent = status;
   showStudyEndLink(note.parentElement, remaining === 0 && !wrongSubject, activity);
   render();
@@ -156,16 +151,6 @@ check.addEventListener("click", async () => {
   }
 });
 
-start.addEventListener("click", async () => {
-  if (started || start.disabled) return;
-  started = true;
-  clock.setActive(true);
-  if (await clock.checkpoint(false)) play.focus(); else {
-    started = false;
-    clock.setActive(false);
-    render();
-  }
-});
 pause.addEventListener("click", () => void clock.checkpoint(!paused));
 
 async function initialize() {
@@ -178,6 +163,7 @@ async function initialize() {
   if (state.earned.length) feedback.textContent = "견본과 같은 박자를 만들었어요!";
   clock = createFestivalClock(database, showTime, { activity: rhythmKey });
   bindStudySummary(clock, document.querySelector("#rhythm-note").parentElement);
+  clock.setActive(!state.earned.length);
   await clock.checkpoint();
 }
 

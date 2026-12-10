@@ -10,7 +10,6 @@ const reviewKey = "math-review";
 const title = document.querySelector("#lesson-title");
 const note = document.querySelector("#lesson-note");
 const time = document.querySelector("#lesson-time");
-const start = document.querySelector("#lesson-start");
 const pause = document.querySelector("#lesson-pause");
 const end = document.querySelector("#lesson-end");
 const card = document.querySelector("#lesson-card");
@@ -36,13 +35,15 @@ let catalog;
 let clock;
 let record = { history: [] };
 let allowed = false;
-let started = false;
+let opened = false;
+let queuedQuestion = null;
 let paused = false;
 let busy = false;
 let awarded = false;
 let renderedItem;
 let renderedPhase;
 let clockNote = "";
+let questionNote = "";
 let blocked = false;
 
 function questionFor(attempt) {
@@ -157,14 +158,11 @@ function render() {
   const question = questionFor(attempt);
   const done = attempt?.phase === "completed";
   title.textContent = reviewRequested ? `${concept.name} 다시 만나기` : concept.name;
-  start.hidden = started || (done && !reviewRequested);
-  start.textContent = question && !done ? "이어서 하기" : "시작하기";
-  start.disabled = blocked;
-  pause.hidden = !started || done;
+  pause.hidden = !opened || done || !(allowed || paused);
   pause.textContent = paused ? "이어서 하기" : "잠깐 쉬기";
   pause.disabled = blocked;
-  end.hidden = !started || done;
-  card.hidden = !question || (!started && !done);
+  end.hidden = !opened || done;
+  card.hidden = !question || (!opened && !done);
   if (!question) return;
 
   const editing = allowed && !done;
@@ -183,7 +181,7 @@ function render() {
   skip.hidden = done || attempt.reviewDay === undefined;
   skip.disabled = !editing;
   next.hidden = !done || attempt.reviewDay !== undefined;
-  next.disabled = blocked;
+  next.disabled = blocked || Boolean(queuedQuestion);
   finish.hidden = !done;
   finish.href = params.has("from") ? storyReturnLink(lessonKey) : "index.html";
   finish.textContent = params.get("from") === "festival" ? "광장 이야기로 돌아가기" : "동화책으로 돌아가기";
@@ -224,10 +222,15 @@ function showTime(details) {
   blocked = Boolean(clockNote);
   const subject = concept.subject === "math" ? "수학" : "국어";
   time.textContent = wrongSubject ? `오늘의 과목 · ${subject === "국어" ? "수학" : "국어"}` : `${subject} · 약 ${Math.ceil(remaining / 60000)}분 남았어요`;
-  const message = clockNote || (stopped && started ? "쉬는 동안에는 시간이 줄지 않아요." : "");
+  const message = clockNote || questionNote || (stopped && opened ? "쉬는 동안에는 시간이 줄지 않아요." : "");
   if (note.textContent !== message) note.textContent = message;
   showStudyEndLink(note.parentElement, remaining === 0 && !wrongSubject, card);
   render();
+  if (allowed && queuedQuestion && !busy) {
+    const advance = queuedQuestion === "advance";
+    queuedQuestion = null;
+    void openQuestion(advance);
+  }
 }
 
 async function commit(update, submissionId) {
@@ -288,15 +291,18 @@ async function openQuestion(advance = false) {
   });
   if (refused) {
     setFeedback(refused);
+    questionNote = refused;
     note.textContent = refused;
-    await clock.checkpoint(true);
+    clock.setActive(false);
     document.querySelector("[data-study-summary]")?.focus();
     return;
   }
   if (committed) {
+    opened = true;
     setFeedback("");
-    prompt.focus();
-  }
+    render();
+    if (advance) prompt.focus();
+  } else queuedQuestion = advance ? "advance" : "current";
 }
 
 function evidenceFor(attempt, question, independent, solved, revealed = false) {
@@ -357,7 +363,7 @@ async function submit(showAnswer = false) {
   if (solved || showAnswer) {
     playPaperArrival(noticeWords.querySelector("[data-corrected]"));
     setFeedback(solved ? (awarded ? "맞았어요! 10 XP를 받았어요." : "맞았어요. 이야기를 이어 가요.") : "풀이를 함께 확인했어요.");
-    await clock.checkpoint(true);
+    clock.setActive(false);
     finish.focus();
   } else setFeedback("한 번 더 살펴보고 다시 골라 보세요.");
 }
@@ -390,33 +396,23 @@ skip.addEventListener("click", async () => {
     put(reviewKey, { ...reviews, slot: { ...reviews.slot, status: "skipped" } });
     return { value: { ...stored, current: stored.previous, previous: null }, completed: true };
   })) {
-    await clock.checkpoint(true);
+    await clock.leave();
     location.assign("index.html");
   }
 });
 
-async function begin(advance = false) {
-  const wasStarted = started;
-  started = true;
-  clock.setActive(true);
-  if (await clock.checkpoint(false)) await openQuestion(advance);
-  else {
-    started = wasStarted;
-    if (!started) clock.setActive(false);
-    render();
-  }
-}
-
-start.addEventListener("click", () => {
-  if (!started && !start.disabled) void begin();
-});
-
 pause.addEventListener("click", () => void clock.checkpoint(!paused));
 end.addEventListener("click", async () => {
-  await clock.checkpoint(true);
+  await clock.leave();
   location.assign("index.html?view=summary");
 });
-next.addEventListener("click", () => void begin(true));
+next.addEventListener("click", () => {
+  if (busy || blocked || queuedQuestion) return;
+  questionNote = "";
+  queuedQuestion = "advance";
+  clock.setActive(true);
+  void clock.checkpoint(false);
+});
 
 async function initialize() {
   if (!activity || !concept) {
@@ -439,6 +435,12 @@ async function initialize() {
     back.textContent = "광장 이야기로";
   }
   clock = createFestivalClock(database, showTime, { subject: concept.subject, activity: lessonKey, review: reviewRequested });
+  const attempt = currentAttempt();
+  const completed = attempt?.phase === "completed" && questionFor(attempt) && (!reviewRequested || attempt.reviewDay !== undefined);
+  if (!completed) {
+    queuedQuestion = "current";
+    clock.setActive(true);
+  }
   await clock.checkpoint();
 }
 

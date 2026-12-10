@@ -39,7 +39,6 @@ const pieceList = document.querySelector("#decor-pieces");
 const model = document.querySelector("#decor-model");
 const color = document.querySelector("#decor-color");
 const card = document.querySelector("#decor-card");
-const start = document.querySelector("#decor-start");
 const pause = document.querySelector("#decor-pause");
 const end = document.querySelector("#decor-end");
 const check = document.querySelector("#decor-check");
@@ -56,7 +55,6 @@ let clock;
 let chosen;
 let allowed = false;
 let paused = false;
-let started = false;
 let pending = Promise.resolve();
 let blocked = false;
 
@@ -90,14 +88,12 @@ for (const piece of task.pieces) {
 }
 
 function render() {
-  card.hidden = !started && !state.done;
-  start.hidden = started || state.done;
-  start.disabled = blocked;
-  start.textContent = Object.keys(state.placements).length ? "이어서 하기" : "시작하기";
-  pause.hidden = !started || state.done;
+  const open = allowed || paused;
+  card.hidden = !open && !state.done;
+  pause.hidden = !open || state.done;
   pause.disabled = blocked;
   pause.textContent = paused ? "이어서 하기" : "잠깐 쉬기";
-  end.hidden = !started || state.done;
+  end.hidden = !open || state.done;
   color.disabled = !allowed || state.done;
   color.value = state.color;
   model.style.setProperty("--decoration", colors[state.color]);
@@ -128,8 +124,9 @@ function render() {
 function showTime(details) {
   allowed = details.canStudy;
   paused = details.paused;
-  const message = clockMessage(details, "math");
-  blocked = Boolean(message);
+  const clockNote = clockMessage(details, "math");
+  blocked = Boolean(clockNote);
+  const message = clockNote || (paused ? "쉬는 동안에는 시간이 줄지 않아요." : "");
   time.textContent = details.wrongSubject ? "오늘의 과목 · 국어" : `오늘 수학 · 약 ${Math.ceil(details.remaining / 60_000)}분 남았어요`;
   if (note.textContent !== message) note.textContent = message;
   showStudyEndLink(note.parentElement, details.remaining === 0 && !details.wrongSubject, card);
@@ -147,6 +144,7 @@ function save(update) {
       }));
     if (!result.ok) return false;
     state = result.value;
+    if (state.done) clock.setActive(false);
     render();
     return true;
   });
@@ -182,7 +180,6 @@ check.addEventListener("click", async () => {
   })) return;
   if (state.done) {
     feedback.textContent = "모두 알맞게 놓았어요! 10 XP를 받았어요.";
-    await clock.checkpoint(true);
     finish.focus();
   } else {
     const empty = task.slots.filter((slot, index) => !state.placements[index]).map(slot => slot.label);
@@ -202,27 +199,16 @@ example.addEventListener("click", async () => {
     return { ...current, placements, done: true };
   })) return;
   feedback.textContent = "예시 배치를 함께 봤어요.";
-  await clock.checkpoint(true);
   finish.focus();
 });
 
 skip.addEventListener("click", async () => {
-  await clock.checkpoint(true);
+  await clock.leave();
   location.assign(finish.href);
-});
-start.addEventListener("click", async () => {
-  if (started || start.disabled) return;
-  started = true;
-  clock.setActive(true);
-  if (await clock.checkpoint(false)) pieceList.querySelector("button:not(:disabled)")?.focus();
-  else {
-    started = false;
-    render();
-  }
 });
 pause.addEventListener("click", () => void clock.checkpoint(!paused));
 end.addEventListener("click", async () => {
-  await clock.checkpoint(true);
+  await clock.leave();
   location.assign("index.html?view=summary");
 });
 
@@ -234,6 +220,7 @@ async function initialize() {
     database = undefined;
   }
   clock = createFestivalClock(database, showTime, { activity: taskKey });
+  clock.setActive(!state.done);
   await clock.checkpoint();
 }
 

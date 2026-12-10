@@ -15,9 +15,9 @@
     [hidden] { display: none !important; }
   </style>
   <script defer src="practice-store.js"></script>
-  <script defer src="festival-clock.js"></script>
-  <script defer src="study-progress.js"></script>
-  <script defer src="festival-timing.js"></script>
+  <script defer src="festival-clock.js?v=auto-start"></script>
+  <script defer src="study-progress.js?v=auto-start"></script>
+  <script defer src="festival-timing.js?v=auto-start"></script>
 </head>
 <body>
   <main>
@@ -26,7 +26,6 @@
     <p>친구가 손을 들어 신호를 주면 축제 길에 종이등을 하나씩 올려요. 신호가 뜨면 편한 속도로 눌러도 돼요.</p>
     <p id="timing-time"></p>
     <p id="timing-note" role="status"></p>
-    <button id="timing-start" type="button" disabled>시작하기</button>
     <button id="timing-pause" type="button" hidden>잠깐 쉬기</button>
     <section aria-label="종이등 올리기" id="timing-activity" inert>
       <p id="timing-signal" role="status" aria-atomic="true">신호를 기다려요.</p>

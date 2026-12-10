@@ -20,9 +20,9 @@
     [hidden] { display: none !important; }
   </style>
   <script defer src="practice-store.js"></script>
-  <script defer src="festival-clock.js"></script>
-  <script defer src="study-progress.js"></script>
-  <script defer src="festival-differences.js"></script>
+  <script defer src="festival-clock.js?v=auto-start"></script>
+  <script defer src="study-progress.js?v=auto-start"></script>
+  <script defer src="festival-differences.js?v=auto-start"></script>
 </head>
 <body>
   <main>
@@ -31,7 +31,6 @@
     <p id="difference-instructions">축제를 준비하는 두 그림을 비교해요. 두 번째 그림에서 달라진 세 곳을 눌러 보세요.</p>
     <p id="difference-time"></p>
     <p id="difference-note" role="status"></p>
-    <button id="difference-start" type="button" disabled>시작하기</button>
     <button id="difference-pause" type="button" hidden>잠깐 쉬기</button>
     <div class="pictures">
       <section class="sheet" aria-labelledby="reference-heading">
