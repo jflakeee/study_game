@@ -20,7 +20,6 @@ const notice = document.querySelector("#lesson-notice");
 const noticeWords = document.querySelector("#lesson-notice-words");
 const answerArea = document.querySelector("#lesson-answer-area");
 const choices = document.querySelector("#lesson-choices");
-const confirm = document.querySelector("#lesson-confirm");
 const hint = document.querySelector("#lesson-hint");
 const read = document.querySelector("#lesson-read");
 const replay = document.querySelector("#lesson-replay");
@@ -285,20 +284,19 @@ function render() {
   card.hidden = !question || (!opened && !done);
   if (!question) return;
 
-  const editing = allowed && !done;
+  const findingComplete = attempt.phase === "found";
+  const editing = allowed && !done && !findingComplete && attempt.pendingAnswer === undefined;
   scene.textContent = catalog.scenes[question.scene];
   repeatNote.hidden = !attempt.repeated;
   prompt.textContent = done ? question.explanation : question.prompt;
   instructions.textContent = attempt.phase === "find" ? "잘못 적힌 글자 칸을 누르세요."
-    : question.format === "correction" && !done ? `${attempt.position + 1}번째 글자 대신 넣을 글자를 고르세요.`
+    : question.format === "correction" && attempt.phase === "answer" ? `${attempt.position + 1}번째 글자 대신 넣을 글자를 고르세요.`
     : question.choiceArt && !done ? "문장과 어울리는 그림을 고르세요." : "";
-  confirm.hidden = done || attempt.phase === "find";
-  confirm.disabled = !editing || !attempt.selected;
-  hint.hidden = done;
+  hint.hidden = done || findingComplete;
   hint.disabled = !editing;
   read.hidden = concept.subject !== "korean" || !("speechSynthesis" in window);
   replay.hidden = paperReducedMotion.matches;
-  reveal.hidden = done || !attempt.hints;
+  reveal.hidden = done || findingComplete || !attempt.hints;
   reveal.disabled = !editing;
   skip.hidden = done || attempt.reviewDay === undefined;
   skip.disabled = !editing;
@@ -315,7 +313,7 @@ function render() {
       ? [...question.word].map((value, index) => ({ id: String(index), value, accessible: `${index + 1}번째 글자, ${value}` }))
       : attempt.order.map(id => question.choices.find(option => option.id === id));
     for (const option of options) {
-      if (done) break;
+      if (done || findingComplete) break;
       const button = document.createElement("button");
       button.type = "button";
       if (attempt.phase === "find") button.className = "paper-letter";
@@ -343,7 +341,7 @@ function render() {
   }
   for (const button of choices.children) {
     button.disabled = !editing;
-    if (attempt.phase === "answer") button.setAttribute("aria-pressed", String(button.dataset.choice === attempt.selected));
+    button.setAttribute("aria-pressed", String(button.dataset.choice === (attempt.pendingAnswer ?? attempt.selected)));
   }
 }
 
@@ -447,13 +445,14 @@ async function openQuestion(advance = false) {
     if (advance) prompt.focus();
     const attempt = currentAttempt();
     if (createdInstance && attempt?.instance === createdInstance) playLessonScene(questionFor(attempt));
+    resumeAnswer();
   } else queuedQuestion = advance ? "advance" : "current";
 }
 
 function evidenceFor(attempt, question, independent, solved, revealed = false) {
   return {
     concept: conceptId, item: question.id, assessmentKey: question.reward, group: question.group, independent, solved, revealed,
-    review: attempt.reviewDay !== undefined && (solved || revealed),
+    review: attempt.reviewDay !== undefined,
   };
 }
 
@@ -470,66 +469,94 @@ function changeCurrent(stored, update) {
 
 async function select(id) {
   const attempt = currentAttempt();
-  if (!attempt) return;
-  if (attempt.phase === "find") {
-    let correct;
-    await commit(stored => changeCurrent(stored, (current, question) => {
-      correct = Number(id) === question.position;
-      if (!correct) {
-        return { attempt: { ...current, mistakes: current.mistakes + 1 },
-          evidence: evidenceFor(current, question, current.hints ? undefined : false, false) };
-      }
-      return { attempt: { ...current, phase: "answer", position: Number(id) }, bookmark: "바른 글자 고르기" };
-    }), `${attempt.instance}:find:${attempt.mistakes}`);
-    if (correct) {
-      setFeedback("틀린 글자를 찾았어요. 이제 바른 글자를 골라요.");
-      highlightPieces(noticeWords.querySelectorAll("[data-found]"));
-      choices.querySelector("button")?.focus();
-    } else if (correct === false) setFeedback("다른 글자도 천천히 살펴보세요.");
-  } else {
-    await commit(stored => changeCurrent(stored, current => ({ attempt: { ...current, selected: id } })));
+  if (!attempt || !["find", "answer"].includes(attempt.phase) || attempt.pendingAnswer !== undefined) return;
+  if (await commit(stored => changeCurrent(stored, current => ({ attempt: { ...current, pendingAnswer: id } })))) {
+    feedback.focus({ preventScroll: true });
+    resumeAnswer();
   }
 }
 
-async function submit(showAnswer = false) {
+function resumeAnswer() {
   const attempt = currentAttempt();
-  if (!attempt || (!showAnswer && !attempt.selected)) return;
-  let solved;
-  const retryAfterReveal = showAnswer && attempt.reviewDay === undefined;
-  const saved = await commit(stored => changeCurrent(stored, (current, question) => {
-    solved = !showAnswer && current.selected === question.answer;
-    const independent = current.hints || showAnswer || current.mistakes ? undefined : solved;
-    const done = solved || showAnswer;
-    return {
-      attempt: retryAfterReveal ? { ...makeAttempt(question, undefined, true), order: current.order }
-        : { ...current, mistakes: current.mistakes + (done ? 0 : 1), phase: done ? "completed" : current.phase },
-      completed: done, award: solved && !current.repeated ? question.reward : null,
-      evidence: evidenceFor(current, question, independent, solved, showAnswer),
-    };
-  }), `${attempt.instance}:${attempt.phase}:${attempt.mistakes}`);
+  if (attempt?.pendingAnswer !== undefined) {
+    setFeedback("3초 뒤 결과를 보여 줘요.");
+    automaticAdvance.schedule(() => gradeAnswer(attempt));
+  } else if (attempt?.phase === "found") {
+    showFoundLetter(attempt);
+  }
+}
+
+function showFoundLetter(attempt) {
+  setFeedback("정답이에요. 3초 뒤 바른 글자를 골라요.");
+  highlightPieces(noticeWords.querySelectorAll("[data-found]"));
+  automaticAdvance.schedule(async () => {
+    if (currentAttempt()?.instance !== attempt.instance) return;
+    if (await commit(stored => changeCurrent(stored, current => ({
+      attempt: { ...current, phase: "answer" }, bookmark: "바른 글자 고르기",
+    })))) {
+      setFeedback("");
+      choices.querySelector("button")?.focus();
+    }
+  });
+}
+
+async function gradeAnswer(attempt) {
+  if (currentAttempt()?.instance !== attempt.instance || currentAttempt().pendingAnswer !== attempt.pendingAnswer) return;
+  const question = questionFor(attempt);
+  const finding = attempt.phase === "find";
+  const correct = finding ? Number(attempt.pendingAnswer) === question.position : attempt.pendingAnswer === question.answer;
+  const found = finding && correct;
+  const saved = await commit(stored => changeCurrent(stored, current => ({
+    attempt: {
+      ...current, pendingAnswer: undefined, selected: undefined,
+      phase: found ? "found" : "completed",
+      position: found ? question.position : current.position,
+    },
+    completed: !found,
+    award: correct && !finding && !current.repeated ? question.reward : null,
+    evidence: found ? undefined : evidenceFor(current, question, current.hints || current.mistakes ? undefined : correct, correct),
+  })), `${attempt.instance}:${attempt.phase}:answer`);
   if (!saved) return;
-  if (solved && currentAttempt()?.instance === attempt.instance && currentAttempt().phase === "completed") {
-    playLessonScene(questionFor(currentAttempt()), true);
-    const result = awarded ? "맞았어요! 10 XP를 받았어요." : "맞았어요.";
-    const transition = reviewRequested ? "3초 뒤 동화책으로 돌아가요." : "3초 뒤 다음 문제로 넘어가요.";
-    setFeedback(`${result} ${transition}`);
-    feedback.focus({ preventScroll: true });
-    automaticAdvance.schedule(async () => {
-      if (currentAttempt()?.instance !== attempt.instance || !allowed) return;
-      if (reviewRequested) {
-        await clock.leave();
-        location.assign(finish.href);
-      } else await openQuestion(true);
-    });
-  } else if (retryAfterReveal) {
+  if (found) {
+    showFoundLetter(currentAttempt());
+    return;
+  }
+  playLessonScene(question, true);
+  const result = correct ? (awarded ? "정답이에요! 10 XP를 받았어요." : "정답이에요.") : "오답이에요.";
+  const transition = reviewRequested ? "3초 뒤 동화책으로 돌아가요." : "3초 뒤 다음 문제로 넘어가요.";
+  setFeedback(`${result} ${transition}`);
+  feedback.focus({ preventScroll: true });
+  automaticAdvance.schedule(async () => {
+    if (currentAttempt()?.instance !== attempt.instance || !allowed) return;
+    if (reviewRequested) {
+      await clock.leave();
+      location.assign(finish.href);
+    } else await openQuestion(true);
+  });
+}
+
+async function revealAnswer() {
+  const attempt = currentAttempt();
+  if (!attempt || !["find", "answer"].includes(attempt.phase) || attempt.pendingAnswer !== undefined) return;
+  const retry = attempt.reviewDay === undefined;
+  const saved = await commit(stored => changeCurrent(stored, (current, question) => {
+    return {
+      attempt: retry ? { ...makeAttempt(question, undefined, true), order: current.order }
+        : { ...current, phase: "completed" },
+      completed: true,
+      evidence: evidenceFor(current, question, undefined, false, true),
+    };
+  }), `${attempt.instance}:${attempt.phase}:reveal`);
+  if (!saved) return;
+  if (retry) {
     setFeedback(`${questionFor(attempt).explanation} 같은 문제를 다시 풀어 보세요.`);
     feedback.focus({ preventScroll: true });
-  } else if (showAnswer) {
+  } else {
     playLessonScene(questionFor(currentAttempt()), true);
     setFeedback("풀이를 함께 확인했어요.");
     clock.setActive(false);
     finish.focus({ preventScroll: true });
-  } else setFeedback("한 번 더 살펴보고 다시 골라 보세요.");
+  }
 }
 
 paperReducedMotion.addEventListener("change", () => { replay.hidden = paperReducedMotion.matches; });
@@ -537,8 +564,7 @@ replay.addEventListener("click", () => {
   const attempt = currentAttempt();
   playLessonScene(questionFor(attempt), attempt?.phase === "completed");
 });
-confirm.addEventListener("click", () => void submit());
-reveal.addEventListener("click", () => void submit(true));
+reveal.addEventListener("click", () => void revealAnswer());
 hint.addEventListener("click", async () => {
   if (await commit(stored => changeCurrent(stored, current => ({ attempt: { ...current, hints: current.hints + 1 } })))) {
     const attempt = currentAttempt();
@@ -580,9 +606,11 @@ function queueOpening() {
 }
 
 window.addEventListener("pageshow", event => {
-  if (!event.persisted || !clock || reviewRequested || currentAttempt()?.phase !== "completed") return;
-  queueOpening();
-  void clock.checkpoint();
+  if (!event.persisted || !clock) return;
+  if (!reviewRequested && currentAttempt()?.phase === "completed") {
+    queueOpening();
+    void clock.checkpoint();
+  } else resumeAnswer();
 });
 
 async function initialize() {

@@ -297,6 +297,7 @@ if (practiceMode) {
     if (attempt.answers.at(-1) === answer) {
       return ["independent_correct", "hinted_correct", "demonstrated_then_correct"][Math.min(2, attempt.answers.length - 1)];
     }
+    if (attempt.graded) return exercises[attempt.item].review ? "review_incorrect" : "answer_incorrect";
     if (attempt.keepTrying) return "";
     if (exercises[attempt.item].review || exercises[attempt.item].counting) return "review_incorrect";
     if (attempt.answers.length === 3) return "answer_revealed";
@@ -377,6 +378,7 @@ if (practiceMode) {
     const choosingNumber = attempt.item === "ball-setup";
     const result = outcome(attempt);
     const finished = Boolean(result);
+    const pending = attempt.pendingAnswer !== undefined;
     const firstAnswer = attempt.answers[0];
     const ending = festivalMode ? state.chapter?.ended === true : state.doctorEnded === true;
     clock.setActive(!readOnly && !ending && (!festivalMode || Boolean(state.chapter?.role)));
@@ -455,7 +457,7 @@ if (practiceMode) {
       question.textContent = counting ? "보낼 초대장을 하나씩 세어 보세요. 모두 몇 장인가요?"
         : `초대장 ${exercise.start}장 중 ${exercise.moved ?? 1}장을 보냈어요. 몇 장이 남았나요?`;
     }
-    moveButton.disabled = finished || choosingNumber;
+    moveButton.disabled = pending || finished || choosingNumber;
     moveButton.hidden = postScene || choosingNumber || counting || (festivalMode && attempt.ledger);
     answerChoices.hidden = choosingNumber || (postScene && finished);
     ballPanel.hidden = !ballMode || reviewing || (!choosingNumber && !attempt.item.startsWith("ball-"));
@@ -469,13 +471,15 @@ if (practiceMode) {
     }
     for (const [i, button] of numerals.entries()) {
       button.textContent = exercise?.options[i] ?? "";
-      button.disabled = (!attempt.moved && !counting) || finished;
-      button.removeAttribute("aria-pressed");
+      button.disabled = pending || (!attempt.moved && !counting) || finished;
+      button.setAttribute("aria-pressed", String(pending && exercise.options[i] === attempt.pendingAnswer));
     }
     const easier = festivalMode ? easierChapterItem(state) : attempt.item !== followUpItem;
-    easierButton.hidden = result !== "review_incorrect" && (postScene || result !== "answer_revealed" || !easier);
+    easierButton.hidden = attempt.graded || (result !== "review_incorrect" && (postScene || result !== "answer_revealed" || !easier));
     easierButton.textContent = reviewing ? "이야기 이어 하기" : postScene ? "같은 문제 다시 풀기" : "쉬운 문제로";
     skipReview.hidden = !reviewing || finished;
+    skipReview.disabled = pending;
+    ledgerButton.disabled = pending || finished;
     actions.hidden = [skipReview, easierButton, doctorFinish, finishStory].every(button => button.hidden);
     if (firstAnswer === undefined) delete feedback.dataset.firstAnswer;
     else feedback.dataset.firstAnswer = firstAnswer === exercise.answer ? "correct" : "incorrect";
@@ -487,13 +491,14 @@ if (practiceMode) {
       ? `${exercise.start}명 중 ${exercise.moved}명이 진료실에 들어가서 대기실에 ${exercise.answer}명이 남았어요.`
       : `${exercise.start}개에서 ${exercise.moved ?? 1}개를 옮기면 ${exercise.answer}개가 남아요.`);
     const correct = result.endsWith("_correct");
-    if (counting && result) {
+    if (pending) feedback.textContent = "3초 뒤 결과를 보여 줘요.";
+    else if (counting && result) {
       const { object } = sceneDescriptions[sceneTheme];
       const count = `${object}이 ${exercise.answer}${postScene ? "장" : "개"} 있어요.`;
-      feedback.textContent = `${correct ? "맞았어요." : "함께 세어 보세요."} ${count}`;
+      feedback.textContent = `${correct ? "정답이에요." : "오답이에요."} ${count}`;
     }
     else if (result === "answer_revealed") feedback.textContent = `함께 확인해요. ${explanation}`;
-    else if (result) feedback.textContent = `맞았어요. ${explanation}`;
+    else if (result) feedback.textContent = `${correct ? "정답이에요." : "오답이에요."} ${explanation}`;
     else if (postScene && attempt.answers.length >= 3) {
       feedback.textContent = counting
         ? `함께 세어 봐요. 초대장이 ${exercise.answer}장 있어요. 답을 골라 보세요.`
@@ -552,17 +557,36 @@ if (practiceMode) {
   });
 
   for (const button of numerals) button.addEventListener("click", () => {
-    if (busy || (!state.attempt.moved && !exercises[state.attempt.item]?.review && !exercises[state.attempt.item]?.counting) || outcome(state.attempt)) return;
-    const previous = state.attempt;
+    const { attempt } = state;
+    const exercise = exercises[attempt.item];
+    if (busy || attempt.pendingAnswer !== undefined || outcome(attempt) ||
+        (!attempt.moved && !exercise?.review && !exercise?.counting)) return;
     const choice = Number(button.textContent);
-    const demonstrate = state.attempt.answers.length === 1 && choice !== exercises[state.attempt.item].answer;
+    void apply(current => ({
+      ...current, revision: current.revision + 1, attempt: { ...current.attempt, pendingAnswer: choice },
+    })).then(saved => {
+      if (saved && state.attempt.pendingAnswer !== undefined) {
+        feedback.focus({ preventScroll: true });
+        resumePendingAnswer();
+      }
+    });
+  });
+
+  function resumePendingAnswer() {
+    const { attempt } = state;
+    if (attempt.pendingAnswer !== undefined) automaticAdvance.schedule(() => gradeAnswer(attempt));
+  }
+
+  function gradeAnswer(previous) {
+    const { attempt: current } = state;
+    if (current.id !== previous.id || current.item !== previous.item || current.pendingAnswer !== previous.pendingAnswer) return;
+    const choice = previous.pendingAnswer;
     void apply((current) => {
       const { attempt, earned } = current;
       const exercise = exercises[attempt.item];
       const correct = choice === exercise.answer;
       const updatedAttempt = {
-        ...attempt, answers: [...attempt.answers, choice],
-        ...(postScene && !exercise.review && { keepTrying: true }),
+        ...attempt, answers: [...attempt.answers, choice], pendingAnswer: undefined, graded: true,
       };
       const result = outcome(updatedAttempt);
       const completedItems = current.completedItems ?? [];
@@ -574,21 +598,15 @@ if (practiceMode) {
         ...(exercise.review && { review: { ...current.review, outcome: result, answer: choice } }),
         earned: correct && !attempt.repeated && !earned.includes(attempt.item) ? [...earned, attempt.item] : earned,
       };
-    }, demonstrate, true, false, `${storeKey}:${previous.id ?? state.revision}:${previous.answers.length}`).then(saved => {
+    }, false, true, false, `${storeKey}:${previous.id ?? state.revision}:${previous.answers.length}`).then(saved => {
       const attempt = state.attempt;
       if (!saved || attempt.id !== previous.id || attempt.item !== previous.item ||
-          attempt.answers.length !== previous.answers.length + 1) return;
-      const result = outcome(attempt);
-      if (result.endsWith("_correct")) {
-        feedback.append(" 3초 뒤 자동으로 넘어가요.");
-        feedback.focus({ preventScroll: true });
-        automaticAdvance.schedule(() => advanceQuestion(attempt));
-      } else if (result) {
-        const action = [easierButton, doctorFinish, finishStory].find(control => !control.hidden);
-        (action ?? feedback).focus({ preventScroll: true });
-      }
+          !attempt.graded || attempt.answers.length !== previous.answers.length + 1) return;
+      feedback.append(" 3초 뒤 자동으로 넘어가요.");
+      feedback.focus({ preventScroll: true });
+      automaticAdvance.schedule(() => advanceQuestion(attempt));
     });
-  });
+  }
 
   function startItem(item) {
     const moved = sendsInvitations(item);
@@ -600,7 +618,7 @@ if (practiceMode) {
   async function advanceQuestion(previous) {
     if (!await clock.checkpoint() || busy) return;
     const { attempt } = state;
-    if (attempt.id !== previous.id || attempt.item !== previous.item || !outcome(attempt).endsWith("_correct")) return;
+    if (attempt.id !== previous.id || attempt.item !== previous.item || !outcome(attempt)) return;
     const exercise = exercises[attempt.item];
     if (exercise.review) {
       if (await apply(current => resumeStory(current, current.review?.outcome))) {
@@ -846,6 +864,7 @@ if (practiceMode) {
     offerAtEntry = state.revision === 0 && (doctorReview || ballMode);
     repeatOnEntry = canRepeat(state);
     busy = false;
+    resumePendingAnswer();
     await clock.checkpoint();
   }
 
@@ -857,7 +876,9 @@ if (practiceMode) {
     if (state) void refreshRewards().then(showRewards);
   });
   window.addEventListener("pageshow", event => {
-    if (event.persisted && state) repeatOnEntry = canRepeat(state);
+    if (!event.persisted || !state) return;
+    repeatOnEntry = canRepeat(state);
+    resumePendingAnswer();
   });
   void initPractice();
 }
