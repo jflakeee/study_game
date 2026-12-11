@@ -1,0 +1,27 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function appGuardian(profileId) {
+      return request.auth != null
+        && request.auth.token.firebase.sign_in_provider == 'password'
+        && request.auth.token.email_verified == true
+        && get(/databases/$(database)/documents/profiles/$(profileId)).data.guardianUid == request.auth.uid;
+    }
+    function appChild(profileId) {
+      return request.auth != null
+        && request.auth.token.firebase.sign_in_provider == 'custom'
+        && request.auth.token.studyChild == true
+        && get(/databases/$(database)/documents/childLinks/$(request.auth.uid)).data.profileId == profileId
+        && get(/databases/$(database)/documents/childLinks/$(request.auth.uid)).data.revokedAt == null;
+    }
+    match /profiles/{profileId}/extensionRequests/{requestId} {
+      allow get: if appGuardian(profileId) || appChild(profileId);
+    }
+    match /profiles/{profileId}/studyDays/{dayId} {
+      allow get: if appChild(profileId);
+    }
+    match /profiles/{profileId}/bookmarks/{subject} {
+      allow get: if appChild(profileId);
+    }
+  }
+}

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>연결된 학습 · 꿈을 접는 동화책</title>
+  <link rel="stylesheet" href="../study-paper.css">
+  <link rel="stylesheet" href="../papercraft.css">
+  <link rel="stylesheet" href="../paper-world.css">
+  <script src="../firebase-config.js"></script>
+  <script type="module" src="connected.js"></script>
+</head>
+<body>
+  <main>
+    <nav aria-label="동화책"><a href="../">동화책</a></nav>
+    <h1>숫자 종이공</h1>
+    <p id="connection-message" role="status"></p>
+    <form id="device-login" class="paper" hidden>
+      <h2>이 기기를 연결해요</h2>
+      <p>보호자가 로그인하고, 이 기기에서 학습할 아동 프로필을 골라 주세요.</p>
+      <p><label>보호자 이메일 <input type="email" name="email" autocomplete="username" required></label></p>
+      <p><label>비밀번호 <input type="password" name="password" autocomplete="current-password" required></label></p>
+      <button type="submit" class="primary">프로필 찾기</button>
+    </form>
+    <section id="select-profile" class="paper" hidden aria-labelledby="profile-title">
+      <h2 id="profile-title">이 기기에서 학습할 프로필</h2>
+      <p><label>프로필 <select id="child-profile"></select></label></p>
+      <button id="pair-device" type="button" class="primary">이 기기 연결</button>
+      <button id="cancel-pair" type="button">취소</button>
+    </section>
+    <section id="study-panel" class="paper" hidden aria-label="연결된 수학 학습">
+      <p id="time"></p>
+      <div id="question" hidden>
+        <div id="paper-ball" class="paper-place paper-picture" data-paper-place="festival" aria-hidden="true"></div>
+        <p id="prompt"></p>
+        <div id="choices" class="choices" role="group" aria-label="답 고르기"></div>
+        <div class="controls">
+          <button id="spin" type="button">공 돌리기</button>
+          <button id="next" type="button" class="primary" hidden>다음</button>
+        </div>
+      </div>
+      <div class="controls">
+        <button id="request" type="button" class="primary" hidden>보호자에게 추가 시간 요청</button>
+        <button id="resume" type="button" class="primary" hidden>더 하기</button>
+      </div>
+      <a id="guardian-link" href="../guardian/">보호자 요청함</a>
+      <p><button id="disconnect" type="button">이 화면에서 로그아웃</button></p>
+    </section>
+  </main>
+</body>
+</html>
