@@ -1,4 +1,4 @@
-import { available, config, connectStudy, displayError, emulator, linkQuery } from "../connected-client.js";
+import { studyBackendReady, config, connectStudy, displayError, emulator, linkQuery } from "../connected-client.js";
 
 const login = document.querySelector("#login");
 const dashboard = document.querySelector("#dashboard");
@@ -204,8 +204,13 @@ document.querySelector("#verification-check").onclick = () => perform(async () =
   if (!client.auth.currentUser.emailVerified) message.textContent = "아직 이메일 인증이 확인되지 않았어요.";
 });
 
-if (!available) message.textContent = "보호자 계정 연결 준비 중이에요.";
-else void perform(async () => {
+void perform(async () => {
+  message.textContent = "보호자 연결 서버를 확인하고 있어요.";
+  if (!await studyBackendReady()) {
+    message.textContent = "보호자 연결 서비스를 준비 중이에요.";
+    return;
+  }
+  message.textContent = "";
   client = await connectStudy("storybook-guardian", "browserSessionPersistence");
   await client.ready();
   if (client.auth.currentUser) await showDashboard();

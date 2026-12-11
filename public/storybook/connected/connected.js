@@ -1,4 +1,4 @@
-import { available, connectStudy, displayError, linkQuery } from "../connected-client.js";
+import { studyBackendReady, connectStudy, displayError, linkQuery } from "../connected-client.js";
 
 const $ = id => document.getElementById(id);
 const login = $("device-login");
@@ -300,8 +300,13 @@ $("disconnect").onclick = () => interact(async () => {
   login.hidden = false;
 });
 
-if (!available) writeMessage("아동 기기 연결 준비 중이에요.");
-else void interact(async () => {
+void interact(async () => {
+  writeMessage("아동 연결 서버를 확인하고 있어요.");
+  if (!await studyBackendReady()) {
+    writeMessage("아동 기기 연결 서비스를 준비 중이에요.");
+    return;
+  }
+  writeMessage("");
   client = await connectStudy("storybook-child", "browserLocalPersistence");
   await client.ready();
   if (client.auth.currentUser) await showChild();

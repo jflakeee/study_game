@@ -9,13 +9,36 @@ export const linkQuery = emulator ? "?emulator=1" : "";
 export const config = emulator
   ? { apiKey: "demo-key", projectId: "demo-storybook", appId: "1:123:web:storybook" }
   : globalThis.storybookFirebase;
-export const available = Boolean(config?.apiKey && config?.projectId && config?.appId);
+const region = "asia-northeast3";
+
+export async function studyBackendReady() {
+  if (!config?.apiKey || !config.projectId || !config.appId) return false;
+  if (emulator) return true;
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 5000);
+  try {
+    const endpoint = `https://${region}-${config.projectId}.cloudfunctions.net/guardianProfiles`;
+    const response = await fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ data: {} }),
+      signal: controller.signal,
+    });
+    if (response.status !== 403) return false;
+    const payload = await response.json();
+    return payload.error?.status === "PERMISSION_DENIED";
+  } catch {
+    return false;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
 
 export async function connectStudy(name, persistence) {
   const [appModule, authModule, functionModule] = await Promise.all(Object.values(links).map(url => import(url)));
   const app = appModule.initializeApp(config, name);
   const auth = authModule.getAuth(app);
-  const functions = functionModule.getFunctions(app, "asia-northeast3");
+  const functions = functionModule.getFunctions(app, region);
   if (emulator) {
     authModule.connectAuthEmulator(auth, "http://127.0.0.1:9099", { disableWarnings: true });
     functionModule.connectFunctionsEmulator(functions, "127.0.0.1", 5001);
