@@ -56,14 +56,15 @@
     .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
     #selection { min-height: 1.5em; margin: 8px 0 0; }
   </style>
-  <link rel="stylesheet" href="papercraft.css?v=practice-repeat">
+  <link rel="stylesheet" href="papercraft.css?v=auto-next">
   <script defer src="scene.js?v=post-next"></script>
   <link rel="stylesheet" href="paper-world.css?v=visual-review">
   <script defer src="practice-store.js"></script>
   <script defer src="festival-clock.js?v=scene-flow"></script>
   <script defer src="study-progress.js?v=scene-flow"></script>
   <script defer src="math-review.js"></script>
-  <script defer src="practice.js?v=practice-repeat"></script>
+  <script defer src="question-advance.js"></script>
+  <script defer src="practice.js?v=auto-next"></script>
   <meta name="theme-color" content="#244a3c">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icons/storybook-192.png">
@@ -178,7 +179,7 @@
       <p id="selection" role="status" tabindex="-1"></p>
       <div id="practice-actions" class="controls" hidden>
         <button type="button" id="review-skip" hidden>오늘은 건너뛰기</button>
-        <button type="button" id="practice-next" hidden>쉬운 문제로</button>
+        <button type="button" id="practice-help" hidden>쉬운 문제로</button>
         <button type="button" id="doctor-finish" hidden>오늘은 여기까지</button>
         <button type="button" id="festival-finish" hidden>광장으로 들어가기</button>
       </div>

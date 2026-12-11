@@ -4,13 +4,14 @@ if (practiceMode) {
   const question = document.querySelector("#practice-prompt");
   const feedback = document.querySelector("#selection");
   const actions = document.querySelector("#practice-actions");
-  const next = document.querySelector("#practice-next");
+  const easierButton = document.querySelector("#practice-help");
   const skipReview = document.querySelector("#review-skip");
   const modeLink = document.querySelector("#mode-link");
   const xp = document.querySelector("#practice-xp");
   const storageNote = document.querySelector("#practice-storage");
   const answerChoices = document.querySelector(".numerals");
   const repeatNote = document.querySelector("#practice-repeat-note");
+  const automaticAdvance = createQuestionAdvance();
   const [startButton, moveButton, resultButton] = phases;
   const exercises = {
     "teacher-main": { start: 9, moved: 3, answer: 6, options: [5, 6, 7] },
@@ -294,8 +295,9 @@ if (practiceMode) {
     if (!attempt.answers.length) return "";
     const answer = exercises[attempt.item].answer;
     if (attempt.answers.at(-1) === answer) {
-      return ["independent_correct", "hinted_correct", "demonstrated_then_correct"][attempt.answers.length - 1];
+      return ["independent_correct", "hinted_correct", "demonstrated_then_correct"][Math.min(2, attempt.answers.length - 1)];
     }
+    if (attempt.keepTrying) return "";
     if (exercises[attempt.item].review || exercises[attempt.item].counting) return "review_incorrect";
     if (attempt.answers.length === 3) return "answer_revealed";
     return "";
@@ -313,10 +315,7 @@ if (practiceMode) {
     return {
       ...current, revision: current.revision + 1,
       completedItems: completedItems.includes(attempt.item) ? completedItems : [...completedItems, attempt.item],
-      attempt: {
-        ...attempt, id: crypto.randomUUID(), answers: [], repeated: true,
-        previousOutcome: attempt.previousOutcome ?? outcome(attempt),
-      },
+      attempt: { ...attempt, id: crypto.randomUUID(), answers: [], repeated: true },
     };
   }
 
@@ -384,7 +383,7 @@ if (practiceMode) {
     updateTimerVisibility();
     if (doctorReview) {
       doctorEnding.hidden = !state.doctorEnded;
-      doctorFinish.hidden = !finished || reviewing;
+      doctorFinish.hidden = result !== "answer_revealed";
       book.hidden = Boolean(state.doctorEnded);
       if (book.hidden) {
         renderer?.dispose();
@@ -406,7 +405,7 @@ if (practiceMode) {
       reopenStory.hidden = readOnly || !ending;
       nextChapter.hidden = readOnly || !ending || state.chapter?.number === 2;
       storyTitle.textContent = state.chapter?.number === 2 ? "2장 · 광장으로 가는 길" : "1장 · 광장에 켜진 종이등";
-      finishStory.hidden = !finished || reviewing;
+      finishStory.hidden = result !== "answer_revealed";
       narration.textContent = ending
         ? endings[role]
         : (secondChapter ? secondChapterText : roleText)[role] ?? "해가 저물었어요. 종이 마을의 안내판 길을 밝혀 줄까요?";
@@ -474,11 +473,10 @@ if (practiceMode) {
       button.removeAttribute("aria-pressed");
     }
     const easier = festivalMode ? easierChapterItem(state) : attempt.item !== followUpItem;
-    next.hidden = postScene ? !finished && !attempt.previousOutcome
-      : counting ? !finished : result !== "answer_revealed" || !easier;
-    next.textContent = reviewing ? "이야기 이어 하기" : postScene || counting ? "다음" : "쉬운 문제로";
+    easierButton.hidden = result !== "review_incorrect" && (postScene || result !== "answer_revealed" || !easier);
+    easierButton.textContent = reviewing ? "이야기 이어 하기" : postScene ? "같은 문제 다시 풀기" : "쉬운 문제로";
     skipReview.hidden = !reviewing || finished;
-    actions.hidden = [skipReview, next, doctorFinish, finishStory].every(button => button.hidden);
+    actions.hidden = [skipReview, easierButton, doctorFinish, finishStory].every(button => button.hidden);
     if (firstAnswer === undefined) delete feedback.dataset.firstAnswer;
     else feedback.dataset.firstAnswer = firstAnswer === exercise.answer ? "correct" : "incorrect";
     if (result) feedback.dataset.outcome = result;
@@ -488,14 +486,19 @@ if (practiceMode) {
       : doctorScene
       ? `${exercise.start}명 중 ${exercise.moved}명이 진료실에 들어가서 대기실에 ${exercise.answer}명이 남았어요.`
       : `${exercise.start}개에서 ${exercise.moved ?? 1}개를 옮기면 ${exercise.answer}개가 남아요.`);
+    const correct = result.endsWith("_correct");
     if (counting && result) {
       const { object } = sceneDescriptions[sceneTheme];
       const count = `${object}이 ${exercise.answer}${postScene ? "장" : "개"} 있어요.`;
-      feedback.textContent = `${result === "independent_correct" ? "맞았어요." : "함께 세어 보세요."} ${count}`;
+      feedback.textContent = `${correct ? "맞았어요." : "함께 세어 보세요."} ${count}`;
     }
     else if (result === "answer_revealed") feedback.textContent = `함께 확인해요. ${explanation}`;
     else if (result) feedback.textContent = `맞았어요. ${explanation}`;
-    else feedback.textContent = [
+    else if (postScene && attempt.answers.length >= 3) {
+      feedback.textContent = counting
+        ? `함께 세어 봐요. 초대장이 ${exercise.answer}장 있어요. 답을 골라 보세요.`
+        : `함께 확인해요. ${explanation} 답을 골라 보세요.`;
+    } else feedback.textContent = [
       "",
       postScene ? "‘보낼 초대장’에 남아 있는 것만 살펴보세요."
         : doctorScene ? "대기실에 남아 있는 사람을 살펴보세요." : lanternScene || ballMode ? "상자에 남아 있는 종이등을 살펴보세요."
@@ -505,7 +508,7 @@ if (practiceMode) {
         : lanternScene || ballMode ? "길에 걸린 등은 오른쪽에 있어요. 상자에 있는 등만 하나씩 세어 보세요."
         : friendScene ? "깃발에 붙인 조각은 오른쪽에 있어요. 상자의 조각만 하나씩 세어 보세요."
         : "옮긴 토큰은 오른쪽에 있어요. 왼쪽의 토큰만 하나씩 세어 보세요.",
-    ][attempt.answers.length];
+    ][Math.min(2, attempt.answers.length)];
   }
 
   function markUnsaved() {
@@ -532,10 +535,6 @@ if (practiceMode) {
     } finally {
       busy = false;
     }
-    if (!book.hidden && outcome(state.attempt)) {
-      const finishButton = doctorReview ? doctorFinish : finishStory;
-      (next.hidden ? (finishButton.hidden ? feedback : finishButton) : next).focus();
-    }
     return true;
   }
 
@@ -554,13 +553,17 @@ if (practiceMode) {
 
   for (const button of numerals) button.addEventListener("click", () => {
     if (busy || (!state.attempt.moved && !exercises[state.attempt.item]?.review && !exercises[state.attempt.item]?.counting) || outcome(state.attempt)) return;
+    const previous = state.attempt;
     const choice = Number(button.textContent);
     const demonstrate = state.attempt.answers.length === 1 && choice !== exercises[state.attempt.item].answer;
     void apply((current) => {
       const { attempt, earned } = current;
       const exercise = exercises[attempt.item];
       const correct = choice === exercise.answer;
-      const updatedAttempt = { ...attempt, answers: [...attempt.answers, choice] };
+      const updatedAttempt = {
+        ...attempt, answers: [...attempt.answers, choice],
+        ...(postScene && !exercise.review && { keepTrying: true }),
+      };
       const result = outcome(updatedAttempt);
       const completedItems = current.completedItems ?? [];
       return {
@@ -571,23 +574,41 @@ if (practiceMode) {
         ...(exercise.review && { review: { ...current.review, outcome: result, answer: choice } }),
         earned: correct && !attempt.repeated && !earned.includes(attempt.item) ? [...earned, attempt.item] : earned,
       };
-    }, demonstrate, true, false, `${storeKey}:${state.attempt.id ?? state.revision}:${state.attempt.answers.length}`);
+    }, demonstrate, true, false, `${storeKey}:${previous.id ?? state.revision}:${previous.answers.length}`).then(saved => {
+      const attempt = state.attempt;
+      if (!saved || attempt.id !== previous.id || attempt.item !== previous.item ||
+          attempt.answers.length !== previous.answers.length + 1) return;
+      const result = outcome(attempt);
+      if (result.endsWith("_correct")) {
+        feedback.append(" 3초 뒤 자동으로 넘어가요.");
+        feedback.focus({ preventScroll: true });
+        automaticAdvance.schedule(() => advanceQuestion(attempt));
+      } else if (result) {
+        const action = [easierButton, doctorFinish, finishStory].find(control => !control.hidden);
+        (action ?? feedback).focus({ preventScroll: true });
+      }
+    });
   });
 
   function startItem(item) {
     const moved = sendsInvitations(item);
-    void apply((current) => ({
+    return apply((current) => ({
       ...current, revision: current.revision + 1, attempt: { ...blankAttempt(item), moved },
     }), moved);
   }
 
-  next.addEventListener("click", async () => {
-    if (busy) return;
+  async function advanceQuestion(previous) {
+    if (!await clock.checkpoint() || busy) return;
     const { attempt } = state;
+    if (attempt.id !== previous.id || attempt.item !== previous.item || !outcome(attempt).endsWith("_correct")) return;
     const exercise = exercises[attempt.item];
-    if (exercise?.review) void apply(current => resumeStory(current, current.review?.outcome));
-    else if (postScene && !exercise?.counting &&
-        ((outcome(attempt) || attempt.previousOutcome) !== "answer_revealed" || attempt.item === followUpItem)) {
+    if (exercise.review) {
+      if (await apply(current => resumeStory(current, current.review?.outcome))) {
+        (question.hidden ? spinButton : question).focus();
+      }
+    } else if (postScene && exercise.counting) {
+      if (await startItem("opening")) question.focus({ preventScroll: true });
+    } else if (postScene) {
       const activity = hasStudyPractice(studyProgress, "count-small") ? "lantern-matching" : "lesson-count-small";
       const url = new URL(studyActivities[activity].href, location.href);
       if (paramsFromStory()) url.searchParams.set("from", "festival");
@@ -595,12 +616,25 @@ if (practiceMode) {
       await clock.leave();
       busy = false;
       location.assign(url);
-    } else if (festivalMode) {
+    } else if (festivalMode) await finishFestival();
+    else if (doctorReview) await finishDoctor();
+    else if (ballMode && await startItem("ball-setup")) {
+      setCard(0);
+      (cardsMode.checked ? numberButtons[0] : spinButton).focus();
+    }
+  }
+
+  easierButton.addEventListener("click", () => {
+    if (busy) return;
+    const exercise = exercises[state.attempt.item];
+    if (exercise?.review) void apply(current => resumeStory(current, current.review?.outcome));
+    else if (postScene) void apply(repeatQuestion);
+    else if (festivalMode) {
       void apply(current => {
         const item = easierChapterItem(current);
         return item ? setChapterAttempt(current, current.chapter, item) : current;
       }).then(() => moveButton.focus());
-    } else startItem(exercise?.counting ? "opening" : followUpItem);
+    } else void startItem(followUpItem);
   });
   skipReview.addEventListener("click", () => {
     void apply(current => resumeStory(current, "skipped"));
@@ -681,11 +715,7 @@ if (practiceMode) {
         } else clock.setActive(false);
       });
     }
-    finishStory.addEventListener("click", () => {
-      void apply((current) => ({
-        ...current, revision: current.revision + 1, chapter: { ...current.chapter, ended: true },
-      })).then(() => storyTitle.focus());
-    });
+    finishStory.addEventListener("click", () => void finishFestival());
     nextChapter.addEventListener("click", () => {
       void apply(current => ({
         ...current, revision: current.revision + 1, chapterHistory: chapterHistory(current),
@@ -703,16 +733,25 @@ if (practiceMode) {
   }
 
   if (doctorReview) {
-    doctorFinish.addEventListener("click", () => {
-      void apply((current) => ({ ...current, revision: current.revision + 1, doctorEnded: true }))
-        .then(() => document.querySelector("#doctor-ending-title").focus());
-    });
+    doctorFinish.addEventListener("click", () => void finishDoctor());
     document.querySelector("#doctor-restart").addEventListener("click", async () => {
       const reset = await apply((current) => ({
         ...current, revision: current.revision + 1, doctorEnded: false, attempt: blankAttempt(firstItem),
       }), false, false);
       if (reset && await clock.checkpoint()) moveButton.focus();
     });
+  }
+
+  async function finishFestival() {
+    if (await apply(current => ({
+      ...current, revision: current.revision + 1, chapter: { ...current.chapter, ended: true },
+    }))) storyTitle.focus();
+  }
+
+  async function finishDoctor() {
+    if (await apply(current => ({ ...current, revision: current.revision + 1, doctorEnded: true }))) {
+      document.querySelector("#doctor-ending-title").focus();
+    }
   }
 
   function updateTimerVisibility() {
@@ -723,6 +762,7 @@ if (practiceMode) {
 
   function showTime(details) {
     const { remaining, wrongSubject, canStudy, gate } = details;
+    automaticAdvance.setActive(canStudy);
     const now = Date.now();
     const day = studyDay(now);
     if (activeReviewDay !== undefined && day !== activeReviewDay && !busy) {

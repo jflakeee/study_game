@@ -12,7 +12,8 @@
   <script defer src="festival-clock.js?v=scene-flow"></script>
   <script defer src="study-progress.js?v=scene-flow"></script>
   <script defer src="papercraft-motion.js?v=motion"></script>
-  <script defer src="lesson.js?v=practice-repeat"></script>
+  <script defer src="question-advance.js"></script>
+  <script defer src="lesson.js?v=auto-next"></script>
   <meta name="theme-color" content="#244a3c">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icons/storybook-192.png">
@@ -51,9 +52,8 @@
         <button id="lesson-reveal" type="button" hidden>함께 보기</button>
         <button id="lesson-skip" type="button" hidden>오늘 복습 건너뛰기</button>
       </div>
-      <p id="lesson-feedback" class="feedback" role="status"></p>
+      <p id="lesson-feedback" class="feedback" role="status" tabindex="-1"></p>
       <div class="controls">
-        <button id="lesson-next" type="button" hidden>다른 장면에서 연습</button>
         <a id="lesson-finish" class="action" href="index.html" hidden>동화로 돌아가기</a>
       </div>
     </section>

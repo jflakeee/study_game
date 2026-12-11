@@ -28,8 +28,8 @@ const repeatNote = document.querySelector("#lesson-repeat-note");
 const reveal = document.querySelector("#lesson-reveal");
 const skip = document.querySelector("#lesson-skip");
 const feedback = document.querySelector("#lesson-feedback");
-const next = document.querySelector("#lesson-next");
 const finish = document.querySelector("#lesson-finish");
+const automaticAdvance = createQuestionAdvance();
 
 let database;
 let catalog;
@@ -44,7 +44,6 @@ let renderedItem;
 let renderedPhase;
 let clockNote = "";
 let questionNote = "";
-let blocked = false;
 
 function questionFor(attempt) {
   return catalog.questions.find(question => question.id === attempt?.id && question.version === attempt.version &&
@@ -303,8 +302,6 @@ function render() {
   reveal.disabled = !editing;
   skip.hidden = done || attempt.reviewDay === undefined;
   skip.disabled = !editing;
-  next.hidden = (!done && !attempt.repeated) || attempt.reviewDay !== undefined;
-  next.disabled = blocked || Boolean(queuedQuestion);
   finish.hidden = !done;
   finish.href = params.has("from") ? storyReturnLink(lessonKey) : "index.html";
   finish.textContent = params.get("from") === "festival" ? "광장 이야기로 돌아가기" : "동화책으로 돌아가기";
@@ -353,8 +350,8 @@ function render() {
 function showTime(details) {
   const { remaining, wrongSubject, canStudy } = details;
   allowed = canStudy;
+  automaticAdvance.setActive(canStudy);
   clockNote = clockMessage(details, concept.subject);
-  blocked = Boolean(clockNote);
   const subject = concept.subject === "math" ? "수학" : "국어";
   time.textContent = wrongSubject ? `오늘의 과목 · ${subject === "국어" ? "수학" : "국어"}` : `${subject} · 약 ${Math.ceil(remaining / 60000)}분 남았어요`;
   const message = clockNote || questionNote;
@@ -466,7 +463,7 @@ function changeCurrent(stored, update) {
   const outcome = update(stored.current, questionFor(stored.current));
   if (!outcome) return null;
   const { attempt, ...details } = outcome;
-  const history = attempt.phase === "completed"
+  const history = details.completed
     ? [...(stored.history ?? []).filter(id => id !== attempt.id), attempt.id] : stored.history;
   return { value: { ...stored, current: attempt, history }, ...details };
 }
@@ -498,20 +495,38 @@ async function submit(showAnswer = false) {
   const attempt = currentAttempt();
   if (!attempt || (!showAnswer && !attempt.selected)) return;
   let solved;
+  const retryAfterReveal = showAnswer && attempt.reviewDay === undefined;
   const saved = await commit(stored => changeCurrent(stored, (current, question) => {
     solved = !showAnswer && current.selected === question.answer;
     const independent = current.hints || showAnswer || current.mistakes ? undefined : solved;
     const done = solved || showAnswer;
     return {
-      attempt: { ...current, mistakes: current.mistakes + (done ? 0 : 1), phase: done ? "completed" : current.phase },
+      attempt: retryAfterReveal ? { ...makeAttempt(question, undefined, true), order: current.order }
+        : { ...current, mistakes: current.mistakes + (done ? 0 : 1), phase: done ? "completed" : current.phase },
       completed: done, award: solved && !current.repeated ? question.reward : null,
       evidence: evidenceFor(current, question, independent, solved, showAnswer),
     };
   }), `${attempt.instance}:${attempt.phase}:${attempt.mistakes}`);
   if (!saved) return;
-  if (solved || showAnswer) {
+  if (solved && currentAttempt()?.instance === attempt.instance && currentAttempt().phase === "completed") {
     playLessonScene(questionFor(currentAttempt()), true);
-    setFeedback(solved ? (awarded ? "맞았어요! 10 XP를 받았어요." : "맞았어요. 이야기를 이어 가요.") : "풀이를 함께 확인했어요.");
+    const result = awarded ? "맞았어요! 10 XP를 받았어요." : "맞았어요.";
+    const transition = reviewRequested ? "3초 뒤 동화책으로 돌아가요." : "3초 뒤 다음 문제로 넘어가요.";
+    setFeedback(`${result} ${transition}`);
+    feedback.focus({ preventScroll: true });
+    automaticAdvance.schedule(async () => {
+      if (currentAttempt()?.instance !== attempt.instance || !allowed) return;
+      if (reviewRequested) {
+        await clock.leave();
+        location.assign(finish.href);
+      } else await openQuestion(true);
+    });
+  } else if (retryAfterReveal) {
+    setFeedback(`${questionFor(attempt).explanation} 같은 문제를 다시 풀어 보세요.`);
+    feedback.focus({ preventScroll: true });
+  } else if (showAnswer) {
+    playLessonScene(questionFor(currentAttempt()), true);
+    setFeedback("풀이를 함께 확인했어요.");
     clock.setActive(false);
     finish.focus({ preventScroll: true });
   } else setFeedback("한 번 더 살펴보고 다시 골라 보세요.");
@@ -559,14 +574,6 @@ end.addEventListener("click", async () => {
   await clock.leave();
   location.assign("index.html?view=summary");
 });
-next.addEventListener("click", () => {
-  if (busy || blocked || queuedQuestion) return;
-  questionNote = "";
-  queuedQuestion = "advance";
-  clock.setActive(true);
-  void clock.checkpoint();
-});
-
 function queueOpening() {
   queuedQuestion = "current";
   clock.setActive(true);
