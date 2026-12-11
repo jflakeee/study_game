@@ -57,13 +57,13 @@
     #selection { min-height: 1.5em; margin: 8px 0 0; }
   </style>
   <link rel="stylesheet" href="papercraft.css?v=auto-start">
-  <script defer src="scene.js?v=motion"></script>
+  <script defer src="scene.js?v=post-next"></script>
   <link rel="stylesheet" href="paper-world.css?v=visual-review">
   <script defer src="practice-store.js"></script>
   <script defer src="festival-clock.js?v=scene-flow"></script>
   <script defer src="study-progress.js?v=scene-flow"></script>
   <script defer src="math-review.js"></script>
-  <script defer src="practice.js?v=motion"></script>
+  <script defer src="practice.js?v=post-next"></script>
   <meta name="theme-color" content="#244a3c">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icons/storybook-192.png">
@@ -128,7 +128,7 @@
       <p id="festival-time-message" role="status"></p>
       <a id="festival-requirement" hidden>먼저 할 연습</a>
     </section>
-    <section class="book" aria-label="수학 장면">
+    <section class="book" aria-label="수학 장면" inert>
       <div class="scene-frame">
         <div class="zones" aria-hidden="true"><span>놓인 곳</span><span>옮긴 곳</span></div>
         <canvas id="scene" aria-hidden="true"></canvas>

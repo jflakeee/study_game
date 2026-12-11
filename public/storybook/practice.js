@@ -9,6 +9,7 @@ if (practiceMode) {
   const modeLink = document.querySelector("#mode-link");
   const xp = document.querySelector("#practice-xp");
   const storageNote = document.querySelector("#practice-storage");
+  const answerChoices = document.querySelector(".numerals");
   const [startButton, moveButton, resultButton] = phases;
   const exercises = {
     "teacher-main": { start: 9, moved: 3, answer: 6, options: [5, 6, 7] },
@@ -187,7 +188,7 @@ if (practiceMode) {
     modeLink.textContent = "기본 문제 풀이";
     cardsMode.checked = reducedMotion.matches;
   }
-  document.querySelector(".numerals").setAttribute("aria-label", "정답 선택");
+  answerChoices.setAttribute("aria-label", "정답 선택");
   startButton.hidden = true;
   resultButton.hidden = true;
   moveButton.disabled = true;
@@ -249,7 +250,7 @@ if (practiceMode) {
         concept, item: next.item, group: exercise?.counting ? "tokens" : doctorReview || next.item.startsWith("doctor-")
           ? "clinic" : next.item.startsWith("ball-") ? "ball" : "festival",
         independent: before.answers.length === 0 ? next.answers[0] === exercise.answer : undefined,
-        solved: answerResult.endsWith("correct"), revealed: answerResult === "answer_revealed", review: Boolean(exercise?.review),
+        solved: answerResult.endsWith("_correct"), revealed: answerResult === "answer_revealed", review: Boolean(exercise?.review),
       } : undefined,
     };
   }
@@ -429,7 +430,7 @@ if (practiceMode) {
     }
     moveButton.disabled = finished || choosingNumber;
     moveButton.hidden = postScene || choosingNumber || counting || (festivalMode && attempt.ledger);
-    document.querySelector(".numerals").hidden = choosingNumber;
+    answerChoices.hidden = choosingNumber || (postScene && finished);
     ballPanel.hidden = !ballMode || reviewing || (!choosingNumber && !attempt.item.startsWith("ball-"));
     if (ballMode) {
       face.textContent = exercise?.moved ?? "–";
@@ -445,8 +446,8 @@ if (practiceMode) {
       button.removeAttribute("aria-pressed");
     }
     const easier = festivalMode ? easierChapterItem(state) : attempt.item !== followUpItem;
-    next.hidden = counting ? !finished : result !== "answer_revealed" || !easier;
-    next.textContent = exercise?.counting ? "다음" : reviewing ? "이야기 이어 하기" : "쉬운 문제로";
+    next.hidden = postScene || counting ? !finished : result !== "answer_revealed" || !easier;
+    next.textContent = reviewing ? "이야기 이어 하기" : postScene || counting ? "다음" : "쉬운 문제로";
     skipReview.hidden = !reviewing || finished;
     actions.hidden = [skipReview, next, doctorFinish, finishStory].every(button => button.hidden);
     if (firstAnswer === undefined) delete feedback.dataset.firstAnswer;
@@ -496,12 +497,12 @@ if (practiceMode) {
     };
     try {
       if (!await saveWithReview(change, offer, requiresStudy, submissionId)) return false;
+      await refreshRewards();
+      await refreshProgress();
+      render(before, replay && state.revision === before.revision + 1);
     } finally {
       busy = false;
     }
-    await refreshRewards();
-    await refreshProgress();
-    render(before, replay && state.revision === before.revision + 1);
     if (!book.hidden && outcome(state.attempt)) {
       const finishButton = doctorReview ? doctorFinish : finishStory;
       (next.hidden ? (finishButton.hidden ? feedback : finishButton) : next).focus();
@@ -548,10 +549,21 @@ if (practiceMode) {
     }), moved);
   }
 
-  next.addEventListener("click", () => {
-    const exercise = exercises[state.attempt.item];
+  next.addEventListener("click", async () => {
+    if (busy) return;
+    const { attempt } = state;
+    const exercise = exercises[attempt.item];
     if (exercise?.review) void apply(current => resumeStory(current, current.review?.outcome));
-    else if (festivalMode) {
+    else if (postScene && !exercise?.counting &&
+        (outcome(attempt) !== "answer_revealed" || attempt.item === followUpItem)) {
+      const activity = hasStudyPractice(studyProgress, "count-small") ? "lantern-matching" : "lesson-count-small";
+      const url = new URL(studyActivities[activity].href, location.href);
+      if (paramsFromStory()) url.searchParams.set("from", "festival");
+      busy = true;
+      await clock.leave();
+      busy = false;
+      location.assign(url);
+    } else if (festivalMode) {
       void apply(current => {
         const item = easierChapterItem(current);
         return item ? setChapterAttempt(current, current.chapter, item) : current;

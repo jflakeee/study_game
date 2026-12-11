@@ -480,4 +480,5 @@ if (!practiceMode) {
     document.querySelector("#selection").textContent = `${button.textContent} 버튼을 선택했어요.`;
   });
   showPhase(1);
+  document.querySelector(".book").inert = false;
 }
