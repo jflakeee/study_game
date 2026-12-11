@@ -5,14 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>동화 속 연습장</title>
   <link rel="stylesheet" href="study-paper.css">
-  <link rel="stylesheet" href="papercraft.css">
+  <link rel="stylesheet" href="papercraft.css?v=practice-repeat">
   <link rel="stylesheet" href="paper-world.css?v=visual-review">
   <script defer src="paper-world.js?v=visual-review"></script>
   <script defer src="practice-store.js"></script>
   <script defer src="festival-clock.js?v=scene-flow"></script>
   <script defer src="study-progress.js?v=scene-flow"></script>
   <script defer src="papercraft-motion.js?v=motion"></script>
-  <script defer src="lesson.js?v=motion"></script>
+  <script defer src="lesson.js?v=practice-repeat"></script>
   <meta name="theme-color" content="#244a3c">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icons/storybook-192.png">
@@ -31,6 +31,7 @@
     </div>
     <section id="lesson-card" class="paper" aria-labelledby="lesson-prompt" hidden>
       <p id="lesson-scene"></p>
+      <p id="lesson-repeat-note" class="practice-repeat-note" hidden>이미 푼 문제 · 경험치 없이 연습해요.</p>
       <h2 id="lesson-prompt" tabindex="-1"></h2>
       <div id="lesson-illustration"></div>
       <p id="lesson-instruction"></p>

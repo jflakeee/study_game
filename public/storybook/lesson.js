@@ -24,6 +24,7 @@ const confirm = document.querySelector("#lesson-confirm");
 const hint = document.querySelector("#lesson-hint");
 const read = document.querySelector("#lesson-read");
 const replay = document.querySelector("#lesson-replay");
+const repeatNote = document.querySelector("#lesson-repeat-note");
 const reveal = document.querySelector("#lesson-reveal");
 const skip = document.querySelector("#lesson-skip");
 const feedback = document.querySelector("#lesson-feedback");
@@ -55,11 +56,11 @@ function currentAttempt() {
     ? record.previous : record.current;
 }
 
-function makeAttempt(question, reviewDay) {
+function makeAttempt(question, reviewDay, repeated = false) {
   return {
     id: question.id, version: question.version, instance: crypto.randomUUID(),
     phase: question.format === "correction" ? "find" : "answer",
-    order: question.choices.map(option => option.id), mistakes: 0, hints: 0, reviewDay,
+    order: question.choices.map(option => option.id), mistakes: 0, hints: 0, reviewDay, repeated,
   };
 }
 
@@ -287,6 +288,7 @@ function render() {
 
   const editing = allowed && !done;
   scene.textContent = catalog.scenes[question.scene];
+  repeatNote.hidden = !attempt.repeated;
   prompt.textContent = done ? question.explanation : question.prompt;
   instructions.textContent = attempt.phase === "find" ? "잘못 적힌 글자 칸을 누르세요."
     : question.format === "correction" && !done ? `${attempt.position + 1}번째 글자 대신 넣을 글자를 고르세요.`
@@ -301,7 +303,7 @@ function render() {
   reveal.disabled = !editing;
   skip.hidden = done || attempt.reviewDay === undefined;
   skip.disabled = !editing;
-  next.hidden = !done || attempt.reviewDay !== undefined;
+  next.hidden = (!done && !attempt.repeated) || attempt.reviewDay !== undefined;
   next.disabled = blocked || Boolean(queuedQuestion);
   finish.hidden = !done;
   finish.href = params.has("from") ? storyReturnLink(lessonKey) : "index.html";
@@ -398,8 +400,17 @@ async function openQuestion(advance = false) {
     const progress = records.get(studyProgressKey);
     const today = dayClock.day;
     const old = stored.current?.reviewDay !== undefined && stored.current.reviewDay !== today ? stored.previous : stored.current;
-    if (!advance && old && (old.phase !== "completed" || !reviewRequested) &&
-        (old.reviewDay !== undefined || !reviewRequested) && questionFor(old)) {
+    const oldQuestion = questionFor(old);
+    if (!advance && oldQuestion && (old.phase !== "completed" || !reviewRequested) &&
+        (old.reviewDay !== undefined || !reviewRequested)) {
+      if (old.phase === "completed") {
+        const attempt = { ...makeAttempt(oldQuestion, undefined, true), order: old.order };
+        const history = stored.history ?? [];
+        return {
+          value: { ...stored, current: attempt, history: history.includes(old.id) ? history : [...history, old.id] },
+          bookmark: "이미 푼 문제 다시 연습",
+        };
+      }
       return { value: stored.current === old ? stored : { ...stored, current: old }, bookmark: "문항 이어서 풀기" };
     }
     if (reviewRequested) {
@@ -417,7 +428,7 @@ async function openQuestion(advance = false) {
       refused = "이 범위에 준비된 문제가 없어요.";
       return null;
     }
-    const attempt = makeAttempt(question, reviewRequested ? today : undefined);
+    const attempt = makeAttempt(question, reviewRequested ? today : undefined, stored.history?.includes(question.id));
     createdInstance = attempt.instance;
     return {
       value: { ...stored, current: attempt, previous: reviewRequested ? old : null },
@@ -493,7 +504,7 @@ async function submit(showAnswer = false) {
     const done = solved || showAnswer;
     return {
       attempt: { ...current, mistakes: current.mistakes + (done ? 0 : 1), phase: done ? "completed" : current.phase },
-      completed: done, award: solved ? question.reward : null,
+      completed: done, award: solved && !current.repeated ? question.reward : null,
       evidence: evidenceFor(current, question, independent, solved, showAnswer),
     };
   }), `${attempt.instance}:${attempt.phase}:${attempt.mistakes}`);
@@ -556,6 +567,17 @@ next.addEventListener("click", () => {
   void clock.checkpoint();
 });
 
+function queueOpening() {
+  queuedQuestion = "current";
+  clock.setActive(true);
+}
+
+window.addEventListener("pageshow", event => {
+  if (!event.persisted || !clock || reviewRequested || currentAttempt()?.phase !== "completed") return;
+  queueOpening();
+  void clock.checkpoint();
+});
+
 async function initialize() {
   if (!activity || !concept) {
     note.textContent = "동화책에서 활동을 골라 주세요.";
@@ -579,10 +601,7 @@ async function initialize() {
   clock = createFestivalClock(database, showTime, { subject: concept.subject, activity: lessonKey, review: reviewRequested });
   const attempt = currentAttempt();
   const completed = attempt?.phase === "completed" && questionFor(attempt) && (!reviewRequested || attempt.reviewDay !== undefined);
-  if (!completed) {
-    queuedQuestion = "current";
-    clock.setActive(true);
-  }
+  if (!completed || !reviewRequested) queueOpening();
   await clock.checkpoint();
 }
 
