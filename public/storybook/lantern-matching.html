@@ -31,10 +31,16 @@
   <script defer src="study-progress.js?v=scene-flow"></script>
   <script defer src="papercraft-motion.js"></script>
   <script defer src="lantern-matching.js?v=visual-review"></script>
+  <meta name="theme-color" content="#244a3c">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/storybook-192.png">
+  <link rel="stylesheet" href="pwa.css">
+  <script defer src="pwa.js"></script>
 </head>
 <body>
   <main>
-    <nav aria-label="학습 화면"><a href="practice.html?mode=festival">광장 이야기로</a></nav>
+    <nav aria-label="학습 화면"><a href="practice.html?mode=festival">광장 이야기로</a> <button type="button" class="storybook-display-button" data-storybook-fullscreen hidden>전체화면</button></nav>
+    <p role="status" data-storybook-app-note hidden></p>
     <h1>종이등 짝짓기</h1>
     <p id="match-instructions">축제 안내판에 필요한 종이등을 골라요. 숫자를 하나 누르고, 그 수만큼 담긴 묶음을 누르세요.</p>
     <p id="match-time" aria-live="off"></p>

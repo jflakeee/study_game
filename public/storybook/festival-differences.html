@@ -26,10 +26,16 @@
   <script defer src="festival-clock.js?v=scene-flow"></script>
   <script defer src="study-progress.js?v=scene-flow"></script>
   <script defer src="festival-differences.js?v=visual-review"></script>
+  <meta name="theme-color" content="#244a3c">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/storybook-192.png">
+  <link rel="stylesheet" href="pwa.css">
+  <script defer src="pwa.js"></script>
 </head>
 <body>
   <main>
-    <nav aria-label="학습 화면"><a href="practice.html?mode=festival">광장 이야기로</a></nav>
+    <nav aria-label="학습 화면"><a href="practice.html?mode=festival">광장 이야기로</a> <button type="button" class="storybook-display-button" data-storybook-fullscreen hidden>전체화면</button></nav>
+    <p role="status" data-storybook-app-note hidden></p>
     <h1>틀린 그림 찾기</h1>
     <p id="difference-instructions">축제를 준비하는 두 그림을 비교해요. 두 번째 그림에서 달라진 세 곳을 눌러 보세요.</p>
     <p id="difference-time"></p>

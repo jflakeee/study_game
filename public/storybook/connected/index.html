@@ -9,10 +9,16 @@
   <link rel="stylesheet" href="../paper-world.css">
   <script src="../firebase-config.js"></script>
   <script type="module" src="connected.js"></script>
+  <meta name="theme-color" content="#244a3c">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="apple-touch-icon" href="../icons/storybook-192.png">
+  <link rel="stylesheet" href="../pwa.css">
+  <script defer src="../pwa.js"></script>
 </head>
 <body>
   <main>
-    <nav aria-label="동화책"><a href="../">동화책</a></nav>
+    <nav aria-label="동화책"><a href="../">동화책</a> <button type="button" class="storybook-display-button" data-storybook-fullscreen hidden>전체화면</button></nav>
+    <p role="status" data-storybook-app-note hidden></p>
     <h1>숫자 종이공</h1>
     <p id="connection-message" role="status"></p>
     <form id="device-login" class="paper" hidden>

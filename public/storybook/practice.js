@@ -5,7 +5,6 @@ if (practiceMode) {
   const feedback = document.querySelector("#selection");
   const actions = document.querySelector("#practice-actions");
   const next = document.querySelector("#practice-next");
-  const reset = document.querySelector("#practice-reset");
   const skipReview = document.querySelector("#review-skip");
   const modeLink = document.querySelector("#mode-link");
   const xp = document.querySelector("#practice-xp");
@@ -433,8 +432,7 @@ if (practiceMode) {
     next.hidden = counting ? !finished : result !== "answer_revealed" || !easier;
     next.textContent = exercise?.counting ? "다음" : reviewing ? "이야기 이어 하기" : "쉬운 문제로";
     skipReview.hidden = !reviewing || finished;
-    reset.hidden = reviewing;
-    actions.hidden = false;
+    actions.hidden = [skipReview, next, doctorFinish, finishStory].every(button => button.hidden);
     if (firstAnswer === undefined) delete feedback.dataset.firstAnswer;
     else feedback.dataset.firstAnswer = firstAnswer === exercise.answer ? "correct" : "incorrect";
     if (result) feedback.dataset.outcome = result;
@@ -490,7 +488,7 @@ if (practiceMode) {
     render(before, replay && state.revision === before.revision + 1);
     if (!book.hidden && outcome(state.attempt)) {
       const finishButton = doctorReview ? doctorFinish : finishStory;
-      (next.hidden ? (finishButton.hidden ? reset : finishButton) : next).focus();
+      (next.hidden ? (finishButton.hidden ? feedback : finishButton) : next).focus();
     }
     return true;
   }
@@ -547,12 +545,6 @@ if (practiceMode) {
   skipReview.addEventListener("click", () => {
     void apply(current => resumeStory(current, "skipped"));
   });
-  reset.addEventListener("click", () => {
-    stopSpin();
-    setCard(0);
-    startItem(festivalMode ? state.attempt.item : firstItem);
-  });
-
   function stopSpin() {
     face.classList.remove("is-spinning");
     clearInterval(spinTimer);

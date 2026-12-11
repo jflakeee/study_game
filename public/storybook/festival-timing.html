@@ -21,10 +21,16 @@
   <script defer src="festival-clock.js?v=scene-flow"></script>
   <script defer src="study-progress.js?v=scene-flow"></script>
   <script defer src="festival-timing.js?v=visual-review"></script>
+  <meta name="theme-color" content="#244a3c">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/storybook-192.png">
+  <link rel="stylesheet" href="pwa.css">
+  <script defer src="pwa.js"></script>
 </head>
 <body>
   <main>
-    <nav aria-label="학습 화면"><a href="practice.html?mode=festival">광장 이야기로</a></nav>
+    <nav aria-label="학습 화면"><a href="practice.html?mode=festival">광장 이야기로</a> <button type="button" class="storybook-display-button" data-storybook-fullscreen hidden>전체화면</button></nav>
+    <p role="status" data-storybook-app-note hidden></p>
     <h1>종이등 신호 맞추기</h1>
     <p>친구가 깃발을 들어 신호를 주면 축제 길에 종이등을 하나씩 올려요. 신호가 뜨면 편한 속도로 눌러도 돼요.</p>
     <div id="timing-scene" class="paper-place paper-mini-scene" data-paper-place="festival" aria-hidden="true"></div>

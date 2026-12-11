@@ -1,8 +1,9 @@
 const cachePrefix = `storybook-homework:${self.registration.scope}:`;
-const cacheName = `${cachePrefix}v1`;
+const cacheName = `${cachePrefix}v2`;
 const files = [
   "homework.html",
   "homework.js",
+  "homework.js?v=pwa",
   "./worksheets/grade-1-storybook-math-01.pdf",
   "./worksheets/grade-1-korean-find-the-wrong-letter.pdf",
   "./worksheets/grade-1-korean-correction.pdf",

@@ -24,10 +24,16 @@
   <script defer src="festival-clock.js?v=scene-flow"></script>
   <script defer src="study-progress.js?v=scene-flow"></script>
   <script defer src="paper-route.js?v=visual-review"></script>
+  <meta name="theme-color" content="#244a3c">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/storybook-192.png">
+  <link rel="stylesheet" href="pwa.css">
+  <script defer src="pwa.js"></script>
 </head>
 <body>
   <main>
-    <nav aria-label="학습 화면"><a href="practice.html?mode=festival">광장 이야기로</a></nav>
+    <nav aria-label="학습 화면"><a href="practice.html?mode=festival">광장 이야기로</a> <button type="button" class="storybook-display-button" data-storybook-fullscreen hidden>전체화면</button></nav>
+    <p role="status" data-storybook-app-note hidden></p>
     <h1>종이 마을 길 찾기</h1>
     <p>축제 안내판까지 가요. 화살표가 바라보는 쪽이 앞이에요. 점선 칸으로 가려면 어느 쪽으로 움직여야 할까요?</p>
     <p id="route-time"></p>

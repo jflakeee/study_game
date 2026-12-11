@@ -36,13 +36,15 @@ const offlineStatus = document.querySelector("#homework-offline-status");
 
 if ("serviceWorker" in navigator) {
   const workers = navigator.serviceWorker;
+  const homeworkScript = new URL("homework-offline.js", location.href).href;
+  const homeworkControlled = () => workers.controller?.scriptURL === homeworkScript;
   const showReady = () => {
     offlineStatus.textContent = "오프라인 준비가 됐어요. 이 페이지 주소를 북마크해 두세요.";
   };
 
-  if (workers.controller) showReady();
+  if (homeworkControlled()) showReady();
   workers.addEventListener("controllerchange", () => {
-    if (workers.controller) showReady();
+    if (homeworkControlled()) showReady();
   });
 
   workers.register("homework-offline.js", { scope: "./homework.html" })
@@ -50,7 +52,7 @@ if ("serviceWorker" in navigator) {
       const watchInstall = worker => {
         if (!worker) return;
         worker.addEventListener("statechange", () => {
-          if (worker.state === "redundant" && !workers.controller) {
+          if (worker.state === "redundant" && !homeworkControlled()) {
             offlineStatus.textContent = "오프라인 준비에 실패했어요. 연결을 확인하고 새로고침해 주세요.";
           }
         });
@@ -59,12 +61,12 @@ if ("serviceWorker" in navigator) {
       registration.addEventListener("updatefound", () => watchInstall(registration.installing));
     })
     .catch(() => {
-      if (!workers.controller) offlineStatus.textContent = "오프라인 목록을 준비할 수 없어요. PDF를 먼저 저장해 주세요.";
+      if (!homeworkControlled()) offlineStatus.textContent = "오프라인 목록을 준비할 수 없어요. PDF를 먼저 저장해 주세요.";
     });
 
   for (const link of document.querySelectorAll("a[download]")) {
     link.addEventListener("click", async event => {
-      if (!workers.controller || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      if (!homeworkControlled() || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
       try {
         const response = await fetch(link.href);

@@ -24,10 +24,16 @@
   <script defer src="festival-clock.js?v=scene-flow"></script>
   <script defer src="study-progress.js?v=scene-flow"></script>
   <script defer src="festival-rhythm.js?v=visual-review"></script>
+  <meta name="theme-color" content="#244a3c">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/storybook-192.png">
+  <link rel="stylesheet" href="pwa.css">
+  <script defer src="pwa.js"></script>
 </head>
 <body>
   <main>
-    <nav aria-label="학습 화면"><a href="practice.html?mode=festival">광장 이야기로</a></nav>
+    <nav aria-label="학습 화면"><a href="practice.html?mode=festival">광장 이야기로</a> <button type="button" class="storybook-display-button" data-storybook-fullscreen hidden>전체화면</button></nav>
+    <p role="status" data-storybook-app-note hidden></p>
     <h1>축제 북 박자 맞추기</h1>
     <p>축제의 시작을 알리는 북을 준비해요. 견본을 보고 네 칸을 ‘둥’ 또는 ‘쉼’으로 바꾸세요.</p>
     <div id="rhythm-scene" class="paper-place paper-mini-scene" data-paper-place="stage" aria-hidden="true"></div>

@@ -1,0 +1,18 @@
+.storybook-display-button {
+  min-height: 44px;
+  min-width: 44px;
+  padding: .35rem .65rem;
+  font: inherit;
+  color: #244a3c;
+  background: #fff9eb;
+  border: 1px solid #8d775e;
+  border-radius: .4rem;
+  cursor: pointer;
+}
+.storybook-display-button:focus-visible { outline: 2px solid #244c8b; outline-offset: 2px; }
+.storybook-display-button[hidden], [data-storybook-app-note][hidden] { display: none !important; }
+[data-storybook-app-note] { margin-block: .55rem; }
+:root:fullscreen { overflow: auto; }
+
+.storybook-app-actions { display: flex; flex-wrap: wrap; gap: .55rem; }
+.storybook-app-actions:has(button:not([hidden])) { margin-block: .8rem; }

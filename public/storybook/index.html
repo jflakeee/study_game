@@ -10,6 +10,11 @@
   <script defer src="festival-clock.js"></script>
   <script defer src="study-progress.js"></script>
   <script defer src="study.js?v=scene-flow"></script>
+  <meta name="theme-color" content="#244a3c">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/storybook-192.png">
+  <link rel="stylesheet" href="pwa.css">
+  <script defer src="pwa.js"></script>
 </head>
 <body>
   <main>
@@ -20,6 +25,11 @@
       <a href="homework.html">오프라인 숙제</a>
     </nav>
     <header class="paper-title"><h1>꿈을 접는 동화책</h1></header>
+    <div class="storybook-app-actions" role="group" aria-label="앱과 화면">
+      <button type="button" class="storybook-display-button" data-storybook-install hidden>홈 화면에 설치</button>
+      <button type="button" class="storybook-display-button" data-storybook-fullscreen hidden>전체화면</button>
+    </div>
+    <p role="status" data-storybook-app-note hidden></p>
     <p id="study-note" role="status"></p>
     <section id="study-home" class="paper" aria-labelledby="study-home-heading" hidden>
       <h2 id="study-home-heading">오늘의 동화</h2>

@@ -63,7 +63,12 @@
   <script defer src="festival-clock.js?v=scene-flow"></script>
   <script defer src="study-progress.js?v=scene-flow"></script>
   <script defer src="math-review.js"></script>
-  <script defer src="practice.js?v=visual-review"></script>
+  <script defer src="practice.js?v=pwa"></script>
+  <meta name="theme-color" content="#244a3c">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/storybook-192.png">
+  <link rel="stylesheet" href="pwa.css">
+  <script defer src="pwa.js"></script>
 </head>
 <body>
   <main>
@@ -94,8 +99,10 @@
             <a id="doctor-link" href="?mode=doctor-review">의사 첫 장 검토</a>
           </div>
         </details>
+        <button type="button" class="storybook-display-button" data-storybook-fullscreen hidden>전체화면</button>
       </nav>
     </header>
+    <p role="status" data-storybook-app-note hidden></p>
     <section id="festival-story" class="story-scene" aria-labelledby="festival-title" hidden>
       <h2 id="festival-title" tabindex="-1">광장에 켜진 종이등</h2>
       <p id="festival-narration">해가 저물었어요. 종이 마을의 안내판 길을 밝혀 줄까요?</p>
@@ -166,13 +173,12 @@
         <button type="button" aria-pressed="false">4</button>
         <button type="button" aria-pressed="false">5</button>
       </div>
-      <p id="selection" role="status"></p>
+      <p id="selection" role="status" tabindex="-1"></p>
       <div id="practice-actions" class="controls" hidden>
         <button type="button" id="review-skip" hidden>오늘은 건너뛰기</button>
         <button type="button" id="practice-next" hidden>쉬운 문제로</button>
         <button type="button" id="doctor-finish" hidden>오늘은 여기까지</button>
         <button type="button" id="festival-finish" hidden>광장으로 들어가기</button>
-        <button type="button" id="practice-reset">한번</button>
       </div>
     </section>
   </main>

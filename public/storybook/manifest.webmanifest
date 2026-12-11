@@ -1,0 +1,17 @@
+{
+  "id": "./",
+  "name": "꿈을 접는 동화책",
+  "short_name": "꿈을 접는 동화책",
+  "lang": "ko",
+  "description": "종이접기 동화 속에서 만나는 초등 1학년 수학과 국어",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "background_color": "#efe2c9",
+  "theme_color": "#244a3c",
+  "icons": [
+    { "src": "icons/storybook-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/storybook-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/storybook-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

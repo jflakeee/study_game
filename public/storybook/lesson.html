@@ -13,10 +13,16 @@
   <script defer src="study-progress.js?v=scene-flow"></script>
   <script defer src="papercraft-motion.js"></script>
   <script defer src="lesson.js?v=visual-review"></script>
+  <meta name="theme-color" content="#244a3c">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/storybook-192.png">
+  <link rel="stylesheet" href="pwa.css">
+  <script defer src="pwa.js"></script>
 </head>
 <body>
   <main>
-    <nav aria-label="학습 화면"><a href="index.html">동화책</a> <a id="lesson-return" href="index.html?view=activities">활동 모아보기</a></nav>
+    <nav aria-label="학습 화면"><a href="index.html">동화책</a> <a id="lesson-return" href="index.html?view=activities">활동 모아보기</a> <button type="button" class="storybook-display-button" data-storybook-fullscreen hidden>전체화면</button></nav>
+    <p role="status" data-storybook-app-note hidden></p>
     <h1 id="lesson-title">동화 속 연습장</h1>
     <p id="lesson-time"></p>
     <p id="lesson-note" role="status"></p>
