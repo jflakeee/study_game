@@ -199,7 +199,7 @@ function playSubtraction(picture) {
       { transform: `translate(${x}px, ${y}px) rotate(-10deg)` },
       { transform: `translate(${x * .42}px, ${y * .42 - 13}px) rotate(5deg)`, offset: .58 },
       { transform: "translate(0,0) rotate(0)" },
-    ], { duration: 510, delay: 125 * index, fill: "backwards", easing: "ease-in-out" });
+    ], { duration: 740, delay: 125 * index, fill: "backwards", easing: "ease-in-out" });
   }
 }
 
@@ -208,17 +208,17 @@ function playAddition(picture) {
   for (const [index, piece] of [...pieces].entries()) {
     playPaperMotion(piece, [
       { transform: "translate(0,0)" },
-      { transform: "translate(-22px,-10px) rotate(-8deg)", filter: "drop-shadow(0 0 4px #bb691e)" },
+      { transform: "perspective(170px) translate(-24px,-12px) rotateX(-38deg) rotate(-8deg)", filter: "drop-shadow(0 0 4px #bb691e)" },
       { transform: "translate(0,0)" },
-    ], { duration: 340, delay: 110 * index, easing: "ease-in-out" });
+    ], { duration: 590, delay: 110 * index, easing: "ease-in-out" });
   }
 }
 
 function playLessonScene(question, completed = false) {
   if (!question || paperReducedMotion.matches || document.hidden) return;
   if (question.format === "correction") {
-    if (completed) playPaperArrival(noticeWords.querySelector("[data-corrected]"));
-    else highlightPieces(notice.querySelectorAll(".paper-letter"));
+    if (completed) playPaperFold(noticeWords.querySelector("[data-corrected]"));
+    else notice.querySelectorAll(".paper-letter").forEach((piece, index) => playPaperFold(piece, 100 * index));
     return;
   }
   const picture = illustration.querySelector(".paper-picture");
@@ -232,22 +232,24 @@ function playLessonScene(question, completed = false) {
     return;
   }
   if (question.operation === "tens") {
-    highlightPieces(picture.querySelectorAll(".paper-ten, .paper-group:last-child .paper-object"), 180);
+    picture.querySelectorAll(".paper-ten, .paper-group:last-child .paper-object")
+      .forEach((piece, index) => playPaperFold(piece, 120 * index));
     return;
   }
   if (question.concept === "sentence") {
     const pieces = completed ? picture.querySelectorAll(".paper-object") : choices.querySelectorAll(".paper-choice-art");
-    for (const [index, piece] of [...pieces].entries()) {
-      const openingDoor = completed && piece.dataset.piece === "door";
-      playPaperMotion(piece, [
-        { transform: openingDoor ? "perspective(120px) rotateY(-60deg)" : "translateY(7px) rotate(-9deg)", opacity: .68 },
-        { transform: "translateY(-6px) rotate(7deg)", opacity: 1 },
-        { transform: "translateY(0) rotate(0)", opacity: 1 },
-      ], { duration: completed ? 320 : 250, delay: index * (completed ? 400 : 80), easing: "ease-out" });
-    }
+    pieces.forEach((piece, index) => {
+      const delay = index * (completed ? 420 : 100);
+      if (completed && piece.dataset.piece === "door") {
+        playPaperMotion(piece, [
+          { transform: "perspective(150px) rotateY(-68deg)", transformOrigin: "left center" },
+          { transform: "perspective(150px) rotateY(0deg)", transformOrigin: "left center" },
+        ], { duration: 690, delay, easing: "ease-out", fill: "backwards" });
+      } else playPaperFold(piece, delay);
+    });
     return;
   }
-  highlightPieces(picture.querySelectorAll(".paper-object"));
+  picture.querySelectorAll(".paper-object").forEach((piece, index) => playPaperFold(piece, 100 * index));
 }
 
 function renderPaperNotice(attempt, question) {
@@ -400,6 +402,7 @@ async function openQuestion(advance = false) {
         (old.reviewDay !== undefined || !reviewRequested)) {
       if (old.phase === "completed") {
         const attempt = { ...makeAttempt(oldQuestion, undefined, true), order: old.order };
+        createdInstance = attempt.instance;
         const history = stored.history ?? [];
         return {
           value: { ...stored, current: attempt, history: history.includes(old.id) ? history : [...history, old.id] },

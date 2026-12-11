@@ -24,6 +24,15 @@ function playPaperMotion(piece, keyframes, options) {
   });
 }
 
+function playPaperFold(piece, delay = 0) {
+  playPaperMotion(piece, [
+    { transform: "perspective(260px) rotateX(-72deg)", transformOrigin: "center bottom" },
+    { transform: "perspective(260px) rotateX(8deg)", transformOrigin: "center bottom", offset: .63 },
+    { transform: "perspective(260px) rotateX(-3deg)", transformOrigin: "center bottom", offset: .82 },
+    { transform: "perspective(260px) rotateX(0deg)", transformOrigin: "center bottom" },
+  ], { duration: 720, delay, fill: "backwards", easing: "ease-out" });
+}
+
 function playPaperArrival(piece, previousBounds) {
   if (!piece) return;
   stopPaperMotion(piece);

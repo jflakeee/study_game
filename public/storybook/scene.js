@@ -138,7 +138,7 @@ function mountScene(canvas, fallback, summary, reducedMotion, reviewMode, theme)
     context.fillRect(-w * .59, bottom - size * .05, w * 1.18, size * .16);
   }
 
-  function drawInvitation(size) {
+  function drawInvitation(size, opening) {
     const w = size * 1.18;
     const h = size * .78;
     context.fillStyle = "#76503744";
@@ -164,19 +164,24 @@ function mountScene(canvas, fallback, summary, reducedMotion, reviewMode, theme)
     context.strokeStyle = "#b37b52";
     context.stroke();
 
-    context.fillStyle = "#fff0c7";
+    const hinge = -h + size * .05;
+    const flap = Math.cos(opening * Math.PI * .90);
+    context.fillStyle = flap < 0 ? "#f6dca8" : "#fff0c7";
     context.beginPath();
-    context.moveTo(-w + size * .06, -h + size * .05);
-    context.lineTo(0, h * .35);
-    context.lineTo(w - size * .06, -h + size * .05);
+    context.moveTo(-w + size * .06, hinge);
+    context.lineTo(0, hinge + (h * .35 - hinge) * flap);
+    context.lineTo(w - size * .06, hinge);
     context.closePath();
     context.fill();
     context.stroke();
 
-    context.fillStyle = "#a74439";
-    context.beginPath();
-    context.arc(0, h * .28, size * .18, 0, 2 * Math.PI);
-    context.fill();
+    if (flap > 0) {
+      context.fillStyle = "#a74439";
+      context.beginPath();
+      context.ellipse(0, hinge + (h * .28 - hinge) * flap, size * .18,
+        size * .18 * flap, 0, 0, 2 * Math.PI);
+      context.fill();
+    }
   }
 
   function draw(layout, highlighted, strength = 0) {
@@ -199,7 +204,7 @@ function mountScene(canvas, fallback, summary, reducedMotion, reviewMode, theme)
       context.fillStyle = "#e9ddc1";
       context.fillRect(width * .67, 0, width * .33, height);
     }
-    for (const [id, [x, y, angle]] of Object.entries(layout)) {
+    for (const [id, [x, y, angle, opening]] of Object.entries(layout)) {
       const size = lanternScene ? Math.min(height * .085, width * .051)
         : height * (snapshot.entities.length > 5 ? .093 : .115);
       context.save();
@@ -219,9 +224,8 @@ function mountScene(canvas, fallback, summary, reducedMotion, reviewMode, theme)
           context.fill();
           context.stroke();
           context.globalAlpha = 1;
-          context.scale(1 + strength * .05, 1 + strength * .05);
         }
-        drawInvitation(invitationSize);
+        drawInvitation(invitationSize, opening ?? (id === highlighted ? strength : 0));
         context.restore();
         continue;
       }
@@ -349,7 +353,7 @@ function mountScene(canvas, fallback, summary, reducedMotion, reviewMode, theme)
     }
     const start = performance.now();
     function animate(now) {
-      const progress = Math.min(1, (now - start) / (paperScene ? 520 : 430));
+      const progress = Math.min(1, (now - start) / (postScene ? 870 : paperScene ? 520 : 430));
       const ease = paperScene ? (1 - Math.cos(progress * Math.PI)) / 2 : progress;
       const layout = Object.fromEntries(Object.entries(next).map(([id, target]) => {
         const from = previous[id];
@@ -358,6 +362,7 @@ function mountScene(canvas, fallback, summary, reducedMotion, reviewMode, theme)
           from[0] + ease * (target[0] - from[0]),
           from[1] + ease * (target[1] - from[1]) - arc * .1,
           postScene ? -.16 * arc : 0,
+          postScene ? .86 * arc : 0,
         ]];
       }));
       draw(layout);
@@ -372,7 +377,7 @@ function mountScene(canvas, fallback, summary, reducedMotion, reviewMode, theme)
     cancelAnimationFrame(frame);
     const layout = positions(snapshot);
     const ids = Object.keys(layout);
-    const pace = 285;
+    const pace = 435;
     const start = performance.now();
     function pulse(now) {
       const elapsed = Math.max(0, now - start);

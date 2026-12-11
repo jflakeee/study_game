@@ -356,11 +356,13 @@ if (practiceMode) {
     postReplay.hidden = !postScene || !renderer || displayMode.checked || canvas.hidden || reducedMotion.matches;
   }
 
+  function playPostScene() {
+    if (state.attempt.moved) renderer?.replayFrom(fixture[0]);
+    else renderer?.countInvitations();
+  }
+
   if (postScene) {
-    postReplay.addEventListener("click", () => {
-      if (state.attempt.moved) renderer?.replayFrom(fixture[0]);
-      else renderer?.countInvitations();
-    });
+    postReplay.addEventListener("click", playPostScene);
     displayMode.addEventListener("change", updatePostReplay);
     reducedMotion.addEventListener("change", updatePostReplay);
   }
@@ -815,7 +817,10 @@ if (practiceMode) {
     }
     if (repeatOnEntry && canStudy && !busy) {
       repeatOnEntry = false;
-      void apply(repeatQuestion);
+      const previousId = state.attempt.id;
+      void apply(repeatQuestion).then(saved => {
+        if (postScene && saved && state.attempt.id !== previousId) playPostScene();
+      });
     }
     if (offerAtEntry && canStudy && !busy) {
       offerAtEntry = false;

@@ -65,7 +65,11 @@ function nextActivity(progress, subject) {
 
 function renderHome(progress, day, remaining, now) {
   const subject = day.subject ?? (Object.hasOwn(subjects, selectedSubject) ? selectedSubject : null);
+  const opening = home.hidden;
   home.hidden = false;
+  if (opening) {
+    home.querySelectorAll("#study-careers .paper-object").forEach((piece, index) => playPaperFold(piece, 105 * index));
+  }
   document.querySelector("#study-time").textContent = day.subject
     ? `오늘 ${subjects[day.subject]} · 약 ${Math.ceil(remaining / 60_000)}분 남았어요.`
     : "오늘 할 과목을 살펴봐요. 문제를 시작하면 오늘의 과목이 정해져요.";
