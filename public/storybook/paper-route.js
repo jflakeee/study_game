@@ -58,8 +58,8 @@ function render() {
     const previous = displayedStep >= 0 ? cells[path[displayedStep]].getBoundingClientRect() : null;
     const current = cells[position].getBoundingClientRect();
     cells[position].replaceChildren(walker, arrow);
-    if (previous && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      walker.animate([
+    if (previous) {
+      playPaperMotion(walker, [
         { transform: `translate(${previous.left - current.left}px, ${previous.top - current.top}px)` },
         { transform: "translate(0, 0)" },
       ], { duration: 320, easing: "ease-out" });

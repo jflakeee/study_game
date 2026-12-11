@@ -57,13 +57,13 @@
     #selection { min-height: 1.5em; margin: 8px 0 0; }
   </style>
   <link rel="stylesheet" href="papercraft.css?v=auto-start">
-  <script defer src="scene.js?v=visual-review"></script>
+  <script defer src="scene.js?v=motion"></script>
   <link rel="stylesheet" href="paper-world.css?v=visual-review">
   <script defer src="practice-store.js"></script>
   <script defer src="festival-clock.js?v=scene-flow"></script>
   <script defer src="study-progress.js?v=scene-flow"></script>
   <script defer src="math-review.js"></script>
-  <script defer src="practice.js?v=pwa"></script>
+  <script defer src="practice.js?v=motion"></script>
   <meta name="theme-color" content="#244a3c">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icons/storybook-192.png">
@@ -163,6 +163,7 @@
       <p id="doctor-intro" hidden>진료실로 들어가는 사람을 안내한 뒤 대기실에 몇 명이 남는지 알아봐요.</p>
       <p id="practice-xp" hidden></p>
       <p id="practice-storage" role="status" hidden></p>
+      <button type="button" id="post-replay-animation" hidden>장면 다시 보기</button>
       <p id="practice-prompt" tabindex="-1" hidden>놓인 곳에 토큰이 몇 개 남았나요?</p>
       <details id="doctor-explore" hidden>
         <summary>장면 속 사람 살펴보기</summary>

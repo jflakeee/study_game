@@ -11,8 +11,8 @@
   <script defer src="practice-store.js"></script>
   <script defer src="festival-clock.js?v=scene-flow"></script>
   <script defer src="study-progress.js?v=scene-flow"></script>
-  <script defer src="papercraft-motion.js"></script>
-  <script defer src="lesson.js?v=visual-review"></script>
+  <script defer src="papercraft-motion.js?v=motion"></script>
+  <script defer src="lesson.js?v=motion"></script>
   <meta name="theme-color" content="#244a3c">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icons/storybook-192.png">
@@ -36,6 +36,9 @@
       <p id="lesson-instruction"></p>
       <div id="lesson-notice" class="paper-notice" hidden>
         <div id="lesson-notice-words" class="paper-notice-words" aria-hidden="true" hidden></div>
+      </div>
+      <div class="controls">
+        <button id="lesson-replay" type="button" hidden>장면 다시 보기</button>
       </div>
       <div id="lesson-answer-area">
         <div id="lesson-choices" class="choices" role="group" aria-label="글자와 답안 선택"></div>

@@ -34,6 +34,7 @@ if (practiceMode) {
   const followUpItem = doctorReview ? "doctor-followup" : "followup";
   const ballPanel = document.querySelector("#ball-panel");
   const postScene = mode === "practice";
+  const postReplay = document.querySelector("#post-replay-animation");
   const face = document.querySelector("#ball-face");
   const spinButton = document.querySelector("#ball-spin");
   const cardsMode = document.querySelector("#ball-cards-mode");
@@ -164,7 +165,7 @@ if (practiceMode) {
     document.querySelector("#practice-intro").hidden = false;
     const sessionDetails = document.createElement("div");
     sessionDetails.className = "post-session-details";
-    sessionDetails.append(displayMode.closest("label"), xp);
+    sessionDetails.append(postReplay, displayMode.closest("label"), xp);
     actions.after(sessionDetails);
   }
   document.querySelector("#festival-link").hidden = festivalMode;
@@ -206,6 +207,7 @@ if (practiceMode) {
 
   let activeReviewDay;
   let offerAtEntry = false;
+  let countOnEntry = false;
 
   function restoreMain(current, day) {
     const review = current.review;
@@ -322,6 +324,19 @@ if (practiceMode) {
     }));
   }
 
+  function updatePostReplay() {
+    postReplay.hidden = !postScene || !renderer || displayMode.checked || canvas.hidden || reducedMotion.matches;
+  }
+
+  if (postScene) {
+    postReplay.addEventListener("click", () => {
+      if (state.attempt.moved) renderer?.replayFrom(fixture[0]);
+      else renderer?.countInvitations();
+    });
+    displayMode.addEventListener("change", updatePostReplay);
+    reducedMotion.addEventListener("change", updatePostReplay);
+  }
+
   function render(lastState, replay = false) {
     const { attempt } = state;
     const exercise = exercises[attempt.item];
@@ -376,7 +391,7 @@ if (practiceMode) {
     if (!renderer || !lastState || lastState.attempt.item !== attempt.item || !attempt.moved && lastState.attempt.moved) {
       if (!doctorScene) document.querySelector('#doctor-explore').hidden = true;
       sceneTheme = doctorScene ? "doctor" : lanternScene ? "lantern" : postScene ? "post"
-        : ballMode ? "ball" : friendScene ? "friend" : "token";
+        : friendScene ? "friend" : ballMode ? "ball" : "token";
       canvas.parentElement.toggleAttribute("data-paper-second-chapter", secondChapter);
       const { labels } = sceneDescriptions[sceneTheme];
       document.querySelectorAll(".zones span").forEach((label, index) => { label.textContent = labels[index]; });
@@ -387,9 +402,10 @@ if (practiceMode) {
     }
     if (replay) showPhase(1);
     if (attempt.moved) {
-      const animateChange = !(lanternScene || postScene || ballMode) || replay || lastState?.attempt.moved === false;
+      const animateChange = replay || lastState?.attempt.moved === false;
       showPhase(finished ? 3 : 2, animateChange);
     }
+    updatePostReplay();
     renderLedger(attempt, reviewing || !lanternScene);
     ledgerButton.hidden = !lanternScene || reviewing;
     showRewards();
@@ -402,7 +418,7 @@ if (practiceMode) {
         ? `${exercise.start}명 중 ${exercise.moved}명이 진료실에 들어갔어요. 대기실에 몇 명이 남았나요?`
         : lanternScene ? `종이등 ${exercise?.start ?? 9}개 중 ${exercise?.moved ?? 1}개를 길에 달았어요. 상자에 몇 개 남았나요?`
           : ballMode ? `종이등 9개 중 ${exercise?.moved ?? 0}개를 옮겼어요. 상자에 몇 개 남았나요?`
-          : friendScene ? `종이 조각 ${exercise.start}개 중 ${exercise.moved}개를 깃발에 붙였어요. 상자에 몇 개 남았나요?`
+          : friendScene ? `종이 조각 ${exercise.start}개 중 ${exercise.moved ?? 1}개를 깃발에 붙였어요. 상자에 몇 개 남았나요?`
           : "놓인 곳에 토큰이 몇 개 남았나요?";
     moveButton.textContent = attempt.moved ? "옮기기 다시 보기"
       : doctorScene ? "진료실로 안내하기" : lanternScene ? "길에 종이등 달기"
@@ -691,6 +707,10 @@ if (practiceMode) {
       requirement.href = url.href;
       requirement.textContent = `${studyActivities[intro].title}부터 하기`;
     }
+    if (countOnEntry && canStudy) {
+      countOnEntry = false;
+      if (state.attempt.item === "learn-count" && !outcome(state.attempt)) renderer?.countInvitations();
+    }
     if (offerAtEntry && canStudy && !busy) {
       offerAtEntry = false;
       if (state.revision === 0) void apply(current => current, false, true, true);
@@ -718,6 +738,7 @@ if (practiceMode) {
   async function initPractice() {
     try {
       database = await openPracticeStore();
+      if (postScene) countOnEntry = !(await readPracticeRecords(database, [storeKey])).get(storeKey);
       if (!await saveWithReview(current => current)) state = startingState();
     } catch {
       markUnsaved();
@@ -734,7 +755,7 @@ if (practiceMode) {
     }
     bindStudySummary(clock, timerPanel);
     activeReviewDay = studyDay(Date.now());
-    offerAtEntry = state.revision === 0 && (doctorReview || (ballMode && !festivalMode));
+    offerAtEntry = state.revision === 0 && (doctorReview || ballMode);
     busy = false;
     await clock.checkpoint();
   }

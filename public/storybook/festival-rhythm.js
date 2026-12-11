@@ -80,8 +80,12 @@ function playBeat() {
     return;
   }
   sample.children[playIndex].setAttribute("data-current", "");
-  if (pattern[playIndex] && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    drum.animate([{ transform: "scale(1)" }, { transform: "scale(1.17, .86)" }, { transform: "scale(1)" }], 250);
+  if (pattern[playIndex]) {
+    playPaperMotion(drum, [
+      { transform: "scale(1)" },
+      { transform: "scale(1.23, .84)", filter: "drop-shadow(0 0 4px #e1a461)" },
+      { transform: "scale(1)" },
+    ], 280);
   }
   if (pattern[playIndex] && sound.checked && audio?.state === "running") {
     const oscillator = audio.createOscillator();

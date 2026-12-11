@@ -131,6 +131,8 @@ async function select(tile) {
         : "두 그림의 같은 자리를 한 번 더 살펴보세요.";
       return;
     }
+    const picked = comparison.querySelector(`[data-tile="${tile.id}"]`);
+    const origin = picked.querySelector(".paper-object").getBoundingClientRect();
     const update = stored => {
       const current = stored ?? initial;
       if (current.found.includes(tile.id)) return current;
@@ -145,6 +147,11 @@ async function select(tile) {
 
     if (complete()) clock.setActive(false);
     render();
+    if (collecting) playPaperArrival(flag.lastElementChild, origin);
+    else playPaperMotion(picked.querySelector(".mark"), [
+      { transform: "translateY(-7px) scale(.84)", opacity: .6 },
+      { transform: "translateY(0) scale(1)", opacity: 1 },
+    ], 320);
     const completedMessage = collecting ? "같은 모양 세 개를 모두 모았어요!" : "달라진 세 곳을 모두 찾았어요!";
     feedback.textContent = complete() ? `${completedMessage} 10 XP를 받았어요.`
       : collecting ? `견본과 같은 ${tile.label} 조각을 모았어요.`

@@ -154,8 +154,6 @@
   background:linear-gradient(130deg,#eedaa0 50%,#ce9e71 51%);
   clip-path:polygon(0 0,100% 0,100% 73%,50% 100%,0 73%);
 }
-.paper-flag-preview .paper-object:last-child { animation:paper-settle 250ms ease-out both; }
-@keyframes paper-settle { from { opacity:.4; transform:translateY(-7px) scale(.9); } to { opacity:1; transform:translateY(0) scale(1); } }
 .map.paper-place { padding:.5rem; }
 .map.paper-place .cell { background:#d6dfc1c9; min-height:clamp(4.15rem, 14vw, 5rem); }
 .map.paper-place .cell.path { background:#fff7e0ed; }
@@ -172,7 +170,6 @@
 .timing-lamps { min-width:clamp(3rem, 26vw, 8rem); display:flex; justify-content:center; flex-wrap:wrap; gap:.25rem; padding:.35rem; background:#fff2dcdf; border-radius:.3rem; }
 .timing-lamps .paper-object { --piece-size:1.7rem; }
 @media (prefers-reduced-motion: reduce) {
-  .paper-flag-preview .paper-object:last-child { animation:none; }
   #timing-scene .paper-object[data-piece="flag"] { transition:none; }
 }
 
@@ -191,7 +188,7 @@
   background:linear-gradient(135deg,#a95644 50%,#893e3b 51%); clip-path:polygon(50% 0,100% 95%,0 95%);
 }
 .decoration-window { position:absolute; display:grid; place-items:center; width:26%; height:33%; }
-.decoration-window .paper-object { --piece-size:1.9rem; animation:paper-settle .25s ease-out both; }
+.decoration-window .paper-object { --piece-size:1.9rem; }
 [data-mode="house"] .decoration-window { background:#4f5141; border:2px solid #aa7551; border-radius:.2rem; }
 [data-mode="house"] .decoration-window:nth-child(odd) { left:15%; }
 [data-mode="house"] .decoration-window:nth-child(even) { right:15%; }
@@ -219,9 +216,6 @@
   padding:.3rem; background:#fff2d8; border:1px solid #ac8860; border-radius:.3rem;
 }
 .paper-matching [data-paper-mode="order"] #order-slots .paper-bundle { display:flex; margin-top:.25rem; }
-@media (prefers-reduced-motion: reduce) {
-  .decoration-window .paper-object { animation:none; }
-}
 
 .paper-group .paper-object[data-piece="box"] { --piece-size:2.8rem; }
 .paper-object[data-piece="box"]::before {

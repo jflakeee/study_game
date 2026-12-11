@@ -163,6 +163,8 @@ function save(update) {
 
 async function place(index) {
   const selected = chosen;
+  const pieceIndex = task.pieces.findIndex(piece => piece.id === selected);
+  const origin = pieceList.children[pieceIndex]?.querySelector(".paper-object")?.getBoundingClientRect();
   if (await save(current => {
     const placements = { ...current.placements };
     if (selected) {
@@ -172,6 +174,7 @@ async function place(index) {
     return { ...current, placements };
   })) {
     if (chosen === selected) chosen = undefined;
+    if (selected && state.placements[index] === selected) playPaperArrival(pictureSlots[index].firstElementChild, origin);
     feedback.textContent = selected ? "종이 조각을 놓았어요. 다시 누르면 뗄 수 있어요." : "자리를 비웠어요.";
     render();
   }

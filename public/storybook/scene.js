@@ -179,7 +179,7 @@ function mountScene(canvas, fallback, summary, reducedMotion, reviewMode, theme)
     context.fill();
   }
 
-  function draw(layout) {
+  function draw(layout, highlighted, strength = 0) {
     const width = canvas.width;
     const height = canvas.height;
     context.clearRect(0, 0, width, height);
@@ -207,7 +207,21 @@ function mountScene(canvas, fallback, summary, reducedMotion, reviewMode, theme)
       if (postScene) {
         if (angle) context.rotate(angle);
         const limit = snapshot.entities.length <= 4 ? .07 : .053;
-        drawInvitation(Math.min(height * .142, width * limit));
+        const invitationSize = Math.min(height * .142, width * limit);
+        if (id === highlighted) {
+          context.globalAlpha = strength;
+          context.beginPath();
+          context.roundRect(-invitationSize * 1.37, -invitationSize * .99,
+            invitationSize * 2.74, invitationSize * 1.98, invitationSize * .24);
+          context.fillStyle = "#ffe6a0";
+          context.strokeStyle = "#a34d2b";
+          context.lineWidth = Math.max(2, invitationSize * .13);
+          context.fill();
+          context.stroke();
+          context.globalAlpha = 1;
+          context.scale(1 + strength * .05, 1 + strength * .05);
+        }
+        drawInvitation(invitationSize);
         context.restore();
         continue;
       }
@@ -335,8 +349,8 @@ function mountScene(canvas, fallback, summary, reducedMotion, reviewMode, theme)
     }
     const start = performance.now();
     function animate(now) {
-      const progress = Math.min(1, (now - start) / (paperScene ? 350 : 430));
-      const ease = paperScene ? 1 - (1 - progress) ** 3 : progress;
+      const progress = Math.min(1, (now - start) / (paperScene ? 520 : 430));
+      const ease = paperScene ? (1 - Math.cos(progress * Math.PI)) / 2 : progress;
       const layout = Object.fromEntries(Object.entries(next).map(([id, target]) => {
         const from = previous[id];
         const arc = paperScene && from[0] !== target[0] ? Math.sin(progress * Math.PI) : 0;
@@ -351,6 +365,28 @@ function mountScene(canvas, fallback, summary, reducedMotion, reviewMode, theme)
       else frame = 0;
     }
     frame = requestAnimationFrame(animate);
+  }
+
+  function countInvitations() {
+    if (!postScene || !snapshot || staticMode || reducedMotion.matches || document.hidden) return;
+    cancelAnimationFrame(frame);
+    const layout = positions(snapshot);
+    const ids = Object.keys(layout);
+    const pace = 285;
+    const start = performance.now();
+    function pulse(now) {
+      const elapsed = Math.max(0, now - start);
+      const index = Math.floor(elapsed / pace);
+      if (index >= ids.length) {
+        draw(layout);
+        frame = 0;
+        return;
+      }
+      const strength = Math.sin(Math.PI * (elapsed % pace / pace));
+      draw(layout, ids[index], strength);
+      frame = requestAnimationFrame(pulse);
+    }
+    frame = requestAnimationFrame(pulse);
   }
 
   function resize() {
@@ -386,6 +422,10 @@ function mountScene(canvas, fallback, summary, reducedMotion, reviewMode, theme)
 
   return {
     update,
+    countInvitations,
+    replayFrom(setup) {
+      if (snapshot) render(positions(setup));
+    },
     showStatic(enabled) {
       staticMode = enabled || !context;
       redraw();
@@ -407,8 +447,8 @@ const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const mode = new URLSearchParams(location.search).get("mode");
 const festivalMode = mode === "festival";
 const doctorReview = mode === "doctor-review";
-const ballMode = mode === "ball" || festivalMode;
-const practiceMode = mode === "practice" || ballMode || doctorReview;
+const ballMode = mode === "ball";
+const practiceMode = mode === "practice" || festivalMode || ballMode || doctorReview;
 let fixture = createFixture(5);
 let sceneTheme = doctorReview ? "doctor" : festivalMode ? "lantern" : "token";
 const phases = Array.from(document.querySelectorAll("[data-phase]"));

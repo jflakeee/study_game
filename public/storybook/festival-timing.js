@@ -41,8 +41,11 @@ function render() {
     const previous = displayedLamps;
     displayedLamps = state.placed;
     lamps.replaceChildren(...Array.from({ length: state.placed }, () => makePaperPiece("lantern")));
-    if (previous >= 0 && state.placed > previous && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      lamps.lastElementChild.animate([{ transform: "translateY(-15px)", opacity: .4 }, { transform: "translateY(0)", opacity: 1 }], 300);
+    if (previous >= 0 && state.placed > previous) {
+      playPaperMotion(lamps.lastElementChild, [
+        { transform: "translateY(-16px) rotate(-10deg)", opacity: .62 },
+        { transform: "translateY(0) rotate(0)", opacity: 1 },
+      ], 370);
     }
   }
   activity.inert = !allowed || complete();

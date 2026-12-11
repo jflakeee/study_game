@@ -38,6 +38,7 @@
   th { text-align: left; background: #e8eddf; }
   td { background: #fffdf5; }
   td:last-child:has(> a) { white-space: nowrap; }
+  video { display: block; width: min(100%, 24.375rem); border-radius: .5rem; background: #202b25; }
   @media (min-width: 43rem) {
     table { min-width: 0; }
   }
@@ -49,10 +50,39 @@
 <h1 id="꿈을-접는-동화책-전체-화면-시각검증-목록">꿈을 접는 동화책 전체
 화면 시각검증 목록</h1>
 <nav aria-label="검수 자료">
+  <a href="#애니메이션-시각검수">애니메이션 시각검수</a>
   <a href="storybook-full-visual-evidence.pdf">최초 화면 캡처 PDF</a>
   <a href="storybook-question-visual-check.csv" download>최초 문항 검수표 CSV</a>
   <a href="storybook-full-visual-audit.md" download>검수 목록 Markdown</a>
 </nav>
+
+<h2 id="애니메이션-시각검수">애니메이션 시각검수</h2>
+<p>종이접기 설계는 새 문제를 열면 장면이 한 번 움직이고, 저장한 문제를
+다시 열면 마지막 장면을 바로 보여 주도록 정합니다. 이전 공개본에서는
+우체국과 일반 문항의 첫 장면이 정적이어서 사용자가 다음 단계로 가거나
+정답을 제출하기 전까지 움직임을 볼 수 없었습니다.</p>
+<ul>
+  <li><strong>수학·국어 54문항</strong> · 새 문항에서 셀 물건, 수 모형,
+  낱말 그림, 고칠 글자와 순서 카드가 움직입니다. 더하기는 두 번째 묶음의
+  물건이 가운데로 모이는 동작을, 빼기는 옮긴 물건의 이동 경로를 보여 줍니다.</li>
+  <li><strong>우체국·광장·숫자 종이공</strong> · 초대장을 한 장씩 강조하고,
+  ‘다음’을 누르면 초대장이 자동으로 이동합니다. 광장에서는 직업별 물건,
+  숫자공에서는 멈춘 수만큼 종이등이 움직입니다.</li>
+  <li><strong>미니게임 11개</strong> · 짝짓기·순서·자리 맞추기, 길 찾기,
+  틀린 그림, 같은 그림 모으기, 북 박자, 신호 맞추기, 집꾸미기·옷입히기·화장에서
+  실제 조작에 맞는 그림의 움직임을 확인했습니다.</li>
+  <li><strong>정적 보기와 다시 보기</strong> · 새로고침하면 저장된 결과를
+  정적으로 보여 줍니다. 우체국과 일반 문항의 ‘장면 다시 보기’는 시각 효과만
+  재생합니다. 기기의 동작 줄이기 설정도 Chromium으로 확인했습니다.</li>
+</ul>
+<p>Chromium에서 54개 문항을 320px로 열었습니다. 대표 장면은 모바일 390px에서,
+우체국의 움직임은 데스크톱 1440px에서도 확인했습니다. 아래 영상은 실제
+브라우저 화면입니다.</p>
+<video controls playsinline preload="metadata" aria-label="종이접기 애니메이션 검수 영상">
+  <source src="media/storybook-motion-check.mp4" type="video/mp4">
+</video>
+<p><a href="media/storybook-motion-check.mp4">검수 영상 열기</a> ·
+<a href="https://github.com/jflakeee/study_game_research/blob/main/design/grade-1-papercraft-visual-review.md">종이접기 시각화 설계</a></p>
 
 <h2 id="후속-처리-결과">후속 처리 결과</h2>
 <p>동화책 홈에 앱 설치 기능을 추가했습니다. 학습 화면에서 전체화면을 켜고 해제할 수 있고, 연습 화면의 ‘한번’ 버튼을 제거했습니다.</p>
