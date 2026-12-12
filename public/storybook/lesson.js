@@ -9,6 +9,10 @@ const reviewRequested = params.get("review") === "1";
 const reviewKey = "math-review";
 const title = document.querySelector("#lesson-title");
 const note = document.querySelector("#lesson-note");
+const guide = document.querySelector("#lesson-guide");
+const practiceLink = document.querySelector("#lesson-prerequisite");
+const practiceReview = document.querySelector("#lesson-prerequisite-review");
+const reviewDate = document.querySelector("#lesson-review-date");
 const time = document.querySelector("#lesson-time");
 const end = document.querySelector("#lesson-end");
 const card = document.querySelector("#lesson-card");
@@ -34,6 +38,11 @@ let database;
 let catalog;
 let clock;
 let record = { history: [] };
+let guideRecords;
+const prerequisiteLessons = [];
+for (let required = activity?.gate; required; required = studyActivities[`lesson-${required}`]?.gate) {
+  prerequisiteLessons.push(`lesson-${required}`);
+}
 let allowed = false;
 let opened = false;
 let queuedQuestion = null;
@@ -62,16 +71,60 @@ function makeAttempt(question, reviewDay, repeated = false) {
   };
 }
 
-function chooseQuestion(current, review = false, progress) {
-  const available = catalog.questions.filter(question => question.status === "published" && question.concept === conceptId &&
-    (question.format !== "four-choice" || progress?.concepts?.[conceptId]?.introducedDay !== undefined ||
+function publishedQuestions(conceptKey, progress) {
+  return catalog.questions.filter(question => question.status === "published" && question.concept === conceptKey &&
+    (question.format !== "four-choice" || progress?.concepts?.[conceptKey]?.introducedDay !== undefined ||
       progress?.legacyEarned?.some(item => canonicalAward(item) === question.reward)));
+}
+
+function chooseQuestion(current, review = false, progress) {
+  const available = publishedQuestions(conceptId, progress);
   const history = current.history ?? [];
   const previous = progress?.concepts?.[conceptId]?.lastItem;
   if (review) return available.find(question => question.id !== previous) ?? available[0];
   const requested = available.find(question => question.id === params.get("item") && !history.includes(question.id));
   return requested ?? available.find(question => !history.includes(question.id))
     ?? available.reduce((oldest, item) => history.indexOf(item.id) < history.indexOf(oldest.id) ? item : oldest, available[0]);
+}
+
+function renderPracticeGuide(details) {
+  if (!details.gate || reviewRequested || details.wrongSubject || details.wrongDate || details.blocked ||
+      details.dayEnded || details.remaining === 0) {
+    guide.hidden = true;
+    return;
+  }
+  const progress = guideRecords.get(studyProgressKey);
+  const key = prerequisiteLessons.find(id => !studyGate(id, progress, guideRecords.get(id)));
+  if (!key) {
+    guide.hidden = true;
+    return;
+  }
+  const prerequisite = studyActivities[key];
+  const history = guideRecords.get(key)?.history ?? [];
+  const untried = publishedQuestions(prerequisite.concept, progress).some(question => !history.includes(question.id));
+  const url = new URL(prerequisite.href, location.href);
+  if (params.get("from") === "festival") url.searchParams.set("from", "festival");
+  const reviewUrl = new URL(url);
+  reviewUrl.searchParams.set("review", "1");
+  if (untried) url.searchParams.set("new", "1");
+  practiceLink.href = url.href;
+  practiceLink.textContent = `${prerequisite.title} · ${untried ? "아직 안 푼 문제 풀기" : "다시 연습하기"}`;
+  const now = Date.now();
+  const day = studyDay(now);
+  const due = progress?.concepts?.[prerequisite.concept]?.dueDay;
+  const canReview = Number.isInteger(due) && due <= day &&
+    !reviewGate(guideRecords, key, { day, used: festivalDailyLimit - details.remaining, active: null }, now);
+  practiceReview.hidden = !canReview;
+  practiceReview.href = reviewUrl.href;
+  reviewDate.hidden = !Number.isInteger(due);
+  if (Number.isInteger(due)) {
+    const date = new Intl.DateTimeFormat("ko-KR", { month: "long", day: "numeric", timeZone: "Asia/Seoul" })
+      .format(endOfStudyDay(due) - 1);
+    reviewDate.textContent = due > day ? `다음 복습은 ${date}에 할 수 있어요.`
+      : canReview ? "오늘 이 범위를 복습할 수 있어요."
+        : "다음 학습일에 복습해요.";
+  }
+  guide.hidden = false;
 }
 
 function setFeedback(text) {
@@ -356,6 +409,7 @@ function showTime(details) {
   time.textContent = wrongSubject ? `오늘의 과목 · ${subject === "국어" ? "수학" : "국어"}` : `${subject} · 약 ${Math.ceil(remaining / 60000)}분 남았어요`;
   const message = clockNote || questionNote;
   if (note.textContent !== message) note.textContent = message;
+  renderPracticeGuide(details);
   showStudyEndLink(note.parentElement, remaining === 0 && !wrongSubject, card);
   render();
   if (allowed && queuedQuestion && !busy) {
@@ -398,7 +452,12 @@ async function openQuestion(advance = false) {
     const today = dayClock.day;
     const old = stored.current?.reviewDay !== undefined && stored.current.reviewDay !== today ? stored.previous : stored.current;
     const oldQuestion = questionFor(old);
-    if (!advance && oldQuestion && (old.phase !== "completed" || !reviewRequested) &&
+    const hasDraft = old?.pendingAnswer !== undefined || old?.selected !== undefined ||
+      old?.position !== undefined || old?.hints > 0;
+    const newPractice = !reviewRequested && params.get("new") === "1" &&
+      (old?.phase === "completed" || (old?.repeated && !hasDraft)) &&
+      publishedQuestions(conceptId, progress).some(question => !(stored.history ?? []).includes(question.id));
+    if (!advance && !newPractice && oldQuestion && (old.phase !== "completed" || !reviewRequested) &&
         (old.reviewDay !== undefined || !reviewRequested)) {
       if (old.phase === "completed") {
         const attempt = { ...makeAttempt(oldQuestion, undefined, true), order: old.order };
@@ -622,11 +681,12 @@ async function initialize() {
     return;
   }
   try {
-    const response = await fetch("content/grade-1.json");
+    const response = await fetch("content/grade-1.json?v=learning-guide");
     if (!response.ok) throw new Error("Content unavailable");
     catalog = await response.json();
     database = await openPracticeStore();
-    record = (await readPracticeRecords(database, [lessonKey])).get(lessonKey) ?? record;
+    guideRecords = await readPracticeRecords(database, [lessonKey, studyProgressKey, reviewKey, ...prerequisiteLessons]);
+    record = guideRecords.get(lessonKey) ?? record;
   } catch {
     note.textContent = "학습 자료나 저장 기록을 열 수 없어요. 새로고침해 주세요.";
     return;

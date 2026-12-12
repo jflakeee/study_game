@@ -168,7 +168,7 @@ if (practiceMode) {
     document.querySelector("#practice-intro").hidden = false;
     const sessionDetails = document.createElement("div");
     sessionDetails.className = "post-session-details";
-    sessionDetails.append(postReplay, displayMode.closest("label"), xp);
+    sessionDetails.append(postReplay, xp);
     actions.after(sessionDetails);
   }
   document.querySelector("#festival-link").hidden = festivalMode;

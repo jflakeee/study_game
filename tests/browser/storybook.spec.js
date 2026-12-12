@@ -1,0 +1,172 @@
+import { test, expect } from "@playwright/test";
+
+const clockDate = new Date("2026-12-12T01:00:00Z");
+
+async function score(page) {
+  return page.evaluate(async () => {
+    const database = await openPracticeStore();
+    const records = await readPracticeRecords(database, [studyProgressKey]);
+    database.close();
+    return Object.keys(records.get(studyProgressKey)?.awards ?? {}).length * 10;
+  });
+}
+
+async function seedVocabulary(page, exhausted) {
+  await page.goto("index.html");
+  await expect(page.locator("#study-home")).toBeVisible();
+  await page.evaluate(async exhausted => {
+    const database = await openPracticeStore();
+    const day = studyDay(Date.now());
+    const seeded = (lesson, correct, groups) => Object.fromEntries(correct.map((value, index) => [
+      `${lesson}-${index + 1}`, { correct: value, group: groups[index % groups.length], at: Date.now() - 60_000 + index },
+    ]));
+    const answers = exhausted ? [false, false, false, true, true, true, false, false, false]
+      : [false, false, false, true, true, true];
+    const first = seeded("letter-final", answers, ["school", "gate", "post"]);
+    await changePracticeState(database, studyProgressKey, () => ({
+      concepts: {
+        "letter-open": { introducedDay: day - 2, practiced: true,
+          first: seeded("letter-open", [true, true, true, true, true], ["school", "stage"]) },
+        "letter-final": { introducedDay: day - 1, practiced: true, first, dueDay: exhausted ? day : day + 1 },
+      },
+    }));
+    await changePracticeState(database, "lesson-letter-final", () => ({
+      history: Object.keys(first),
+      current: { id: "letter-final-1", version: 1, instance: "old-repeat", phase: "answer",
+        order: ["c1", "c2", "c3"], mistakes: 0, hints: 0, repeated: true },
+    }));
+    database.close();
+  }, exhausted);
+}
+
+test.beforeEach(async ({ context }) => {
+  await context.addInitScript(offset => {
+    const now = Date.now;
+    Date.now = () => now() + offset;
+  }, clockDate.getTime() - Date.now());
+});
+
+test("the post office exposes the same objects while its canvas moves", async ({ page }) => {
+  await page.addInitScript(() => {
+    const frames = new Set();
+    window.paperFrames = frames;
+    setInterval(() => {
+      const canvas = document.querySelector("#scene");
+      if (canvas && !canvas.hidden && canvas.closest("[data-paper-post]") && frames.size < 80) {
+        frames.add(canvas.toDataURL());
+      }
+    }, 65);
+  });
+  await page.goto("index.html?subject=math");
+  await page.getByRole("link", { name: "개수 세기 입문" }).click();
+  const ready = page.getByRole("group", { name: "보낼 초대장", exact: true });
+  const sent = page.getByRole("group", { name: "보낸 초대장", exact: true });
+  await expect(ready.getByRole("img", { name: "초대장" })).toHaveCount(4);
+  await expect(sent.getByText("비어 있어요")).toBeAttached();
+  await expect.poll(() => page.evaluate(() => window.paperFrames.size)).toBeGreaterThan(6);
+  await expect(page.locator("#scene")).toBeVisible();
+
+  const staticView = page.getByLabel("정적 장면 보기");
+  await staticView.focus();
+  await page.keyboard.press("Space");
+  await expect(page.locator("#scene")).toBeHidden();
+  await expect(ready.getByRole("img", { name: "초대장" })).toHaveCount(4);
+  await page.keyboard.press("Space");
+  await expect(page.locator("#scene")).toBeVisible();
+  await expect(ready.getByRole("img", { name: "초대장" })).toHaveCount(4);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+});
+
+test("reduced motion leaves the post office objects still and explorable", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("practice.html?mode=practice");
+  const objects = page.getByRole("group", { name: "보낼 초대장", exact: true }).getByRole("img");
+  await expect(objects).toHaveCount(4);
+  await expect(page.locator(".book")).not.toHaveAttribute("inert", "");
+  await expect(page.getByRole("button", { name: "장면 다시 보기" })).toBeHidden();
+  const frame = () => page.locator("#scene").evaluate(canvas => canvas.toDataURL());
+  const first = await frame();
+  await page.waitForTimeout(500);
+  expect(await frame()).toBe(first);
+});
+
+test("an answer, grade and automatic transition retain both three-second intervals", async ({ page }) => {
+  await page.goto("practice.html?mode=practice");
+  await expect(page.locator("#practice-prompt")).toContainText("모두 몇 장");
+  await page.evaluate(() => {
+    const feedback = document.querySelector("#selection");
+    const prompt = document.querySelector("#practice-prompt");
+    window.studyTimeline = {};
+    new MutationObserver(() => {
+      const times = window.studyTimeline;
+      if (feedback.textContent === "3초 뒤 결과를 보여 줘요.") times.selected ??= performance.now();
+      if (feedback.textContent.includes("정답이에요")) times.graded ??= performance.now();
+      if (prompt.textContent.includes("5장 중 1장")) times.advanced ??= performance.now();
+    }).observe(document.querySelector(".book"), { childList: true, subtree: true });
+  });
+  await page.getByRole("button", { name: "4", exact: true }).click();
+  await expect(page.locator("#selection")).toHaveText("3초 뒤 결과를 보여 줘요.");
+  expect(await score(page)).toBe(0);
+  await expect(page.locator("#selection")).toContainText("정답이에요");
+  await expect(page.locator("#practice-prompt")).toContainText("5장 중 1장");
+  const timing = await page.evaluate(() => window.studyTimeline);
+  expect(timing.graded - timing.selected).toBeGreaterThanOrEqual(2_900);
+  expect(timing.advanced - timing.graded).toBeGreaterThanOrEqual(2_900);
+  expect(await score(page)).toBe(10);
+  await expect(page.getByRole("group", { name: "보낼 초대장", exact: true }).getByRole("img")).toHaveCount(4);
+  await expect(page.getByRole("group", { name: "보낸 초대장", exact: true }).getByRole("img")).toHaveCount(1);
+});
+
+test("an unused vocabulary variant unlocks correction without rewriting earlier evidence", async ({ page }) => {
+  await seedVocabulary(page, false);
+  await page.goto("lesson.html?concept=letter-correction");
+  await expect(page.locator("#lesson-note")).toContainText("받침 있는 낱말");
+  await expect(page.locator("#lesson-review-date")).toHaveText("다음 복습은 12월 13일에 할 수 있어요.");
+  await page.getByRole("link", { name: "받침 있는 낱말 · 아직 안 푼 문제 풀기" }).click();
+  await expect(page.locator("#lesson-prompt")).toContainText("우체국 책상");
+  await expect(page.locator("#lesson-repeat-note")).toBeHidden();
+  await page.getByRole("button", { name: "연필", exact: true }).click();
+  await expect(page.locator("#lesson-feedback")).toContainText("정답이에요");
+  expect(await score(page)).toBe(10);
+  const firstResults = await page.evaluate(async () => {
+    const database = await openPracticeStore();
+    const records = await readPracticeRecords(database, [studyProgressKey]);
+    database.close();
+    return Object.values(records.get(studyProgressKey).concepts["letter-final"].first).map(item => item.correct);
+  });
+  expect(firstResults).toEqual([false, false, false, true, true, true, true]);
+  await page.goto("lesson.html?concept=letter-correction");
+  await expect(page.getByRole("button", { name: /번째 글자/ }).first()).toBeEnabled();
+});
+
+test("the locked lesson links to a scheduled review when no unseen questions remain", async ({ page }) => {
+  await seedVocabulary(page, true);
+  await page.goto("lesson.html?concept=letter-correction");
+  await expect(page.getByRole("link", { name: "받침 있는 낱말 · 다시 연습하기" })).toBeVisible();
+  await expect(page.locator("#lesson-review-date")).toHaveText("오늘 이 범위를 복습할 수 있어요.");
+  await page.getByRole("link", { name: "오늘 복습하기" }).click();
+  await expect(page.getByRole("heading", { name: "받침 있는 낱말 다시 만나기" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "오늘 복습 건너뛰기" })).toBeEnabled();
+});
+
+test("visible tabs share a single 30-minute and single-subject allowance", async ({ page, context }) => {
+  await context.addInitScript(() => {
+    Object.defineProperty(document, "hidden", { configurable: true, get: () => false });
+  });
+  await page.goto("practice.html?mode=practice");
+  await expect(page.getByRole("button", { name: "4", exact: true })).toBeEnabled();
+  const second = await context.newPage();
+  await second.goto("festival-timing.html");
+  await expect(second.locator("#timing-note")).toContainText("다른 탭에서 학습 중");
+  await second.goto("lesson.html?concept=letter-open");
+  await expect(second.locator("#lesson-note")).toContainText("오늘은 수학");
+
+  await page.evaluate(async () => {
+    const database = await openPracticeStore();
+    await changePracticeState(database, studyClockKey, current => ({ ...current, used: festivalDailyLimit, active: null }));
+    database.close();
+  });
+  await expect(page.locator("#festival-time-message")).toContainText("오늘 학습은 여기까지");
+  await expect(page.locator(".book")).toHaveAttribute("inert", "");
+  expect(await score(page)).toBe(0);
+});

@@ -13,7 +13,7 @@
   <script defer src="study-progress.js?v=scene-flow"></script>
   <script defer src="papercraft-motion.js?v=fold"></script>
   <script defer src="question-advance.js"></script>
-  <script defer src="lesson.js?v=fold"></script>
+  <script defer src="lesson.js?v=learning-guide"></script>
   <meta name="theme-color" content="#244a3c">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icons/storybook-192.png">
@@ -27,6 +27,14 @@
     <h1 id="lesson-title">동화 속 연습장</h1>
     <p id="lesson-time"></p>
     <p id="lesson-note" role="status"></p>
+    <section id="lesson-guide" class="paper" aria-labelledby="lesson-guide-title" hidden>
+      <h2 id="lesson-guide-title">지금 할 수 있는 연습</h2>
+      <p id="lesson-review-date" hidden></p>
+      <div class="controls">
+        <a id="lesson-prerequisite" class="action"></a>
+        <a id="lesson-prerequisite-review" class="action" hidden>오늘 복습하기</a>
+      </div>
+    </section>
     <div class="controls">
       <button id="lesson-end" type="button" hidden>오늘은 여기까지</button>
     </div>

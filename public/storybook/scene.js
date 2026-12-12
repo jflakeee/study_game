@@ -337,9 +337,10 @@ function mountScene(canvas, fallback, summary, reducedMotion, reviewMode, theme)
     cancelAnimationFrame(frame);
     frame = 0;
     canvas.hidden = staticMode;
-    fallback.hidden = !staticMode;
+    fallback.hidden = !staticMode && !postScene;
+    fallback.classList.toggle("sr-only", postScene && !staticMode);
     if (explorer) explorer.hidden = staticMode;
-    const target = staticMode ? fallback : people;
+    const target = staticMode || postScene ? fallback : people;
     if (target && (describedSnapshot !== snapshot || describedTarget !== target)) {
       showStatic(target);
       describedSnapshot = snapshot;

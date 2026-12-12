@@ -1332,6 +1332,75 @@
       }
     },
     {
+      "id": "letter-final-7",
+      "version": 1,
+      "concept": "letter-final",
+      "scene": "post",
+      "group": "post",
+      "format": "choice",
+      "prompt": "우체국 책상에서 편지를 써요. 손에 든 물건의 이름을 고르세요.",
+      "choices": [
+        { "id": "c1", "value": "책상" },
+        { "id": "c2", "value": "연필" },
+        { "id": "c3", "value": "깃발" }
+      ],
+      "answer": "c2",
+      "hint": "두 글자에 받침 ㄴ과 ㄹ이 있는 낱말을 찾아보세요.",
+      "explanation": "손에 든 연필로 봉투에 이름을 써요.",
+      "seconds": 35,
+      "reward": "letter-final-7",
+      "status": "published",
+      "clue": "한쪽 끝이 뾰족해요. 종이에 이름을 쓰는 데 써요.",
+      "icon": "✏️",
+      "review": { "version": 1, "scope": "prototype", "date": "2026-12-12" }
+    },
+    {
+      "id": "letter-final-8",
+      "version": 1,
+      "concept": "letter-final",
+      "scene": "stage",
+      "group": "stage",
+      "format": "choice",
+      "prompt": "공연이 시작되어 무대 뒤에서 기다려요. 손잡이를 눌러 여는 물건의 이름을 고르세요.",
+      "choices": [
+        { "id": "c1", "value": "달" },
+        { "id": "c2", "value": "별" },
+        { "id": "c3", "value": "문" }
+      ],
+      "answer": "c3",
+      "hint": "글자 아래에 받침 ㄴ이 있는지 살펴보세요.",
+      "explanation": "문을 열고 무대로 가요.",
+      "seconds": 35,
+      "reward": "letter-final-8",
+      "status": "published",
+      "clue": "손잡이가 달려 있어요. 열면 반대쪽으로 지나갈 수 있어요.",
+      "icon": "🚪",
+      "review": { "version": 1, "scope": "prototype", "date": "2026-12-12" }
+    },
+    {
+      "id": "letter-final-9",
+      "version": 1,
+      "concept": "letter-final",
+      "scene": "square",
+      "group": "square",
+      "format": "choice",
+      "prompt": "축제 안내소 앞의 장대 끝에서 바람에 흔들리는 물건의 이름을 고르세요.",
+      "choices": [
+        { "id": "c1", "value": "깃발" },
+        { "id": "c2", "value": "책상" },
+        { "id": "c3", "value": "별" }
+      ],
+      "answer": "c1",
+      "hint": "받침 ㅅ과 ㄹ이 들어 있는 두 글자 낱말을 찾아보세요.",
+      "explanation": "안내소 앞에 단 깃발이 펄럭여요.",
+      "seconds": 35,
+      "reward": "letter-final-9",
+      "status": "published",
+      "clue": "색이 있는 천이나 종이를 장대 끝에 달았어요.",
+      "icon": "🚩",
+      "review": { "version": 1, "scope": "prototype", "date": "2026-12-12" }
+    },
+    {
       "id": "letter-correction-stage",
       "version": 1,
       "concept": "letter-correction",
