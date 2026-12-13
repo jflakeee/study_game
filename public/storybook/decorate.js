@@ -155,7 +155,7 @@ function save(update) {
     state = result.value;
     if (state.done) clock.setActive(false);
     render();
-    return true;
+    return result;
   });
   pending = write.catch(() => {});
   return write;
@@ -186,12 +186,13 @@ color.addEventListener("change", () => {
 });
 
 check.addEventListener("click", async () => {
-  if (!await save(current => {
+  const result = await save(current => {
     const matches = task.slots.every((slot, index) => pieceFor(current.placements[index])?.kind === slot.kind);
     return { ...current, checked: true, done: matches, earned: matches ? [`${taskKey}-01`] : current.earned };
-  })) return;
+  });
+  if (!result) return;
   if (state.done) {
-    feedback.textContent = "모두 알맞게 놓았어요! 10 XP를 받았어요.";
+    feedback.textContent = studyTaskFeedback("모두 알맞게 놓았어요!", result.awarded);
     finish.focus();
   } else {
     const empty = task.slots.filter((slot, index) => !state.placements[index]).map(slot => slot.label);
@@ -226,7 +227,7 @@ end.addEventListener("click", async () => {
 async function initialize() {
   try {
     database = await openPracticeStore();
-    state = (await readPracticeRecords(database, [taskKey])).get(taskKey) ?? initial;
+    state = await openStudyTask(database, taskKey, initial);
   } catch {
     database = undefined;
   }

@@ -124,7 +124,7 @@ async function act(update) {
     if (!result.ok) return false;
     state = result.value;
     render();
-    return true;
+    return result;
   } finally {
     busy = false;
   }
@@ -140,11 +140,12 @@ async function edit(index) {
 }
 
 check.addEventListener("click", async () => {
-  if (!await act(current => pattern.every((beat, index) => beat === current.beats[index])
-    ? { ...current, earned: ["festival-rhythm-01"] } : current)) return;
+  const result = await act(current => pattern.every((beat, index) => beat === current.beats[index])
+    ? { ...current, earned: ["festival-rhythm-01"] } : current);
+  if (!result) return;
   if (state.earned.length) {
     clock.setActive(false);
-    feedback.textContent = "견본과 같은 박자를 만들었어요! 10 XP를 받았어요.";
+    feedback.textContent = studyTaskFeedback("견본과 같은 박자를 만들었어요!", result.awarded);
     finish.focus();
   } else {
     const empty = state.beats.includes(null);
@@ -157,11 +158,10 @@ check.addEventListener("click", async () => {
 async function initialize() {
   try {
     database = await openPracticeStore();
-    state = await changePracticeState(database, rhythmKey, saved => saved ?? initial);
+    state = await openStudyTask(database, rhythmKey, initial);
   } catch {
     database = undefined;
   }
-  if (state.earned.length) feedback.textContent = "견본과 같은 박자를 만들었어요!";
   clock = createFestivalClock(database, showTime, { activity: rhythmKey });
   bindStudySummary(clock, document.querySelector("#rhythm-note").parentElement);
   clock.setActive(!state.earned.length);

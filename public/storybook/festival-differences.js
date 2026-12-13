@@ -153,7 +153,7 @@ async function select(tile) {
       { transform: "translateY(0) scale(1)", opacity: 1 },
     ], 320);
     const completedMessage = collecting ? "같은 모양 세 개를 모두 모았어요!" : "달라진 세 곳을 모두 찾았어요!";
-    feedback.textContent = complete() ? `${completedMessage} 10 XP를 받았어요.`
+    feedback.textContent = complete() ? studyTaskFeedback(completedMessage, result.awarded)
       : collecting ? `견본과 같은 ${tile.label} 조각을 모았어요.`
         : `${tile.position}이 달라요. ${tile.label} → ${tile.other[1]}.`;
     if (complete()) finish.focus();
@@ -167,7 +167,7 @@ async function select(tile) {
 async function initialize() {
   try {
     database = await openPracticeStore();
-    state = await changePracticeState(database, gameKey, stored => stored ?? initial);
+    state = await openStudyTask(database, gameKey, initial);
   } catch {
     database = undefined;
   }

@@ -11,6 +11,8 @@ if (practiceMode) {
   const storageNote = document.querySelector("#practice-storage");
   const answerChoices = document.querySelector(".numerals");
   const repeatNote = document.querySelector("#practice-repeat-note");
+  const solved = document.querySelector("#practice-solved");
+  const requestedItem = new URLSearchParams(location.search).get("item");
   const automaticAdvance = createQuestionAdvance();
   const [startButton, moveButton, resultButton] = phases;
   const exercises = {
@@ -218,7 +220,6 @@ if (practiceMode) {
   let activeReviewDay;
   let offerAtEntry = false;
   let postEntryPending = postScene;
-  let repeatOnEntry = false;
 
   function restoreMain(current, day) {
     const review = current.review;
@@ -262,7 +263,7 @@ if (practiceMode) {
       completed: festivalMode ? planned.state.chapter?.ended === true && !saved.chapter?.ended : Boolean(answerResult),
       story: festivalMode && planned.state.chapter?.ended && !saved.chapter?.ended ? endings[planned.state.chapter.role] : undefined,
       award: planned.state.earned.find(id => !saved.earned.includes(id)),
-      evidence: answered ? {
+      evidence: answered && !next.repeated ? {
         concept, item: next.item, group: exercise?.counting ? "tokens" : doctorReview || next.item.startsWith("doctor-")
           ? "clinic" : next.item.startsWith("ball-") ? "ball" : "festival",
         independent: before.answers.length === 0 ? next.answers[0] === exercise.answer : undefined,
@@ -311,20 +312,45 @@ if (practiceMode) {
     return "";
   }
 
-  function canRepeat(current) {
-    return !readOnly && !current.chapter?.ended && !current.doctorEnded &&
-      !exercises[current.attempt.item]?.review && Boolean(outcome(current.attempt));
+  function solvedItems(current) {
+    const answered = outcome(current.attempt) ? [current.attempt.item] : [];
+    return [...new Set([...(current.completedItems ?? []), ...current.earned, ...answered])]
+      .filter(item => Object.hasOwn(exercises, item));
   }
 
-  function repeatQuestion(current) {
-    if (!canRepeat(current)) return current;
-    const { attempt } = current;
-    const completedItems = current.completedItems ?? [];
+  function restorePractice(current) {
+    const { repeatReturn, ...rest } = current;
+    const restored = { ...rest, ...repeatReturn, revision: current.revision + 1 };
+    return restored.chapter?.ended || restored.doctorEnded ? restored : repeatQuestion(restored);
+  }
+
+  function repeatQuestion(current, requested) {
+    const completedItems = solvedItems(current);
+    const explicit = completedItems.includes(requested);
+    const { attempt, chapter, doctorEnded, review } = current;
+    if (!explicit && !outcome(attempt)) return current;
+    const item = explicit ? requested : attempt.item;
+    if (item === attempt.item && !outcome(attempt)) return current;
+    const role = festivalMode && (Object.keys(chapterItems).find(name =>
+      chapterItems[name].includes(item) || smallerChapterItems[name].includes(item)) ?? chapter?.role);
     return {
       ...current, revision: current.revision + 1,
-      completedItems: completedItems.includes(attempt.item) ? completedItems : [...completedItems, attempt.item],
-      attempt: { ...attempt, id: crypto.randomUUID(), answers: [], repeated: true },
+      completedItems,
+      ...(festivalMode && role && { chapter: { ...chapter, role, ended: false } }),
+      ...(doctorReview && { doctorEnded: false }),
+      ...(explicit && {
+        review: null,
+        repeatReturn: current.repeatReturn ?? { attempt, chapter, doctorEnded, review },
+      }),
+      attempt: { ...blankAttempt(item), moved: ballMode && item.startsWith("ball-"), repeated: true },
     };
+  }
+
+  function solvedPrompt(item) {
+    const exercise = exercises[item];
+    if (exercise.counting || exercise.review) return `${exercise.start}${postScene ? "장" : "개"} 세기`;
+    const unit = postScene ? "장" : item.startsWith("doctor-") ? "명" : "개";
+    return `${exercise.start}${unit} 중 ${exercise.moved ?? 1}${unit} 옮기기 · 남은 수`;
   }
 
   function renderLedger(attempt, reviewing) {
@@ -384,6 +410,7 @@ if (practiceMode) {
 
   function render(lastState, replay = false) {
     const { attempt } = state;
+    if (!readOnly) updateSolvedQuestions(solved, solvedItems(state).map(id => ({ id, prompt: solvedPrompt(id) })));
     const exercise = exercises[attempt.item];
     const role = state.chapter?.role;
     const doctorScene = !exercise?.review && (doctorReview || (festivalMode && role === "doctor" && attempt.item.startsWith("doctor-")));
@@ -456,7 +483,7 @@ if (practiceMode) {
     ledgerButton.hidden = !lanternScene || reviewing;
     showRewards();
     question.hidden = !attempt.moved && !counting;
-    repeatNote.hidden = question.hidden || !attempt.repeated;
+    repeatNote.hidden = !attempt.repeated;
     if (doctorReview) document.querySelector("#doctor-intro").hidden = attempt.moved;
     question.textContent = exercise?.counting ? "처음 배우는 개수 세기 · 하나씩 세어 보세요. 토큰은 몇 개 있나요?"
       : reviewing
@@ -637,7 +664,13 @@ if (practiceMode) {
     const { attempt } = state;
     if (attempt.id !== previous.id || attempt.item !== previous.item || !outcome(attempt)) return;
     const exercise = exercises[attempt.item];
-    if (exercise.review) {
+    if (state.repeatReturn) {
+      if (await apply(restorePractice)) {
+        const url = new URL(location.href);
+        url.searchParams.delete("item");
+        history.replaceState(history.state, "", url);
+      }
+    } else if (exercise.review) {
       if (await apply(current => resumeStory(current, current.review?.outcome))) {
         (question.hidden ? spinButton : question).focus();
       }
@@ -663,7 +696,7 @@ if (practiceMode) {
     if (busy) return;
     const exercise = exercises[state.attempt.item];
     if (exercise?.review) void apply(current => resumeStory(current, current.review?.outcome));
-    else if (postScene) void apply(repeatQuestion);
+    else if (postScene) void apply(current => repeatQuestion(current));
     else if (festivalMode) {
       void apply(current => {
         const item = easierChapterItem(current);
@@ -827,19 +860,9 @@ if (practiceMode) {
       requirement.href = url.href;
       requirement.textContent = `${studyActivities[intro].title}부터 하기`;
     }
-    if (postEntryPending && canStudy && !repeatOnEntry && !busy) {
+    if (postEntryPending && canStudy && !busy) {
       postEntryPending = false;
       queuePostEntry();
-    }
-    if (repeatOnEntry && canStudy && !busy) {
-      repeatOnEntry = false;
-      const previousId = state.attempt.id;
-      void apply(repeatQuestion).then(saved => {
-        if (postScene && saved && state.attempt.id !== previousId && postEntryPending) {
-          postEntryPending = false;
-          queuePostEntry();
-        }
-      });
     }
     if (offerAtEntry && canStudy && !busy) {
       offerAtEntry = false;
@@ -868,7 +891,11 @@ if (practiceMode) {
   async function initPractice() {
     try {
       database = await openPracticeStore();
-      if (!await saveWithReview(current => current)) state = startingState();
+      if (!await saveWithReview(current => {
+        if (readOnly) return current;
+        if (current.repeatReturn && !requestedItem) return restorePractice(current);
+        return repeatQuestion(current, requestedItem);
+      })) state = startingState();
     } catch {
       markUnsaved();
       state = startingState();
@@ -885,7 +912,6 @@ if (practiceMode) {
     bindStudySummary(clock, timerPanel);
     activeReviewDay = studyDay(Date.now());
     offerAtEntry = state.revision === 0 && (doctorReview || ballMode);
-    repeatOnEntry = canRepeat(state);
     busy = false;
     resumePendingAnswer();
     await clock.checkpoint();
@@ -898,11 +924,6 @@ if (practiceMode) {
   window.addEventListener("focus", () => {
     if (state) void refreshRewards().then(showRewards);
   });
-  window.addEventListener("pageshow", event => {
-    if (!event.persisted || !state) return;
-    postEntryPending = postScene;
-    repeatOnEntry = canRepeat(state);
-    resumePendingAnswer();
-  });
+  window.addEventListener("pageshow", refreshRestoredStudyPage);
   void initPractice();
 }

@@ -214,3 +214,93 @@ test("visible tabs share a single 30-minute and single-subject allowance", async
   await expect(page.locator(".book")).toHaveAttribute("inert", "");
   expect(await score(page)).toBe(0);
 });
+
+test("a finished lesson opens unanswered from its solved list while an untried question stays distinct", async ({ page }) => {
+  await page.goto("lesson.html?concept=letter-open&item=letter-open-1");
+  const choices = page.locator("#lesson-choices button");
+  const note = page.locator("#lesson-repeat-note");
+  const prompt = page.locator("#lesson-prompt");
+  const answer = page.getByRole("button", { name: "나무", exact: true });
+  await expect(answer).toBeEnabled();
+  const originalPrompt = await prompt.innerText();
+  await expect(note).toBeHidden();
+  await answer.click();
+  await expect(page.locator("#lesson-feedback")).toContainText("10 XP");
+  await expect(page.getByRole("button", { name: "모자", exact: true })).toBeEnabled();
+  await expect(note).toBeHidden();
+
+  await page.locator("#lesson-solved summary").click();
+  await page.locator("#lesson-solved ul a").first().click();
+  await expect(note).toBeVisible();
+  await expect(prompt).toHaveText(originalPrompt);
+  await expect(choices.first()).toBeEnabled();
+  await expect(page.locator('#lesson-choices [aria-pressed="true"]')).toHaveCount(0);
+  await expect(page.locator("#lesson-feedback")).toBeEmpty();
+  await answer.click();
+  await expect(page.locator("#lesson-feedback")).toContainText("정답이에요");
+  expect(await score(page)).toBe(10);
+});
+
+test("a saved post office answer can be opened from the solved list and leaves the next question intact", async ({ page }) => {
+  await page.goto("practice.html?mode=practice");
+  const answer = page.getByRole("button", { name: "4", exact: true });
+  await answer.click();
+  await expect(page.locator("#selection")).toContainText("정답이에요");
+  await expect(page.locator("#practice-prompt")).toContainText("5장 중 1장");
+  await page.locator("#practice-solved summary").click();
+  await page.getByRole("link", { name: "4장 세기", exact: true }).click();
+  await expect(page.locator("#practice-repeat-note")).toBeVisible();
+  await expect(answer).toBeEnabled();
+  await expect(page.locator("#selection")).toBeEmpty();
+  await expect(page.locator('.numerals [aria-pressed="true"]')).toHaveCount(0);
+  await answer.click();
+  await expect(page.locator("#selection")).toContainText("정답이에요");
+  await expect(page.locator("#practice-prompt")).toContainText("5장 중 1장");
+  await expect(page.locator("#practice-repeat-note")).toBeHidden();
+  expect(await score(page)).toBe(10);
+});
+
+test("a finished story scene opens as an unanswered replay with its original career", async ({ page }) => {
+  await page.goto("index.html");
+  await expect(page.locator("#study-home")).toBeVisible();
+  await page.evaluate(async () => {
+    const db = await openPracticeStore();
+    await changePracticeState(db, "festival", () => ({
+      revision: 5, chapter: { role: "teacher", number: 2, ended: true },
+      attempt: { id: "old", item: "teacher-followup", moved: true, answers: [5], graded: true },
+      earned: ["teacher-followup"],
+    }));
+    db.close();
+  });
+  await page.goto("practice.html?mode=festival");
+  await expect(page.locator("#festival-title")).toContainText("2장");
+  await expect(page.locator("#practice-repeat-note")).toBeVisible();
+  await page.getByRole("button", { name: "길에 종이등 달기" }).click();
+  await expect(page.locator("#practice-prompt")).toContainText("종이등 7개 중 2개");
+  await expect(page.getByRole("button", { name: "5", exact: true })).toBeEnabled();
+  await expect(page.locator("#selection")).toBeEmpty();
+});
+
+test("a completed route starts fresh when reopened and replaying it awards no additional XP", async ({ page }) => {
+  await page.goto("paper-route.html");
+  const finish = page.locator("#route-finish");
+  const repeat = page.locator("[data-study-repeat]");
+  for (let run = 0; run < 2; run++) {
+    await expect(page.locator("#route-location")).toContainText("3줄 1칸");
+    await expect(finish).toBeHidden();
+    if (run === 0) await expect(repeat).toBeHidden();
+    else await expect(repeat).toBeVisible();
+    for (const [step, turn] of [0, -1, 1, -1].entries()) {
+      await page.locator(`#route-actions [data-turn="${turn}"]`).click();
+      await expect.poll(() => page.evaluate(() => state.step)).toBe(step + 1);
+    }
+    await expect(finish).toBeVisible();
+    expect(await score(page)).toBe(10);
+    if (run === 0) {
+      await expect(page.locator("#route-feedback")).toContainText("10 XP");
+      await page.reload();
+    } else {
+      await expect(page.locator("#route-feedback")).toHaveText("안내판에 도착했어요!");
+    }
+  }
+});

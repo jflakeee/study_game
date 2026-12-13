@@ -109,7 +109,7 @@ async function move(turn) {
 
     if (complete()) clock.setActive(false);
     render();
-    feedback.textContent = complete() ? "안내판에 도착했어요! 10 XP를 받았어요." : `한 칸 이동했어요. ${locationText.textContent}`;
+    feedback.textContent = complete() ? studyTaskFeedback("안내판에 도착했어요!", result.awarded) : `한 칸 이동했어요. ${locationText.textContent}`;
     if (complete()) finish.focus();
   } finally {
     busy = false;
@@ -124,7 +124,7 @@ for (const button of actions.querySelectorAll("[data-turn]")) {
 async function initialize() {
   try {
     database = await openPracticeStore();
-    state = await changePracticeState(database, routeKey, stored => stored ?? initial);
+    state = await openStudyTask(database, routeKey, initial);
   } catch {
     database = undefined;
   }

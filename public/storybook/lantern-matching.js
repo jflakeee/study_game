@@ -187,7 +187,7 @@ async function pair(value) {
     saved = result.value;
 
     if (correct) chosen = null;
-    feedback.textContent = completed() ? `${completionMessage()} 10 XP를 받았어요.`
+    feedback.textContent = completed() ? studyTaskFeedback(completionMessage(), result.awarded)
       : ordering
         ? (correct ? `${value}개 묶음을 놓았어요. 다음 묶음을 골라 보세요.`
           : "남은 묶음의 종이등 수를 비교해 보세요.")
@@ -220,11 +220,10 @@ function completionMessage() {
 async function initialize() {
   try {
     database = await openPracticeStore();
-    saved = await changePracticeState(database, taskKey, stored => stored ?? initial);
+    saved = await openStudyTask(database, taskKey, initial);
   } catch {
     database = undefined;
   }
-  if (completed()) feedback.textContent = completionMessage();
   clock = createFestivalClock(database, showTime, { activity: taskKey });
   bindStudySummary(clock, document.querySelector("#match-time-note").parentElement);
   clock.setActive(!completed());

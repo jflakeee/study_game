@@ -70,7 +70,7 @@ function studyGate(activityId, progress, existing) {
   // A pre-upgrade bookmark keeps the lesson that had already been opened.
   if (existing?.chapter?.role || existing?.attempt?.moved ||
       existing?.attempt?.answers?.length || existing?.review?.returnAttempt ||
-      existing?.paired?.length || existing?.earned?.length) return "";
+      existing?.paired?.length || existing?.earned?.length || existing?.repeated) return "";
 
   const required = activity.gate;
   const mastery = studyMastery(progress?.concepts?.[required]);
@@ -187,12 +187,48 @@ function showStudyEndLink(container, visible, area) {
 function saveStudyTask(clock, key, initial, update, describe) {
   return clock.commit([key], (records, put) => {
     const current = records.get(key) ?? initial;
-    const value = update(current);
+    const next = update(current);
+    const value = current.repeated && !next.repeated ? { ...next, repeated: true } : next;
     put(key, value);
     const completed = value.earned?.length > 0 && !current.earned?.length;
     const description = describe(value, current);
-    return { value, completed, award: completed ? value.earned.at(-1) : null, ...description };
+    return { value, completed, ...description, award: completed && !value.repeated ? value.earned.at(-1) : null };
   });
+}
+
+function refreshRestoredStudyPage(event) {
+  if (event.persisted) location.reload();
+}
+
+async function openStudyTask(database, key, initial) {
+  const state = await changePracticeState(database, key, saved => saved?.earned?.length || saved?.done
+    ? { ...initial, repeated: true } : saved ?? initial);
+  document.querySelector("[data-study-repeat]").hidden = !state.repeated;
+  window.addEventListener("pageshow", refreshRestoredStudyPage);
+  return state;
+}
+
+function studyTaskFeedback(message, awarded) {
+  return awarded ? `${message} 10 XP를 받았어요.` : message;
+}
+
+function updateSolvedQuestions(details, questions) {
+  const ids = JSON.stringify(questions.map(question => question.id));
+  if (details.dataset.items === ids) return;
+  details.dataset.items = ids;
+  details.hidden = !questions.length;
+  details.querySelector("ul").replaceChildren(...questions.map(question => {
+    const item = document.createElement("li");
+    const link = document.createElement("a");
+    const url = new URL(location.href);
+    url.searchParams.delete("new");
+    url.searchParams.delete("review");
+    url.searchParams.set("item", question.id);
+    link.href = url.href;
+    link.textContent = question.prompt;
+    item.append(link);
+    return item;
+  }));
 }
 
 function taskEvidence(key, complete) {

@@ -29,6 +29,7 @@ const read = document.querySelector("#lesson-read");
 const replay = document.querySelector("#lesson-replay");
 const motionNote = document.querySelector("#lesson-motion-note");
 const repeatNote = document.querySelector("#lesson-repeat-note");
+const solved = document.querySelector("#lesson-solved");
 const reveal = document.querySelector("#lesson-reveal");
 const skip = document.querySelector("#lesson-skip");
 const feedback = document.querySelector("#lesson-feedback");
@@ -84,8 +85,7 @@ function chooseQuestion(current, review = false, progress) {
   const history = current.history ?? [];
   const previous = progress?.concepts?.[conceptId]?.lastItem;
   if (review) return available.find(question => question.id !== previous) ?? available[0];
-  const requested = available.find(question => question.id === params.get("item") && !history.includes(question.id));
-  return requested ?? available.find(question => !history.includes(question.id))
+  return available.find(question => !history.includes(question.id))
     ?? available.reduce((oldest, item) => history.indexOf(item.id) < history.indexOf(oldest.id) ? item : oldest, available[0]);
 }
 
@@ -351,6 +351,9 @@ function renderPaperNotice(attempt, question) {
 
 function render() {
   if (!catalog) return;
+  const history = record.history ?? [];
+  updateSolvedQuestions(solved, history.map(id => catalog.questions.find(question => question.id === id &&
+    question.concept === conceptId && question.status === "published")).filter(Boolean));
   const attempt = currentAttempt();
   const question = questionFor(attempt);
   const done = attempt?.phase === "completed";
@@ -472,12 +475,15 @@ async function openQuestion(advance = false) {
     const today = dayClock.day;
     const old = stored.current?.reviewDay !== undefined && stored.current.reviewDay !== today ? stored.previous : stored.current;
     const oldQuestion = questionFor(old);
+    const requested = !advance && !reviewRequested && publishedQuestions(conceptId, progress)
+      .find(question => question.id === params.get("item"));
     const hasDraft = old?.pendingAnswer !== undefined || old?.selected !== undefined ||
       old?.position !== undefined || old?.hints > 0;
     const newPractice = !reviewRequested && params.get("new") === "1" &&
       (old?.phase === "completed" || (old?.repeated && !hasDraft)) &&
       publishedQuestions(conceptId, progress).some(question => !(stored.history ?? []).includes(question.id));
-    if (!advance && !newPractice && oldQuestion && (old.phase !== "completed" || !reviewRequested) &&
+    if (!advance && !newPractice && oldQuestion && (!requested || requested.id === old.id) &&
+        (old.phase !== "completed" || !reviewRequested) &&
         (old.reviewDay !== undefined || !reviewRequested)) {
       if (old.phase === "completed") {
         const attempt = { ...makeAttempt(oldQuestion, undefined, true), order: old.order };
@@ -499,14 +505,19 @@ async function openQuestion(advance = false) {
       }
       put(reviewKey, { ...reviews, slot: { day: today, item: lessonKey, status: "offered" } });
     }
-    const question = chooseQuestion(stored, reviewRequested, progress);
+    const question = requested || chooseQuestion(stored, reviewRequested, progress);
     if (!question) {
       refused = "이 범위에 준비된 문제가 없어요.";
       return null;
     }
-    const attempt = makeAttempt(question, reviewRequested ? today : undefined, stored.history?.includes(question.id));
+    const repeated = stored.history?.includes(question.id);
+    const drafts = { ...stored.drafts };
+    if (requested && oldQuestion && old.phase !== "completed" && old.reviewDay === undefined) drafts[old.id] = old;
+    const draft = !repeated && !reviewRequested && drafts[question.id];
+    if (!reviewRequested) delete drafts[question.id];
+    const attempt = draft && questionFor(draft) ? draft : makeAttempt(question, reviewRequested ? today : undefined, repeated);
     return {
-      value: { ...stored, current: attempt, previous: reviewRequested ? old : null },
+      value: { ...stored, current: attempt, previous: reviewRequested ? old : null, drafts },
       bookmark: catalog.scenes[question.scene],
     };
   });
@@ -519,6 +530,12 @@ async function openQuestion(advance = false) {
     return;
   }
   if (committed) {
+    if (advance && params.has("item")) {
+      params.delete("item");
+      const url = new URL(location.href);
+      url.searchParams.delete("item");
+      history.replaceState(history.state, "", url);
+    }
     opened = true;
     setFeedback("");
     render();
@@ -593,7 +610,8 @@ async function gradeAnswer(attempt) {
     },
     completed: !found,
     award: correct && !finding && !current.repeated ? question.reward : null,
-    evidence: found ? undefined : evidenceFor(current, question, current.hints || current.mistakes ? undefined : correct, correct),
+    evidence: found || (current.repeated && current.reviewDay === undefined) ? undefined
+      : evidenceFor(current, question, current.hints || current.mistakes ? undefined : correct, correct),
   })), `${attempt.instance}:${attempt.phase}:answer`);
   if (!saved) return;
   if (found) {
@@ -623,7 +641,7 @@ async function revealAnswer() {
       attempt: retry ? { ...makeAttempt(question, undefined, true), order: current.order }
         : { ...current, phase: "completed" },
       completed: true,
-      evidence: evidenceFor(current, question, undefined, false, true),
+      evidence: current.repeated && retry ? undefined : evidenceFor(current, question, undefined, false, true),
     };
   }), `${attempt.instance}:${attempt.phase}:reveal`);
   if (!saved) return;
@@ -684,13 +702,7 @@ function queueOpening() {
   clock.setActive(true);
 }
 
-window.addEventListener("pageshow", event => {
-  if (!event.persisted || !clock) return;
-  if (!reviewRequested && currentAttempt()?.phase === "completed") {
-    queueOpening();
-    void clock.checkpoint();
-  } else resumeAnswer();
-});
+window.addEventListener("pageshow", refreshRestoredStudyPage);
 
 async function initialize() {
   if (!activity || !concept) {
@@ -713,10 +725,16 @@ async function initialize() {
     back.href = studyActivities.festival.href;
     back.textContent = "광장 이야기로";
   }
-  clock = createFestivalClock(database, showTime, { subject: concept.subject, activity: lessonKey, review: reviewRequested });
   const attempt = currentAttempt();
-  const completed = attempt?.phase === "completed" && questionFor(attempt) && (!reviewRequested || attempt.reviewDay !== undefined);
-  if (!completed || !reviewRequested) queueOpening();
+  if (reviewRequested && attempt?.phase === "completed" && attempt.reviewDay !== undefined && questionFor(attempt)) {
+    const url = new URL(location.href);
+    url.searchParams.delete("review");
+    url.searchParams.set("item", attempt.id);
+    location.replace(url);
+    return;
+  }
+  clock = createFestivalClock(database, showTime, { subject: concept.subject, activity: lessonKey, review: reviewRequested });
+  queueOpening();
   await clock.checkpoint();
 }
 

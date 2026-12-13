@@ -10,10 +10,10 @@
   <script defer src="paper-world.js?v=visual-review"></script>
   <script defer src="practice-store.js"></script>
   <script defer src="festival-clock.js?v=scene-flow"></script>
-  <script defer src="study-progress.js?v=scene-flow"></script>
+  <script defer src="study-progress.js?v=repeat"></script>
   <script defer src="papercraft-motion.js?v=visible"></script>
   <script defer src="question-advance.js"></script>
-  <script defer src="lesson.js?v=visible-scene"></script>
+  <script defer src="lesson.js?v=repeat"></script>
   <meta name="theme-color" content="#244a3c">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icons/storybook-192.png">
@@ -65,6 +65,10 @@
         <a id="lesson-finish" class="action" href="index.html" hidden>동화로 돌아가기</a>
       </div>
     </section>
+    <details id="lesson-solved" hidden>
+      <summary>이미 푼 문제 골라 다시 풀기</summary>
+      <ul class="activity-list"></ul>
+    </details>
   </main>
 </body>
 </html>

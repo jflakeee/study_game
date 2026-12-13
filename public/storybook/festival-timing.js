@@ -103,7 +103,7 @@ place.addEventListener("click", async () => {
     state = result.value;
 
     if (complete()) {
-      feedback.textContent = "길을 모두 밝혔어요! 10 XP를 받았어요.";
+      feedback.textContent = studyTaskFeedback("길을 모두 밝혔어요!", result.awarded);
       clock.setActive(false);
     } else {
       feedback.textContent = "등을 올렸어요. 다음 신호를 기다려요.";
@@ -123,7 +123,7 @@ document.addEventListener("visibilitychange", () => {
 async function initialize() {
   try {
     database = await openPracticeStore();
-    state = await changePracticeState(database, timingKey, saved => saved ?? initial);
+    state = await openStudyTask(database, timingKey, initial);
   } catch {
     database = undefined;
   }
