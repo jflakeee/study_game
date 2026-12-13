@@ -3,6 +3,52 @@
 const paperReducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const paperMotions = new WeakMap();
 
+function createPaperSceneEntry() {
+  let target;
+  let play;
+  let inView = false;
+  let pending = false;
+  let timer;
+
+  function refresh() {
+    if (!pending || !inView || document.hidden || paperReducedMotion.matches) {
+      clearTimeout(timer);
+      timer = undefined;
+      return;
+    }
+    if (timer !== undefined) return;
+    timer = setTimeout(() => {
+      timer = undefined;
+      if (document.hidden || paperReducedMotion.matches || !inView) return;
+      pending = false;
+      play();
+    }, 260);
+  }
+
+  const observer = typeof IntersectionObserver === "function" && new IntersectionObserver(entries => {
+    const entry = entries.findLast(candidate => candidate.target === target);
+    if (!entry) return;
+    inView = entry.intersectionRatio >= .35;
+    refresh();
+  }, { threshold: .35 });
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden && play) pending = true;
+    refresh();
+  });
+  paperReducedMotion.addEventListener("change", refresh);
+
+  return (element, action) => {
+    if (observer) observer.disconnect();
+    target = element;
+    play = action;
+    inView = !observer;
+    pending = true;
+    refresh();
+    if (observer) observer.observe(element);
+  };
+}
+
 function stopPaperMotion(piece) {
   paperMotions.get(piece)?.cancel();
 }
@@ -30,7 +76,7 @@ function playPaperFold(piece, delay = 0) {
     { transform: "perspective(260px) rotateX(8deg)", transformOrigin: "center bottom", offset: .63 },
     { transform: "perspective(260px) rotateX(-3deg)", transformOrigin: "center bottom", offset: .82 },
     { transform: "perspective(260px) rotateX(0deg)", transformOrigin: "center bottom" },
-  ], { duration: 720, delay, fill: "backwards", easing: "ease-out" });
+  ], { duration: 1000, delay, fill: "backwards", easing: "ease-out" });
 }
 
 function playPaperArrival(piece, previousBounds) {

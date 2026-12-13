@@ -38,6 +38,8 @@ if (practiceMode) {
   const ballPanel = document.querySelector("#ball-panel");
   const postScene = mode === "practice";
   const postReplay = document.querySelector("#post-replay-animation");
+  const postMotionNote = document.querySelector("#post-motion-note");
+  const showPostEntry = postScene ? createPaperSceneEntry() : null;
   const face = document.querySelector("#ball-face");
   const spinButton = document.querySelector("#ball-spin");
   const cardsMode = document.querySelector("#ball-cards-mode");
@@ -166,9 +168,14 @@ if (practiceMode) {
     document.title = "초대장을 준비해요 · 꿈을 접는 동화책";
     setting.textContent = "종이 우체국";
     document.querySelector("#practice-intro").hidden = false;
+    const sceneControls = document.createElement("div");
+    sceneControls.className = "post-scene-controls";
+    const staticLabel = displayMode.closest("label");
+    staticLabel.before(sceneControls);
+    sceneControls.append(staticLabel, postReplay, postMotionNote);
     const sessionDetails = document.createElement("div");
     sessionDetails.className = "post-session-details";
-    sessionDetails.append(postReplay, xp);
+    sessionDetails.append(xp);
     actions.after(sessionDetails);
   }
   document.querySelector("#festival-link").hidden = festivalMode;
@@ -210,7 +217,7 @@ if (practiceMode) {
 
   let activeReviewDay;
   let offerAtEntry = false;
-  let countOnEntry = false;
+  let postEntryPending = postScene;
   let repeatOnEntry = false;
 
   function restoreMain(current, day) {
@@ -354,11 +361,19 @@ if (practiceMode) {
 
   function updatePostReplay() {
     postReplay.hidden = !postScene || !renderer || displayMode.checked || canvas.hidden || reducedMotion.matches;
+    postMotionNote.hidden = !postScene || !reducedMotion.matches;
   }
 
   function playPostScene() {
     if (state.attempt.moved) renderer?.replayFrom(fixture[0]);
     else renderer?.countInvitations();
+  }
+
+  function queuePostEntry() {
+    const attempt = state.attempt;
+    showPostEntry(canvas.parentElement, () => {
+      if (state.attempt.id === attempt.id && !book.inert && !outcome(state.attempt)) renderer?.countInvitations();
+    });
   }
 
   if (postScene) {
@@ -782,6 +797,7 @@ if (practiceMode) {
 
   function showTime(details) {
     const { remaining, wrongSubject, canStudy, gate } = details;
+    if (postScene && document.hidden && !canStudy) postEntryPending = true;
     automaticAdvance.setActive(canStudy);
     const now = Date.now();
     const day = studyDay(now);
@@ -811,15 +827,18 @@ if (practiceMode) {
       requirement.href = url.href;
       requirement.textContent = `${studyActivities[intro].title}부터 하기`;
     }
-    if (countOnEntry && canStudy) {
-      countOnEntry = false;
-      if (state.attempt.item === "learn-count" && !outcome(state.attempt)) renderer?.countInvitations();
+    if (postEntryPending && canStudy && !repeatOnEntry && !busy) {
+      postEntryPending = false;
+      queuePostEntry();
     }
     if (repeatOnEntry && canStudy && !busy) {
       repeatOnEntry = false;
       const previousId = state.attempt.id;
       void apply(repeatQuestion).then(saved => {
-        if (postScene && saved && state.attempt.id !== previousId) playPostScene();
+        if (postScene && saved && state.attempt.id !== previousId && postEntryPending) {
+          postEntryPending = false;
+          queuePostEntry();
+        }
       });
     }
     if (offerAtEntry && canStudy && !busy) {
@@ -849,7 +868,6 @@ if (practiceMode) {
   async function initPractice() {
     try {
       database = await openPracticeStore();
-      if (postScene) countOnEntry = !(await readPracticeRecords(database, [storeKey])).get(storeKey);
       if (!await saveWithReview(current => current)) state = startingState();
     } catch {
       markUnsaved();
@@ -882,6 +900,7 @@ if (practiceMode) {
   });
   window.addEventListener("pageshow", event => {
     if (!event.persisted || !state) return;
+    postEntryPending = postScene;
     repeatOnEntry = canRepeat(state);
     resumePendingAnswer();
   });

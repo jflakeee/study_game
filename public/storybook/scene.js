@@ -378,7 +378,7 @@ function mountScene(canvas, fallback, summary, reducedMotion, reviewMode, theme)
     cancelAnimationFrame(frame);
     const layout = positions(snapshot);
     const ids = Object.keys(layout);
-    const pace = 435;
+    const pace = 535;
     const start = performance.now();
     function pulse(now) {
       const elapsed = Math.max(0, now - start);

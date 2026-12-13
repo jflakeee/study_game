@@ -27,12 +27,14 @@ const choices = document.querySelector("#lesson-choices");
 const hint = document.querySelector("#lesson-hint");
 const read = document.querySelector("#lesson-read");
 const replay = document.querySelector("#lesson-replay");
+const motionNote = document.querySelector("#lesson-motion-note");
 const repeatNote = document.querySelector("#lesson-repeat-note");
 const reveal = document.querySelector("#lesson-reveal");
 const skip = document.querySelector("#lesson-skip");
 const feedback = document.querySelector("#lesson-feedback");
 const finish = document.querySelector("#lesson-finish");
 const automaticAdvance = createQuestionAdvance();
+const showLessonEntry = createPaperSceneEntry();
 
 let database;
 let catalog;
@@ -305,6 +307,24 @@ function playLessonScene(question, completed = false) {
   picture.querySelectorAll(".paper-object").forEach((piece, index) => playPaperFold(piece, 100 * index));
 }
 
+function queueLessonEntry() {
+  const attempt = currentAttempt();
+  const question = questionFor(attempt);
+  if (!question) return;
+  const target = question.format === "correction" ? notice
+    : question.concept === "sentence" ? choices : illustration;
+  showLessonEntry(target, () => {
+    const current = currentAttempt();
+    if (current?.instance !== attempt.instance || !allowed || current.phase === "completed" || current.phase === "found") return;
+    playLessonScene(question);
+  });
+}
+
+function updateSceneMotion() {
+  replay.hidden = paperReducedMotion.matches;
+  motionNote.hidden = !paperReducedMotion.matches;
+}
+
 function renderPaperNotice(attempt, question) {
   const correction = question.format === "correction";
   const finding = correction && attempt.phase === "find";
@@ -350,7 +370,7 @@ function render() {
   hint.hidden = done || findingComplete;
   hint.disabled = !editing;
   read.hidden = concept.subject !== "korean" || !("speechSynthesis" in window);
-  replay.hidden = paperReducedMotion.matches;
+  updateSceneMotion();
   reveal.hidden = done || findingComplete || !attempt.hints;
   reveal.disabled = !editing;
   skip.hidden = done || attempt.reviewDay === undefined;
@@ -402,6 +422,7 @@ function render() {
 
 function showTime(details) {
   const { remaining, wrongSubject, canStudy } = details;
+  const resumed = canStudy && !allowed;
   allowed = canStudy;
   automaticAdvance.setActive(canStudy);
   clockNote = clockMessage(details, concept.subject);
@@ -416,7 +437,7 @@ function showTime(details) {
     const advance = queuedQuestion === "advance";
     queuedQuestion = null;
     void openQuestion(advance);
-  }
+  } else if (resumed && !busy) queueLessonEntry();
 }
 
 async function commit(update, submissionId) {
@@ -446,7 +467,6 @@ async function commit(update, submissionId) {
 
 async function openQuestion(advance = false) {
   let refused = "";
-  let createdInstance;
   const committed = await commit((stored, records, dayClock, put) => {
     const progress = records.get(studyProgressKey);
     const today = dayClock.day;
@@ -461,7 +481,6 @@ async function openQuestion(advance = false) {
         (old.reviewDay !== undefined || !reviewRequested)) {
       if (old.phase === "completed") {
         const attempt = { ...makeAttempt(oldQuestion, undefined, true), order: old.order };
-        createdInstance = attempt.instance;
         const history = stored.history ?? [];
         return {
           value: { ...stored, current: attempt, history: history.includes(old.id) ? history : [...history, old.id] },
@@ -486,7 +505,6 @@ async function openQuestion(advance = false) {
       return null;
     }
     const attempt = makeAttempt(question, reviewRequested ? today : undefined, stored.history?.includes(question.id));
-    createdInstance = attempt.instance;
     return {
       value: { ...stored, current: attempt, previous: reviewRequested ? old : null },
       bookmark: catalog.scenes[question.scene],
@@ -505,8 +523,7 @@ async function openQuestion(advance = false) {
     setFeedback("");
     render();
     if (advance) prompt.focus();
-    const attempt = currentAttempt();
-    if (createdInstance && attempt?.instance === createdInstance) playLessonScene(questionFor(attempt));
+    queueLessonEntry();
     resumeAnswer();
   } else queuedQuestion = advance ? "advance" : "current";
 }
@@ -621,7 +638,7 @@ async function revealAnswer() {
   }
 }
 
-paperReducedMotion.addEventListener("change", () => { replay.hidden = paperReducedMotion.matches; });
+paperReducedMotion.addEventListener("change", updateSceneMotion);
 replay.addEventListener("click", () => {
   const attempt = currentAttempt();
   playLessonScene(questionFor(attempt), attempt?.phase === "completed");

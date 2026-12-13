@@ -18,6 +18,7 @@ const summary = document.querySelector("#study-summary");
 const note = document.querySelector("#study-note");
 const navigation = document.querySelector("#study-next");
 const reviewLink = document.querySelector("#study-review");
+const showCareerScene = createPaperSceneEntry();
 
 let database;
 let records;
@@ -68,7 +69,10 @@ function renderHome(progress, day, remaining, now) {
   const opening = home.hidden;
   home.hidden = false;
   if (opening) {
-    home.querySelectorAll("#study-careers .paper-object").forEach((piece, index) => playPaperFold(piece, 105 * index));
+    const careers = home.querySelector("#study-careers");
+    showCareerScene(careers, () => {
+      careers.querySelectorAll(".paper-object").forEach((piece, index) => playPaperFold(piece, 135 * index));
+    });
   }
   document.querySelector("#study-time").textContent = day.subject
     ? `오늘 ${subjects[day.subject]} · 약 ${Math.ceil(remaining / 60_000)}분 남았어요.`

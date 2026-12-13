@@ -118,6 +118,8 @@
 }
 .paper-post-practice #festival-time a { color: #325442; text-underline-offset: .16em; }
 .paper-post-practice .mode:has(#static-view) { margin-top: 0; }
+.post-scene-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .65rem; }
+.paper-motion-note { margin: 0; font-size: .88rem; }
 .practice-repeat-note {
   width: fit-content;
   margin: .5rem 0;

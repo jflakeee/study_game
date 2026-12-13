@@ -75,6 +75,49 @@ test("the post office exposes the same objects while its canvas moves", async ({
   await expect(page.locator("#scene")).toBeVisible();
   await expect(ready.getByRole("img", { name: "초대장" })).toHaveCount(4);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  await page.reload();
+  await expect(page.locator(".book")).not.toHaveAttribute("inert", "");
+  await expect(page.getByRole("button", { name: "장면 다시 보기" })).toBeInViewport();
+  await expect.poll(() => page.evaluate(() => window.paperFrames.size)).toBeGreaterThan(6);
+});
+
+test("opening the app while hidden plays the home scene when it becomes visible", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(document, "hidden", { configurable: true, value: true });
+    const original = Element.prototype.animate;
+    window.careerFolds = 0;
+    Element.prototype.animate = function (...args) {
+      if (this.closest("#study-careers")) window.careerFolds++;
+      return original.apply(this, args);
+    };
+  });
+  await page.goto("index.html");
+  await expect(page.locator("#study-careers")).toBeVisible();
+  await page.waitForTimeout(450);
+  expect(await page.evaluate(() => window.careerFolds)).toBe(0);
+  await page.evaluate(() => {
+    delete document.hidden;
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  await expect.poll(() => page.evaluate(() => window.careerFolds)).toBe(3);
+});
+
+test("a scene below the fold waits for the player to scroll to it", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 260 });
+  await page.addInitScript(() => {
+    const original = CanvasRenderingContext2D.prototype.fill;
+    window.openFlaps = 0;
+    CanvasRenderingContext2D.prototype.fill = function (...args) {
+      if (this.canvas.id === "scene" && this.fillStyle === "#f6dca8") window.openFlaps++;
+      return original.apply(this, args);
+    };
+  });
+  await page.goto("practice.html?mode=practice");
+  await expect(page.locator(".book")).not.toHaveAttribute("inert", "");
+  await page.waitForTimeout(550);
+  expect(await page.evaluate(() => window.openFlaps)).toBe(0);
+  await page.locator(".scene-frame").scrollIntoViewIfNeeded();
+  await expect.poll(() => page.evaluate(() => window.openFlaps)).toBeGreaterThan(8);
 });
 
 test("reduced motion leaves the post office objects still and explorable", async ({ page }) => {
@@ -84,6 +127,7 @@ test("reduced motion leaves the post office objects still and explorable", async
   await expect(objects).toHaveCount(4);
   await expect(page.locator(".book")).not.toHaveAttribute("inert", "");
   await expect(page.getByRole("button", { name: "장면 다시 보기" })).toBeHidden();
+  await expect(page.getByText("기기의 동작 줄이기가 켜져 있어요.")).toBeVisible();
   const frame = () => page.locator("#scene").evaluate(canvas => canvas.toDataURL());
   const first = await frame();
   await page.waitForTimeout(500);
