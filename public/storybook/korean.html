@@ -27,11 +27,17 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icons/storybook-192.png">
   <script defer src="pwa.js"></script>
+  <link rel="stylesheet" href="paper-world.css?v=pop-up">
+  <link rel="stylesheet" href="paper-scenes.css?v=pop-up">
+  <script defer src="paper-world.js?v=pop-up"></script>
+  <script defer src="papercraft-motion.js?v=visible"></script>
+  <script defer src="paper-scenes.js?v=pop-up"></script>
 </head>
 <body>
   <main>
     <h1>종이에 쓰는 국어</h1>
     <nav aria-label="학습 화면"><a href="lesson.html?concept=letter-open">국어 화면 학습</a> · <a href="practice.html?mode=festival">수학 동화로</a> · <a href="homework.html">숙제</a></nav>
+    <div data-paper-scene="writing"></div>
     <section aria-labelledby="korean-worksheets">
       <h2 id="korean-worksheets">인쇄할 학습지</h2>
       <ul>
@@ -51,6 +57,7 @@
     <section aria-labelledby="korean-photo-title">
       <h2 id="korean-photo-title">쓴 글씨 사진 확인</h2>
       <p>종이 한 장과 네 모서리가 보이게 찍어요. 사진은 이 화면에서만 확인할 수 있어요.</p>
+      <div data-paper-scene="camera"></div>
       <label for="korean-photo">학습지 사진 선택</label>
       <input type="file" id="korean-photo" accept="image/*" capture="environment" disabled>
       <button type="button" id="korean-remove-photo" hidden>사진 닫기</button>

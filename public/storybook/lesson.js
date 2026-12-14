@@ -33,9 +33,11 @@ const solved = document.querySelector("#lesson-solved");
 const reveal = document.querySelector("#lesson-reveal");
 const skip = document.querySelector("#lesson-skip");
 const feedback = document.querySelector("#lesson-feedback");
+const exampleScene = document.querySelector('[data-paper-scene="lesson"]');
 const finish = document.querySelector("#lesson-finish");
 const automaticAdvance = createQuestionAdvance();
 const showLessonEntry = createPaperSceneEntry();
+const showSentenceChoices = [];
 
 let database;
 let catalog;
@@ -292,10 +294,10 @@ function playLessonScene(question, completed = false) {
     return;
   }
   if (question.concept === "sentence") {
-    const pieces = completed ? picture.querySelectorAll(".paper-object") : choices.querySelectorAll(".paper-choice-art");
+    const pieces = picture.querySelectorAll(".paper-object");
     pieces.forEach((piece, index) => {
-      const delay = index * (completed ? 420 : 100);
-      if (completed && piece.dataset.piece === "door") {
+      const delay = index * 420;
+      if (piece.dataset.piece === "door") {
         playPaperMotion(piece, [
           { transform: "perspective(150px) rotateY(-68deg)", transformOrigin: "left center" },
           { transform: "perspective(150px) rotateY(0deg)", transformOrigin: "left center" },
@@ -311,12 +313,19 @@ function queueLessonEntry() {
   const attempt = currentAttempt();
   const question = questionFor(attempt);
   if (!question) return;
-  const target = question.format === "correction" ? notice
-    : question.concept === "sentence" ? choices : illustration;
-  showLessonEntry(target, () => {
+  const isCurrent = () => {
     const current = currentAttempt();
-    if (current?.instance !== attempt.instance || !allowed || current.phase === "completed" || current.phase === "found") return;
-    playLessonScene(question);
+    return current?.instance === attempt.instance && allowed && current.phase !== "completed" && current.phase !== "found";
+  };
+  if (question.concept === "sentence") {
+    choices.querySelectorAll(".paper-choice-art").forEach((piece, index) => {
+      showSentenceChoices[index] ??= createPaperSceneEntry(.75);
+      showSentenceChoices[index](piece.closest("button"), () => { if (isCurrent()) playPaperFold(piece, index * 85); });
+    });
+    return;
+  }
+  showLessonEntry(question.format === "correction" ? notice : illustration, () => {
+    if (isCurrent()) playLessonScene(question);
   });
 }
 
@@ -382,7 +391,12 @@ function render() {
   finish.href = params.has("from") ? storyReturnLink(lessonKey) : "index.html";
   finish.textContent = params.get("from") === "festival" ? "광장 이야기로 돌아가기" : "동화책으로 돌아가기";
 
-  if (renderedItem !== attempt.instance) renderIllustration(question);
+  if (renderedItem !== attempt.instance) {
+    renderIllustration(question);
+    const examples = { count: question.amount ? "counting" : "zero", compare: "comparison",
+      subtract: "subtraction", add: "addition", tens: "tens" };
+    mountPaperScene(exampleScene, examples[question.operation] ?? "lesson");
+  }
   if (done) completePaperPicture(question);
   if (renderedItem !== attempt.instance || renderedPhase !== attempt.phase) {
     renderPaperNotice(attempt, question);
@@ -659,7 +673,9 @@ async function revealAnswer() {
 paperReducedMotion.addEventListener("change", updateSceneMotion);
 replay.addEventListener("click", () => {
   const attempt = currentAttempt();
-  playLessonScene(questionFor(attempt), attempt?.phase === "completed");
+  const question = questionFor(attempt);
+  if (question?.concept === "sentence" && attempt.phase !== "completed") queueLessonEntry();
+  else playLessonScene(question, attempt?.phase === "completed");
 });
 reveal.addEventListener("click", () => void revealAnswer());
 hint.addEventListener("click", async () => {

@@ -10,12 +10,16 @@
   <script defer src="festival-clock.js"></script>
   <script defer src="study-progress.js"></script>
   <script defer src="papercraft-motion.js?v=visible"></script>
-  <script defer src="study.js?v=visible"></script>
+
   <meta name="theme-color" content="#244a3c">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icons/storybook-192.png">
   <link rel="stylesheet" href="pwa.css">
   <script defer src="pwa.js"></script>
+  <link rel="stylesheet" href="paper-scenes.css?v=pop-up">
+  <script defer src="paper-world.js?v=pop-up"></script>
+  <script defer src="paper-scenes.js?v=pop-up"></script>
+  <script defer src="study.js?v=pop-up"></script>
 </head>
 <body>
   <main>
@@ -26,6 +30,7 @@
       <a href="homework.html">오프라인 숙제</a>
     </nav>
     <header class="paper-title"><h1>꿈을 접는 동화책</h1></header>
+    <div id="study-cover" data-paper-scene="cover" hidden></div>
     <div class="storybook-app-actions" role="group" aria-label="앱과 화면">
       <button type="button" class="storybook-display-button" data-storybook-install hidden>홈 화면에 설치</button>
       <button type="button" class="storybook-display-button" data-storybook-fullscreen hidden>전체화면</button>
@@ -51,10 +56,12 @@
     </section>
     <section id="study-library" class="paper" aria-labelledby="study-library-heading" hidden>
       <h2 id="study-library-heading">활동 모아보기</h2>
+      <div data-paper-scene="library"></div>
       <div id="study-activities"></div>
     </section>
     <section id="study-summary" class="paper" aria-labelledby="study-summary-heading" hidden>
       <h2 id="study-summary-heading">오늘 학습</h2>
+      <div data-paper-scene="summary"></div>
       <p id="summary-time"></p>
       <div id="summary-details"></div>
       <div id="summary-days" class="controls" aria-label="이전 날짜"></div>

@@ -11,14 +11,16 @@
   <script defer src="practice-store.js"></script>
   <script defer src="festival-clock.js?v=scene-flow"></script>
   <script defer src="study-progress.js?v=repeat"></script>
-  <script defer src="papercraft-motion.js?v=visible"></script>
+  <script defer src="papercraft-motion.js?v=pop-up"></script>
   <script defer src="question-advance.js"></script>
-  <script defer src="lesson.js?v=repeat"></script>
   <meta name="theme-color" content="#244a3c">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icons/storybook-192.png">
   <link rel="stylesheet" href="pwa.css">
   <script defer src="pwa.js"></script>
+  <link rel="stylesheet" href="paper-scenes.css?v=pop-up">
+  <script defer src="paper-scenes.js?v=pop-up"></script>
+  <script defer src="lesson.js?v=pop-up"></script>
 </head>
 <body>
   <main>
@@ -60,6 +62,7 @@
         <button id="lesson-reveal" type="button" hidden>함께 보기</button>
         <button id="lesson-skip" type="button" hidden>오늘 복습 건너뛰기</button>
       </div>
+      <div data-paper-scene="lesson"></div>
       <p id="lesson-feedback" class="feedback" role="status" tabindex="-1"></p>
       <div class="controls">
         <a id="lesson-finish" class="action" href="index.html" hidden>동화로 돌아가기</a>

@@ -352,3 +352,40 @@ test("festival decorating offers the next problem after completing each step", a
   }
   expect(await score(page)).toBe(30);
 });
+
+test("a sentence picture that is below the screen folds when scrolled into view", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 675 });
+  await page.addInitScript(() => {
+    window.sentenceFolds = new Set();
+    const animate = Element.prototype.animate;
+    Element.prototype.animate = function (...args) {
+      if (this.matches("#lesson-choices .paper-choice-art")) {
+        window.sentenceFolds.add(this.closest("button").dataset.choice);
+      }
+      return animate.apply(this, args);
+    };
+  });
+  await page.goto("index.html");
+  await expect(page.locator("#study-home")).toBeVisible();
+  await page.evaluate(async () => {
+    const database = await openPracticeStore();
+    const day = studyDay(Date.now());
+    const first = Object.fromEntries(Array.from({ length: 5 }, (_, index) => [
+      `prior-${index}`, { at: Date.now() - index, correct: true, group: String(index % 2) },
+    ]));
+    await changePracticeState(database, studyProgressKey, () => ({
+      concepts: { "letter-final": { introducedDay: day - 1, practiced: true, first } },
+    }));
+    database.close();
+  });
+  await page.goto("lesson.html?concept=sentence&item=sentence-4");
+  const cards = page.locator("#lesson-choices .paper-choice-art");
+  await expect(cards).toHaveCount(3);
+  const last = cards.last();
+  await expect(last).not.toBeInViewport({ ratio: .35 });
+  const choice = await last.evaluate(piece => piece.closest("button").dataset.choice);
+  await expect.poll(() => page.evaluate(() => window.sentenceFolds.size)).toBeGreaterThan(0);
+  expect(await page.evaluate(id => window.sentenceFolds.has(id), choice)).toBe(false);
+  await last.scrollIntoViewIfNeeded();
+  await expect.poll(() => page.evaluate(id => window.sentenceFolds.has(id), choice)).toBe(true);
+});

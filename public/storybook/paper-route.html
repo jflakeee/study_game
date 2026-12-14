@@ -30,12 +30,15 @@
   <link rel="apple-touch-icon" href="icons/storybook-192.png">
   <link rel="stylesheet" href="pwa.css">
   <script defer src="pwa.js"></script>
+  <link rel="stylesheet" href="paper-scenes.css?v=pop-up">
+  <script defer src="paper-scenes.js?v=pop-up"></script>
 </head>
 <body>
   <main>
     <nav aria-label="학습 화면"><a href="practice.html?mode=festival">광장 이야기로</a> <button type="button" class="storybook-display-button" data-storybook-fullscreen hidden>전체화면</button></nav>
     <p role="status" data-storybook-app-note hidden></p>
     <h1>종이 마을 길 찾기</h1>
+    <div data-paper-scene="route"></div>
     <p data-study-repeat hidden><strong>이미 푼 문제</strong> · 경험치 없이 연습해요.</p>
     <p>축제 안내판까지 가요. 화살표가 바라보는 쪽이 앞이에요. 점선 칸으로 가려면 어느 쪽으로 움직여야 할까요?</p>
     <p id="route-time"></p>
@@ -43,9 +46,9 @@
     <p id="route-location"></p>
     <div id="route-map" class="map paper-place" data-paper-place="gate" aria-hidden="true"></div>
     <div id="route-actions" class="actions" role="group" aria-label="움직일 방향" inert>
-      <button type="button" data-turn="-1">왼쪽으로</button>
-      <button type="button" data-turn="0">앞으로</button>
-      <button type="button" data-turn="1">오른쪽으로</button>
+      <button type="button" data-turn="-1"><span class="paper-route-arrow" aria-hidden="true">↰</span> 왼쪽으로</button>
+      <button type="button" data-turn="0"><span class="paper-route-arrow" aria-hidden="true">↑</span> 앞으로</button>
+      <button type="button" data-turn="1"><span class="paper-route-arrow" aria-hidden="true">↱</span> 오른쪽으로</button>
     </div>
     <p id="route-feedback" role="status"></p>
     <a id="route-finish" href="practice.html?mode=festival" hidden>안내판을 따라 광장으로</a>

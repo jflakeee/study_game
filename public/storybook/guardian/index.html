@@ -11,11 +11,17 @@
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="apple-touch-icon" href="../icons/storybook-192.png">
   <script defer src="../pwa.js"></script>
+  <link rel="stylesheet" href="../paper-world.css?v=pop-up">
+  <link rel="stylesheet" href="../paper-scenes.css?v=pop-up">
+  <script defer src="../paper-world.js?v=pop-up"></script>
+  <script defer src="../papercraft-motion.js?v=visible"></script>
+  <script defer src="../paper-scenes.js?v=pop-up"></script>
 </head>
 <body>
   <main>
     <nav aria-label="동화책"><a href="../">동화책</a></nav>
     <h1>보호자 요청함</h1>
+    <div data-paper-scene="guardian"></div>
     <p id="message" role="status"></p>
     <form id="login" class="paper" hidden>
       <h2>보호자 로그인</h2>

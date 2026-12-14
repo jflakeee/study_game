@@ -1,1 +1,23 @@
-<!doctype html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Study Game · 지식 탐험대</title></head><body><main id="app"></main><script type="module" src="/src/main.ts"></script></body></html>
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>지식 탐험대 · 꿈을 접는 동화책</title>
+  <link rel="stylesheet" href="/storybook/paper-world.css">
+  <link rel="stylesheet" href="/storybook/paper-scenes.css?v=pop-up">
+  <script defer src="/storybook/paper-world.js"></script>
+  <script defer src="/storybook/papercraft-motion.js?v=visible"></script>
+  <script defer src="/storybook/paper-scenes.js?v=pop-up"></script>
+</head>
+<body>
+  <header class="landing">
+    <a class="landing-cover" href="./storybook/">
+      <div data-paper-scene="cover"></div>
+      <span class="landing-action">꿈을 접는 동화책 열기 <span aria-hidden="true">→</span></span>
+    </a>
+  </header>
+  <main id="app"></main>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

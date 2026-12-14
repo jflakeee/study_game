@@ -36,6 +36,9 @@
   <link rel="apple-touch-icon" href="icons/storybook-192.png">
   <link rel="stylesheet" href="pwa.css">
   <script defer src="pwa.js"></script>
+  <link rel="stylesheet" href="paper-scenes.css?v=pop-up">
+  <script defer src="paper-world.js?v=pop-up"></script>
+  <script defer src="paper-scenes.js?v=pop-up"></script>
 </head>
 <body>
   <main>
@@ -43,6 +46,7 @@
     <p role="status" data-storybook-app-note hidden></p>
     <h1>종이등 짝짓기</h1>
     <p data-study-repeat hidden><strong>이미 푼 문제</strong> · 경험치 없이 연습해요.</p>
+    <div data-paper-scene="matching"></div>
     <p id="match-instructions">축제 안내판에 필요한 종이등을 골라요. 숫자를 하나 누르고, 그 수만큼 담긴 묶음을 누르세요.</p>
     <p id="match-time" aria-live="off"></p>
     <p id="match-time-note" role="status"></p>

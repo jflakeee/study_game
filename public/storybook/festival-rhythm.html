@@ -30,12 +30,15 @@
   <link rel="apple-touch-icon" href="icons/storybook-192.png">
   <link rel="stylesheet" href="pwa.css">
   <script defer src="pwa.js"></script>
+  <link rel="stylesheet" href="paper-scenes.css?v=pop-up">
+  <script defer src="paper-scenes.js?v=pop-up"></script>
 </head>
 <body>
   <main>
     <nav aria-label="학습 화면"><a href="practice.html?mode=festival">광장 이야기로</a> <button type="button" class="storybook-display-button" data-storybook-fullscreen hidden>전체화면</button></nav>
     <p role="status" data-storybook-app-note hidden></p>
     <h1>축제 북 박자 맞추기</h1>
+    <div data-paper-scene="rhythm"></div>
     <p data-study-repeat hidden><strong>이미 푼 문제</strong> · 경험치 없이 연습해요.</p>
     <p>축제의 시작을 알리는 북을 준비해요. 견본을 보고 네 칸을 ‘둥’ 또는 ‘쉼’으로 바꾸세요.</p>
     <div id="rhythm-scene" class="paper-place paper-mini-scene" data-paper-place="stage" aria-hidden="true"></div>

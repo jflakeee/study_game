@@ -3,7 +3,7 @@
 const paperReducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const paperMotions = new WeakMap();
 
-function createPaperSceneEntry() {
+function createPaperSceneEntry(threshold = .35) {
   let target;
   let play;
   let inView = false;
@@ -28,9 +28,9 @@ function createPaperSceneEntry() {
   const observer = typeof IntersectionObserver === "function" && new IntersectionObserver(entries => {
     const entry = entries.findLast(candidate => candidate.target === target);
     if (!entry) return;
-    inView = entry.intersectionRatio >= .35;
+    inView = entry.intersectionRatio >= threshold;
     refresh();
-  }, { threshold: .35 });
+  }, { threshold });
 
   document.addEventListener("visibilitychange", () => {
     if (document.hidden && play) pending = true;

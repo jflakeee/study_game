@@ -30,15 +30,35 @@ button{font:inherit}.app{max-width:1080px;margin:auto;padding:24px 28px 40px}.to
   .scene:is(.easy-scene,.has-basket) .tray{margin:0 0 26px;width:100%}
 }
 </style>
+<link rel="stylesheet" href="../storybook/paper-world.css">
+<link rel="stylesheet" href="../storybook/paper-scenes.css?v=pop-up">
+<script defer src="../storybook/paper-world.js"></script>
+<script defer src="../storybook/papercraft-motion.js?v=visible"></script>
+<script defer src="../storybook/paper-scenes.js?v=pop-up"></script>
+<style>
+  .game > [data-paper-scene] { margin: .75rem clamp(14px,3vw,30px); }
+  .game .paper-scenes-step { min-height: 70px; }
+  .scene { background: #dad9ab url("../storybook/art/paper-square.webp") center / cover; box-shadow: inset 0 0 0 2px #fff2ca9e; }
+  .scene .cloud { display: none; }
+  .scene .tray { background: #ffedcfed; border: 1px solid #b39465; border-radius: .6rem; }
+</style>
 </head>
 <body>
 <div class="app">
 <header class="top"><div class="brand"><div class="brand-mark">🌟</div><span>꿈꾸는 탐험대</span></div><div class="top-right"><span>오늘의 탐험</span><span class="streak">⭐ <b id="score">0</b></span><button class="dashboard-button" id="openStats">📊 현황</button></div></header>
 <div class="layout">
 <aside class="side"><h2>내 꿈을 골라봐</h2><div class="career-list"><button class="career active" data-career="의사"><span class="emoji">🧑‍⚕️</span><span><b>의사</b><small>건강 지킴이</small></span></button><button class="career" data-career="변호사"><span class="emoji">⚖️</span><span><b>변호사</b><small>공정한 해결사</small></span></button><button class="career" data-career="경찰관"><span class="emoji">👮</span><span><b>경찰관</b><small>마을 안전 지킴이</small></span></button><button class="career" data-career="소방관"><span class="emoji">🚒</span><span><b>소방관</b><small>생명을 구하는 용기</small></span></button><button class="career" data-career="과학자"><span class="emoji">🔬</span><span><b>과학자</b><small>궁금증 해결사</small></span></button><button class="career" data-career="대통령"><span class="emoji">🏛️</span><span><b>대통령</b><small>모두를 위한 결정</small></span></button><button class="career" data-career="우주비행사"><span class="emoji">👩‍🚀</span><span><b>우주비행사</b><small>우주 탐험가</small></span></button><button class="career" data-career="교사"><span class="emoji">👩‍🏫</span><span><b>교사</b><small>배움을 나누는 선생님</small></span></button></div><div class="side-foot">오늘의 주제<br><strong id="careerMission">의사와 함께하는 수 세기</strong><br><span id="careerItems">🍎 사과 수 세기와 빼기</span><br>그림을 보고 답을 골라봐!<br><span id="recordStatus">난이도 조정까지 5문제</span></div></aside>
-<main class="game" aria-label="그림 수학 문제"><div class="game-head"><div class="level"><span id="levelLabel">기초 탐험</span> <span id="concept">몇 개가 남았을까?</span></div><div class="level">문제 <b id="questionNum">1</b> / 5</div></div><div class="mode-tabs"><button class="mode-tab" data-mode="count">🍎 세기</button><button class="mode-tab" data-mode="addition">🍎 더하기</button><button class="mode-tab" data-mode="compare">⚖️ 비교</button><button class="mode-tab active" data-mode="subtraction">🍎 빼기</button></div><div class="progress"><i id="progress"></i></div><div class="prompt" aria-hidden="true"><div class="mark">❓</div><div class="dots" id="dots"></div></div><section class="scene" id="scene" aria-label="사과를 먹고 남은 수를 세는 그림"><span class="cloud one">☁️</span><span class="cloud two">☁️</span><div class="number-mark" id="startCount">5</div><div class="action" id="action">😋 1개 먹었어</div><div class="basket" id="basket" aria-label="바구니"></div><div class="tray" id="tray"></div><span class="plus-symbol" id="plusSymbol" aria-hidden="true">+</span><div class="tray" id="secondTray" hidden></div></section><div class="answers" id="answers" role="group" aria-label="답 선택"></div><div class="feedback" id="feedback" aria-live="polite"></div><section class="reflection" id="reflection" hidden><p>오늘 문제는 어땠어?</p><div class="mood-row"><button class="mood" data-mood="good" aria-label="쉬웠어요">🙂</button><button class="mood" data-mood="okay" aria-label="괜찮았어요">😐</button><button class="mood" data-mood="hard" aria-label="어려웠어요">🙁</button></div><button class="skip-reflection" id="skipReflection">건너뛰기</button></section><div class="footer"><button class="action-btn" id="hintBtn">👀 다시 세기</button><button class="action-btn primary" id="nextBtn" hidden>다음 그림 →</button></div></main>
+<main class="game" aria-label="그림 수학 문제"><div class="game-head"><div class="level"><span id="levelLabel">기초 탐험</span> <span id="concept">몇 개가 남았을까?</span></div><div class="level">문제 <b id="questionNum">1</b> / 5</div></div><div class="mode-tabs"><button class="mode-tab" data-mode="count">🍎 세기</button><button class="mode-tab" data-mode="addition">🍎 더하기</button><button class="mode-tab" data-mode="compare">⚖️ 비교</button><button class="mode-tab active" data-mode="subtraction">🍎 빼기</button></div><div data-paper-scene="subtraction"></div><div class="progress"><i id="progress"></i></div><div class="prompt" aria-hidden="true"><div class="mark">❓</div><div class="dots" id="dots"></div></div><section class="scene" id="scene" aria-label="사과를 먹고 남은 수를 세는 그림"><span class="cloud one">☁️</span><span class="cloud two">☁️</span><div class="number-mark" id="startCount">5</div><div class="action" id="action">😋 1개 먹었어</div><div class="basket" id="basket" aria-label="바구니"></div><div class="tray" id="tray"></div><span class="plus-symbol" id="plusSymbol" aria-hidden="true">+</span><div class="tray" id="secondTray" hidden></div></section><div class="answers" id="answers" role="group" aria-label="답 선택"></div><div class="feedback" id="feedback" aria-live="polite"></div><section class="reflection" id="reflection" hidden><p>오늘 문제는 어땠어?</p><div class="mood-row"><button class="mood" data-mood="good" aria-label="쉬웠어요">🙂</button><button class="mood" data-mood="okay" aria-label="괜찮았어요">😐</button><button class="mood" data-mood="hard" aria-label="어려웠어요">🙁</button></div><button class="skip-reflection" id="skipReflection">건너뛰기</button></section><div class="footer"><button class="action-btn" id="hintBtn">👀 다시 세기</button><button class="action-btn primary" id="nextBtn" hidden>다음 그림 →</button></div></main>
 </div></div><dialog class="stats" id="statsDialog"><h2>개념별 학습 현황</h2><div id="statsRows"></div><p id="reflectionSummary" class="side-foot"></p><p id="lastSessionSummary" class="side-foot"></p><button class="action-btn" id="resetStats">기록 초기화</button> <button class="action-btn primary" id="closeStats">닫기</button></dialog><div class="toast" id="toast" role="status"></div>
 <script>
+document.addEventListener('DOMContentLoaded', () => {
+  const guide = document.querySelector('[data-paper-scene]');
+  if (!guide || typeof mountPaperScene !== 'function') return;
+  const scenes = { count: 'counting', addition: 'addition', compare: 'comparison', subtraction: 'subtraction' };
+  for (const tab of document.querySelectorAll('.mode-tab')) {
+    tab.addEventListener('click', () => mountPaperScene(guide, scenes[tab.dataset.mode]));
+  }
+});
 const STORE_KEY='studyGame.progress.v1';
 let index=0,wrong=0,score=0,helped=false,fallbackShown=false,questionStartedAt=Date.now(),sessionResults=[];
 let saved=JSON.parse(localStorage.getItem(STORE_KEY)||'{"subtraction":{"level":1,"history":[]}}');

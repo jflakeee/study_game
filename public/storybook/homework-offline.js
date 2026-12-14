@@ -1,9 +1,15 @@
 const cachePrefix = `storybook-homework:${self.registration.scope}:`;
-const cacheName = `${cachePrefix}v2`;
+const cacheName = `${cachePrefix}v3`;
 const files = [
   "homework.html",
   "homework.js",
   "homework.js?v=pwa",
+  "paper-world.css?v=pop-up",
+  "paper-world.js?v=pop-up",
+  "papercraft-motion.js?v=visible",
+  "paper-scenes.css?v=pop-up",
+  "paper-scenes.js?v=pop-up",
+  "art/paper-school.webp",
   "./worksheets/grade-1-storybook-math-01.pdf",
   "./worksheets/grade-1-korean-find-the-wrong-letter.pdf",
   "./worksheets/grade-1-korean-correction.pdf",

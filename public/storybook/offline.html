@@ -12,11 +12,35 @@
     a { display: inline-flex; align-items: center; min-height: 44px; margin: .25rem .25rem 0 0; padding: 0 .8rem;
       border: 1px solid #907659; border-radius: .4rem; background: #fff9e9; color: #244a3c; }
     a:focus-visible { outline: 2px solid #244c8b; outline-offset: 3px; }
+    .offline-picture { display:flex; align-items:center; justify-content:center; gap:clamp(12px,5vw,42px);
+      min-height:124px; max-width:27rem; background:#344e43; border:1px solid #847559; border-radius:12px;
+      box-shadow:0 5px #b79a71, inset 0 0 0 3px #f1dcad53; }
+    .offline-piece { display:block; position:relative; width:clamp(43px,14vw,83px); height:56px; flex:none;
+      filter:drop-shadow(2px 4px 1px #24362d); transform-origin:bottom; }
+    .offline-signal { background:repeating-radial-gradient(circle at 50% 109%,#f1ca79 0 6px,transparent 7px 14px);
+      clip-path:polygon(0 10%,100% 10%,54% 100%,46% 100%); }
+    .offline-break::before, .offline-break::after { content:""; position:absolute; inset:45% 15%;
+      background:#db8969; transform:rotate(48deg); }
+    .offline-break::after { transform:rotate(-48deg); }
+    .offline-sheet { background:linear-gradient(140deg,#fff0ca 51%,#e2c891 52%);
+      clip-path:polygon(8% 0,75% 0,96% 23%,96% 100%,8% 100%); }
+    .offline-sheet::before { content:""; position:absolute; inset:21% 20% 20%;
+      background:repeating-linear-gradient(0deg,transparent 0 6px,#9c7654 7px 8px); }
+    @media (prefers-reduced-motion:no-preference) {
+      .offline-piece { animation:offline-hinge .92s ease-out both; }
+      .offline-break { animation-delay:.12s; }.offline-sheet { animation-delay:.24s; }
+    }
+    @keyframes offline-hinge { 0% { transform:perspective(250px) rotateX(-70deg); }
+      68% { transform:perspective(250px) rotateX(7deg); } 100% { transform:perspective(250px) rotateX(0); } }
   </style>
 </head>
 <body>
   <main>
     <h1>인터넷 연결이 끊겼어요</h1>
+    <div class="offline-picture" aria-hidden="true">
+      <span class="offline-piece offline-signal"></span><span class="offline-piece offline-break"></span>
+      <span class="offline-piece offline-sheet"></span>
+    </div>
     <p>연결되면 동화책 수업을 다시 열 수 있어요. 미리 저장한 숙제는 지금도 볼 수 있어요.</p>
     <a href="./">동화책 다시 열기</a>
     <a href="homework.html">오프라인 숙제</a>

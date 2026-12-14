@@ -2,7 +2,7 @@
 
 const scope = self.registration.scope;
 const prefix = `storybook-pwa:${scope}:`;
-const cacheName = `${prefix}v1`;
+const cacheName = `${prefix}v2`;
 const offlinePage = new URL("offline.html", scope).href;
 const homework = new URL("homework.html", scope).pathname;
 const guardian = new URL("guardian/", scope).pathname;

@@ -19,6 +19,29 @@ const note = document.querySelector("#study-note");
 const navigation = document.querySelector("#study-next");
 const reviewLink = document.querySelector("#study-review");
 const showCareerScene = createPaperSceneEntry();
+const cover = document.querySelector("#study-cover");
+cover.hidden = view === "activities" || view === "summary";
+const activityArt = {
+  state: "letter", festival: "lantern", ball: "ball-fold", paper: "pencil",
+  "lantern-matching": "link-fold", "lantern-order": "steps", "lantern-placement": "filled-slot",
+  "paper-route": "sign-right", "festival-differences": "lens", "festival-collect": "diamond-flag",
+  "festival-rhythm": "drum", "festival-timing": "flag", "decorate-house": "house-lit",
+  "decorate-clothes": "shirt", "decorate-makeup": "face-decorated",
+  "lesson-count-small": "boat", "lesson-quantity": "lantern", "lesson-zero": "letter-box",
+  "lesson-count-nine": "dots-fold", "lesson-add-small": "plus-fold", "lesson-subtract-small": "letter-box",
+  "lesson-tens": "filled-slot", "lesson-letter-open": "tree", "lesson-letter-final": "book",
+  "lesson-letter-correction": "pencil", "lesson-sentence": "door",
+};
+
+function studyIcon(kind) {
+  const piece = makePaperPiece(kind);
+  piece.classList.add("paper-guide-icon");
+  return piece;
+}
+
+for (const [id, kind] of [["study-math", "lantern"], ["study-korean", "book"]]) {
+  document.getElementById(id).prepend(studyIcon(kind));
+}
 
 let database;
 let records;
@@ -78,6 +101,11 @@ function renderHome(progress, day, remaining, now) {
     ? `오늘 ${subjects[day.subject]} · 약 ${Math.ceil(remaining / 60_000)}분 남았어요.`
     : "오늘 할 과목을 살펴봐요. 문제를 시작하면 오늘의 과목이 정해져요.";
   const career = Object.hasOwn(careerText, progress.career) ? progress.career : "friend";
+  const hero = cover.querySelector("[data-cover-character] .paper-object");
+  if (hero && hero.dataset.piece !== career) {
+    hero.dataset.piece = career;
+    playPaperFold(hero);
+  }
   document.querySelector("#study-story").textContent = careerText[career];
   for (const button of document.querySelectorAll("[data-career]")) {
     button.setAttribute("aria-pressed", String(button.dataset.career === career));
@@ -130,10 +158,10 @@ function renderLibrary(progress, day, now) {
       const item = document.createElement("li");
       const link = document.createElement("a");
       link.href = actLink(id, "library");
-      link.textContent = activity.title;
+      link.append(studyIcon(activityArt[id] ?? "book"), activity.title);
       item.append(link);
       const status = availability(id, progress, day, now);
-      if (status) item.append(` · ${status}`);
+      if (status) item.append(studyIcon("lock-fold"), status);
       activities.append(item);
     }
     list.append(heading, activities);
@@ -220,6 +248,7 @@ for (const button of document.querySelectorAll("[data-career]")) {
       await changePracticeState(database, studyProgressKey, saved => ({ ...saved, career: button.dataset.career }));
       notice = "다음 장을 시작할 때 고른 캐릭터로 이어 갈 수 있어요.";
       await refresh();
+      playPaperFold(button.querySelector(".paper-object"));
     } catch {
       note.textContent = "캐릭터 선택을 저장할 수 없어요.";
     }

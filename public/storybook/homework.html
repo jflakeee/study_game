@@ -23,6 +23,11 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icons/storybook-192.png">
   <script defer src="pwa.js"></script>
+  <link rel="stylesheet" href="paper-world.css?v=pop-up">
+  <link rel="stylesheet" href="paper-scenes.css?v=pop-up">
+  <script defer src="paper-world.js?v=pop-up"></script>
+  <script defer src="papercraft-motion.js?v=visible"></script>
+  <script defer src="paper-scenes.js?v=pop-up"></script>
 </head>
 <body>
   <main>
@@ -31,6 +36,7 @@
     <p>학습지를 저장하거나 인쇄해서 풀어요. 완료 표시는 이 브라우저에 저장돼요.</p>
     <p id="homework-offline-status" role="status"></p>
     <p id="homework-status" role="status"></p>
+    <div data-paper-scene="homework"></div>
     <section aria-labelledby="homework-math">
       <h2 id="homework-math">수학</h2>
       <ul>

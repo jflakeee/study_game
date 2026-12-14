@@ -1,0 +1,157 @@
+/* A printed sheet, cut edges, and warm shadows tie the cover and diagrams to the game. */
+.paper-scenes-strip {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) .17fr minmax(0,1fr) .17fr minmax(0,1fr);
+  align-items: end;
+  gap: clamp(3px, 1vw, 10px);
+  padding: clamp(13px, 4vw, 29px) clamp(7px, 3vw, 20px);
+  border: 1px solid #917252;
+  border-radius: 9px;
+  box-shadow: inset 0 0 0 2px #fff2ca7d, 0 4px 0 #a58258;
+  margin: .15rem 0 1rem;
+  overflow: clip;
+}
+.paper-scenes-step {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-content: center;
+  align-items: end;
+  gap: clamp(2px, .6vw, 6px);
+  min-width: 0;
+  min-height: clamp(65px, 18vw, 106px);
+  padding: 6px 3px;
+  border: 1px solid #866444;
+  border-radius: 6px 8px 5px 7px;
+  background: radial-gradient(ellipse at 40% 25%, #fff6df, #eddbad 94%);
+  box-shadow: 1px 3px 0 #694824, inset 0 1px 0 #fff8e4;
+}
+.paper-scenes-step:nth-of-type(3) { background: radial-gradient(ellipse at 43% 24%, #f9f0d0, #c8d5a2 97%); }
+.paper-scenes-step .paper-object { --piece-size: clamp(1.6rem, 5vw, 3.35rem); }
+.paper-scenes-step:has(.paper-object:nth-child(3)) .paper-object { --piece-size: clamp(1.23rem, 3.7vw, 2.6rem); }
+.paper-scenes-arrow {
+  display: block;
+  align-self: center;
+  height: clamp(8px, 1.8vw, 15px);
+  background: #e5b35c;
+  clip-path: polygon(0 35%,61% 35%,61% 0,100% 50%,61% 100%,61% 64%,0 64%);
+  filter: drop-shadow(1px 1px #633d25);
+}
+[data-paper-scene="lesson"] .paper-scenes-strip, [data-paper-scene="practice"] .paper-scenes-strip { margin-top: .75rem; }
+[data-paper-scene="lesson"] .paper-scenes-step { min-height: clamp(51px, 15vw, 80px); }
+.paper-cover-book {
+  --book-green: #395b44;
+  isolation: isolate;
+  position: relative;
+  aspect-ratio: 2.26;
+  overflow: clip;
+  margin: .3rem 0 1.1rem;
+  border: 1px solid #ad8b56;
+  border-radius: .85rem;
+  background: radial-gradient(ellipse at 47% 81%, #bfab70 0 8%, #6a7853 45%, #264e40 100%);
+  box-shadow: inset 0 0 0 3px #f6e4b542, 0 5px 0 #af8960;
+}
+.paper-cover-book::before, .paper-cover-book::after, .paper-cover-ground {
+  position: absolute;
+  display: block;
+  content: "";
+  inset: 39% 8% 11%;
+}
+.paper-cover-book::before, .paper-cover-book::after {
+  background: linear-gradient(90deg, #e4c085 6%, #fff0bf 47%, #bc9460 50%, #fff1c4 53%, #e9ca8f 98%);
+  clip-path: polygon(0 29%, 12% 2%, 45% 2%, 50% 12%, 55% 2%, 88% 2%, 100% 29%, 96% 87%, 82% 95%, 55% 87%, 50% 99%, 45% 87%, 18% 95%, 4% 87%);
+}
+.paper-cover-book::before { transform: translateY(9%); background: repeating-linear-gradient(#be985f 0 1px, #dfc38a 1px 3px); }
+.paper-cover-book::after { z-index: 1; }
+.paper-cover-ground {
+  inset: 46% 13% 14%;
+  z-index: 2;
+  background:
+    radial-gradient(ellipse at 52% 105%, #f2d798 0 36%, transparent 37%),
+    radial-gradient(ellipse at 68% 52%, #bcce80 0 27%, transparent 28%),
+    radial-gradient(ellipse at 22% 63%, #91ad69 0 27%, #a5bc77 28% 47%, transparent 48%);
+  clip-path: polygon(0 19%, 25% 0,47% 9%, 65% 0,96% 19%, 100% 64%, 81% 86%, 57% 79%, 50% 98%, 45% 80%, 18% 94%, 0 60%);
+}
+.paper-cover-prop {
+  position: absolute;
+  z-index: 3;
+  top: var(--y);
+  left: var(--x);
+  transform: translate(-50%, 0);
+}
+.paper-cover-prop .paper-object {
+  --piece-size: clamp(2rem, calc(8.5vw * var(--size)), calc(5.5rem * var(--size)));
+  filter: drop-shadow(2px 4px 2px #51351c99);
+}
+.paper-guide-icon { --piece-size: 1.6rem; margin-inline-end: .3rem; }
+.paper-route-arrow { font-size: 1.35em; font-weight: 800; color: #345c45; }
+.paper-scenes-strip:has(.paper-object[data-piece="rest"]) .paper-scenes-step:nth-of-type(2) { background: #dcd6bd; }
+
+/* Hand-cut props specific to the demonstrations. */
+.paper-object[data-piece="lantern"] { border:1px solid #874538; border-radius:32% 32% 29% 29%;
+  background:linear-gradient(90deg,#b15a43 18%,#ed9e58 19% 38%,#f9d692 39% 66%,#d88951 67% 82%,#9e4b36 83%); }
+.paper-object[data-piece="lantern"]::before, .paper-object[data-piece="lantern"]::after {
+  inset-inline:17%; height:10%; background:#794635; }
+.paper-object[data-piece="lantern"]::before { top:0; }
+.paper-object[data-piece="lantern"]::after { bottom:0; }
+.paper-object[data-piece="letter"] { border:1px solid #a67853; border-radius:12%;
+  background:linear-gradient(145deg,#e7b776 49%,#c09066 50% 53%,#f2cd94 54%); }
+.paper-object[data-piece="letter"]::before { inset:0 0 29%; background:#fff1cb; clip-path:polygon(0 0,100% 0,50% 100%); }
+.paper-object[data-piece="letter"]::after { inset:41% 42% 28%; width:auto; height:auto; background:#a95b47; border-radius:50%; }
+.paper-object:is([data-piece="pointer"], [data-piece="gate-fold"], [data-piece="diamond-flag"], [data-piece="steps"],
+ [data-piece="check"], [data-piece="down-fold"], [data-piece="plus-fold"])::before {
+  inset: 0;
+  background: var(--paper-cut);
+  clip-path: var(--paper-shape);
+}
+.paper-object[data-piece="pointer"] { --piece-color:#dca477; --paper-shape:polygon(38% 1%,55% 1%,60% 15%,60% 43%,67% 36%,82% 42%,90% 54%,92% 72%,82% 93%,40% 96%,30% 72%,7% 54%,13% 43%,23% 44%,38% 56%); }
+.paper-object[data-piece="check"] { --piece-color:#438462; --paper-shape:polygon(3% 52%,17% 35%,37% 57%,83% 13%,98% 29%,37% 89%); }
+.paper-object[data-piece="steps"] { --piece-color:#b98255; --paper-shape:polygon(2% 70%,33% 70%,33% 48%,61% 48%,61% 25%,97% 25%,97% 90%,2% 90%); }
+.paper-object[data-piece="gate-fold"] { --piece-color:#a7563f; --paper-shape:polygon(0 41%,8% 23%,19% 23%,24% 7%,77% 7%,83% 24%,94% 24%,100% 45%,92% 54%,92% 98%,76% 98%,76% 56%,22% 56%,22% 98%,8% 98%,8% 53%); }
+.paper-object[data-piece="diamond-flag"] { --piece-color:#be7351; --paper-shape:polygon(16% 3%,89% 14%,91% 74%,28% 66%,26% 98%,16% 98%); }
+.paper-object[data-piece="diamond-flag"]::after { inset: 24% 22% 31% 34%; background: #f5d479; clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%); }
+.paper-object[data-piece="down-fold"] { --piece-color:#547b66; --paper-shape:polygon(36% 2%,64% 2%,64% 56%,92% 56%,50% 98%,7% 56%,36% 56%); }
+.paper-object[data-piece="plus-fold"] { --piece-color:#527f67; --paper-shape:polygon(39% 9%,61% 9%,61% 38%,91% 38%,91% 62%,61% 62%,61% 90%,39% 90%,39% 62%,9% 62%,9% 38%,39% 38%); }
+.paper-object[data-piece="paper-sheet"]::before { inset: 2% 12%; background:#fff0ca; border:1px solid #9b7b53; clip-path:polygon(0 0,71% 0,100% 28%,100% 100%,0 100%); }
+.paper-object[data-piece="paper-sheet"]::after { inset:23% 26%; background:repeating-linear-gradient(0deg,transparent 0 4px,#8b735c 4px 5px); }
+.paper-object[data-piece="letter-box"]::before { inset:35% 4% 3%; background:linear-gradient(150deg,#e2bb7a 34%,#bb7950 36% 68%,#985631 70%); clip-path:polygon(0 12%,65% 0,100% 21%,94% 84%,31% 100%,7% 75%); }
+.paper-object[data-piece="letter-box"]::after { inset: 42% 16% 39% 15%; background:#70452e; clip-path:polygon(0 30%,65% 0,100% 37%,35% 100%); }
+.paper-object[data-piece="ball-fold"]::before { inset:2% 11%; border-radius:50%; background:conic-gradient(#dfb75f 60deg,#ba7552 60deg 126deg,#f5d490 126deg 208deg,#ddad56 208deg 276deg,#edcb85 276deg); border:1px solid #976948; }
+.paper-object[data-piece="ball-fold"]::after { inset:23% 30%; border:2px solid #fff3c8; border-radius:50%; background:#8f6348; }
+.paper-object[data-piece="spin"]::before { inset:9% 12%; border:3px solid #6f926c; border-right-color:transparent; border-radius:50%; transform: rotate(-29deg); }
+.paper-object[data-piece="spin"]::after { inset:12% 7% 47% 61%; background:#6f926c; clip-path:polygon(0 6%,100% 30%,66% 100%); }
+.paper-object[data-piece="lens"]::before { inset:2% 27% 27% 8%; border:clamp(2px,.5vw,4px) solid #846345; border-radius:50%; background:#c9dbc7a8; box-shadow: inset 2px 2px #fff8d7; }
+.paper-object[data-piece="lens"]::after { inset:63% 1% 16% 59%; background:#9b5738; transform:rotate(39deg); border-radius:18%; }
+.paper-object[data-piece="beat"]::before { inset:11% 12%; background:radial-gradient(circle,#f1c360 0 28%,transparent 30% 45%,#ad6845 47% 53%,transparent 55%); }
+.paper-object[data-piece="rest"]::before { inset:36% 10%; background:#9b8b71; border-radius:3px; }
+.paper-object[data-piece="dots-fold"]::before { inset:15% 15%; background:radial-gradient(circle at 26% 52%,#8d6847 0 12%,transparent 15%),radial-gradient(circle at 75% 52%,#8d6847 0 12%,transparent 15%),#f8de9c; border:1px solid #b18a59; border-radius:.25rem; }
+.paper-object:is([data-piece="empty-slot"],[data-piece="filled-slot"],[data-piece="window-fold"])::before { inset:6%; background:#e4cfa0; border:2px dashed #a87951; border-radius:.3rem; }
+.paper-object[data-piece="window-fold"]::after { inset:11%; background:linear-gradient(90deg,transparent 47%,#90603c 48% 54%,transparent 55%),linear-gradient(0deg,transparent 46%,#90603c 47% 53%,transparent 54%); }
+.paper-object[data-piece="filled-slot"]::after { inset:19% 27%; border:2px solid #ad673a; border-radius:40% 40% 29% 29%; background:linear-gradient(90deg,#d69842,#ffe5a2,#d69842); }
+.paper-object[data-piece="house-lit"]::before { inset:29% 11% 3%; background:linear-gradient(120deg,#e5c689 62%,#bb925c 63%); border:1px solid #9f7145; }
+.paper-object[data-piece="house-lit"]::after { inset:0; background:radial-gradient(circle at 35% 56%,#fff097 0 8%,transparent 9%),radial-gradient(circle at 66% 56%,#fff097 0 8%,transparent 9%),radial-gradient(circle at 35% 80%,#fff097 0 8%,transparent 9%),radial-gradient(circle at 66% 80%,#fff097 0 8%,transparent 9%),linear-gradient(145deg,#b86341 49%,transparent 50%); clip-path:polygon(48% 1%,100% 37%,88% 40%,88% 98%,10% 98%,10% 40%,0 39%); }
+.paper-object[data-piece="clock"]::before { inset:2% 10%; border:2px solid #956643; background:#fff0c8; border-radius:50%; box-shadow:inset 2px -2px #d8ad70; }
+.paper-object[data-piece="clock"]::after { inset:21% 47% 45% 45%; border:solid #735640; border-width:0 0 3px 3px; transform:rotate(-30deg); transform-origin:bottom left; width:21%; }
+.paper-object[data-piece="printer"]::before, .paper-object[data-piece="camera-fold"]::before { inset:28% 4% 14%; background:linear-gradient(#9db5a5 50%,#688974 51%); border:1px solid #547062; border-radius:.22rem; }
+.paper-object[data-piece="printer"]::after { inset:5% 23% 1%; background:linear-gradient(#fff0ce 0 23%,transparent 24% 55%,#fff0ce 56%); border-radius:.1rem; }
+.paper-object[data-piece="camera-fold"]::after { inset:38% 34% 22%; border-radius:50%; background:#46736c; border:3px solid #dcc69b; }
+.paper-object[data-piece="phone"]::before { inset:2% 24%; border:3px solid #426d5c; border-bottom-width:5px; background:#e2ebc9; border-radius:.22rem; }
+.paper-object[data-piece="phone"]::after { inset:27% 35% 29%; background:#dbad60; clip-path:polygon(0 7%,48% 16%,100% 5%,100% 90%,51% 98%,0 89%); }
+.paper-object[data-piece="lock-fold"]::before { inset:6% 26% 40%; border:3px solid #926448; border-radius:45% 45% 0 0; }
+.paper-object[data-piece="lock-fold"]::after { inset:38% 15% 4%; background:radial-gradient(circle,#765037 0 12%,transparent 15%),linear-gradient(142deg,#e5b95e 50%,#c38c4b 51%); border:1px solid #ad7e51; border-radius:.2rem; }
+.paper-object[data-piece="link-fold"]::before, .paper-object[data-piece="link-fold"]::after { inset: 9% 36% 38% 14%; border:3px solid #6f9875; border-radius:40%; transform:rotate(35deg); }
+.paper-object[data-piece="link-fold"]::after { inset:36% 14% 12% 36%; border-color:#ae714a; }
+.paper-object:is([data-piece="face"],[data-piece="face-decorated"],[data-piece="adult"],[data-piece="dressed"])::before {
+  inset:4% 18% 9%;
+  background:radial-gradient(circle at 34% 52%,#604739 0 4%,transparent 6%),radial-gradient(circle at 65% 52%,#604739 0 4%,transparent 6%),linear-gradient(157deg,#704c37 0 22%,#edc297 24% 70%,#d8a27a 72%);
+  clip-path:polygon(14% 6%,67% 2%,93% 24%,99% 58%,79% 91%,48% 98%,13% 83%,3% 48%);
+}
+.paper-object[data-piece="face-decorated"]::after { inset:45% 20% 19%; background:radial-gradient(circle at 82% 43%,#bd6c6c 0 15%,transparent 17%),radial-gradient(circle at 18% 42%,#dab052 0 16%,transparent 18%); }
+.paper-object:is([data-piece="adult"],[data-piece="dressed"])::before { inset:0 30% 40%; }
+.paper-object:is([data-piece="adult"],[data-piece="dressed"])::after { inset:45% 11% 0; background:linear-gradient(135deg,#7fa28a 45%,#5d8576 48%); clip-path:polygon(32% 0,68% 0,98% 50%,82% 62%,72% 51%,78% 100%,22% 100%,27% 51%,16% 63%,1% 50%); }
+.paper-object[data-piece="dressed"]::after { background:linear-gradient(136deg,#b66e55 50%,#945d53 51%); }
+
+@media (max-width:480px) {
+  .paper-cover-book { aspect-ratio: 1.65; }
+  .paper-cover-prop .paper-object { --piece-size:calc(9.4vw * var(--size)); }
+}

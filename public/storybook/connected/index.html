@@ -14,12 +14,17 @@
   <link rel="apple-touch-icon" href="../icons/storybook-192.png">
   <link rel="stylesheet" href="../pwa.css">
   <script defer src="../pwa.js"></script>
+  <link rel="stylesheet" href="../paper-scenes.css?v=pop-up">
+  <script defer src="../paper-world.js?v=pop-up"></script>
+  <script defer src="../papercraft-motion.js?v=visible"></script>
+  <script defer src="../paper-scenes.js?v=pop-up"></script>
 </head>
 <body>
   <main>
     <nav aria-label="동화책"><a href="../">동화책</a> <button type="button" class="storybook-display-button" data-storybook-fullscreen hidden>전체화면</button></nav>
     <p role="status" data-storybook-app-note hidden></p>
     <h1>숫자 종이공</h1>
+    <div data-paper-scene="connected"></div>
     <p id="connection-message" role="status"></p>
     <form id="device-login" class="paper" hidden>
       <h2>이 기기를 연결해요</h2>
