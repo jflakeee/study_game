@@ -21,7 +21,7 @@
   <script defer src="festival-clock.js?v=scene-flow"></script>
   <script defer src="study-progress.js?v=repeat"></script>
   <script defer src="papercraft-motion.js?v=motion"></script>
-  <script defer src="decorate.js?v=repeat"></script>
+  <script defer src="decorate.js?v=next-problem"></script>
   <meta name="theme-color" content="#244a3c">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icons/storybook-192.png">
@@ -61,9 +61,12 @@
         <button id="decor-check" class="primary" type="button">확인하기</button>
         <button id="decor-example" type="button" hidden>예시로 함께 보기</button>
         <button id="decor-skip" type="button" hidden>건너뛰기</button>
-        <a id="decor-finish" href="index.html?view=activities" hidden>돌아가기</a>
       </div>
       <p id="decor-feedback" class="feedback" role="status"></p>
+      <div class="controls" id="decor-completion" hidden>
+        <a id="decor-next" class="action primary" hidden>다음 문제</a>
+        <a id="decor-finish" href="index.html?view=activities">돌아가기</a>
+      </div>
     </section>
   </main>
 </body>

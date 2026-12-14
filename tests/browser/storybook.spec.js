@@ -304,3 +304,51 @@ test("a completed route starts fresh when reopened and replaying it awards no ad
     }
   }
 });
+
+test("festival decorating offers the next problem after completing each step", async ({ page }) => {
+  await page.goto("index.html");
+  await expect(page.locator("#study-home")).toBeVisible();
+  await page.evaluate(async () => {
+    const database = await openPracticeStore();
+    await changePracticeState(database, studyProgressKey, () => ({
+      concepts: { "count-small": { practiced: true } },
+    }));
+    database.close();
+  });
+
+  await page.goto("decorate.html?mode=house&from=festival");
+  const next = page.getByRole("link", { name: "다음 문제", exact: true });
+  const check = page.getByRole("button", { name: "확인하기", exact: true });
+  const places = page.locator("#decor-slots button");
+  const pieces = page.locator("#decor-pieces button");
+  const count = page.locator("#decor-count");
+
+  await check.click();
+  await expect(page.locator("#decor-feedback")).toContainText("빈자리");
+  await expect(next).toBeHidden();
+
+  for (const [mode, title, slots] of [
+    ["house", "축제 안내소 꾸미기", 4],
+    ["clothes", "공연 옷입히기", 3],
+    ["makeup", "종이 인형 무대 화장", 2],
+  ]) {
+    await expect(page.getByRole("heading", { name: title, exact: true })).toBeVisible();
+    await expect(page).toHaveURL(new RegExp(`mode=${mode}&from=festival`));
+    await expect(count).toContainText(`0 / ${slots}`);
+    for (let i = 0; i < slots; i++) {
+      await pieces.nth(i).click();
+      await places.nth(i).click();
+      await expect(count).toContainText(`${i + 1} / ${slots}`);
+    }
+    await check.click();
+    await expect(page.locator("#decor-feedback")).toContainText("모두 알맞게 놓았어요!");
+    if (mode !== "makeup") {
+      await expect(next).toBeFocused();
+      await next.click();
+    } else {
+      await expect(next).toBeHidden();
+      await expect(page.locator("#decor-finish")).toHaveAttribute("href", /practice\.html\?mode=festival$/);
+    }
+  }
+  expect(await score(page)).toBe(30);
+});

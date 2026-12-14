@@ -2,6 +2,7 @@
 
 const modes = {
   house: {
+    next: "clothes",
     request: "축제 안내소가 어두워요. 창 네 곳에 종이등을 하나씩 놓아 주세요.",
     slots: [
       { label: "왼쪽 위 창", kind: "light" }, { label: "오른쪽 위 창", kind: "light" },
@@ -10,6 +11,7 @@ const modes = {
     pieces: [1, 2, 3, 4].map(number => ({ id: `light-${number}`, label: `종이등 ${number}`, kind: "light" })),
   },
   clothes: {
+    next: "makeup",
     request: "공연을 준비해요. 모자, 상의, 신발을 모양이 맞는 자리에 하나씩 놓아 주세요.",
     slots: [
       { label: "머리 · 모자 자리", kind: "hat" }, { label: "몸 · 상의 자리", kind: "shirt" },
@@ -44,7 +46,10 @@ const end = document.querySelector("#decor-end");
 const check = document.querySelector("#decor-check");
 const example = document.querySelector("#decor-example");
 const skip = document.querySelector("#decor-skip");
+const completion = document.querySelector("#decor-completion");
+const next = document.querySelector("#decor-next");
 const finish = document.querySelector("#decor-finish");
+const completionLink = task.next ? next : finish;
 const time = document.querySelector("#decor-time");
 const note = document.querySelector("#decor-note");
 const count = document.querySelector("#decor-count");
@@ -72,6 +77,19 @@ const pictureSlots = task.slots.map(() => {
 });
 const pictureKind = kind => kind === "light" ? "lantern" : kind;
 finish.href = storyReturnLink(taskKey);
+if (task.next) {
+  const url = new URL(studyActivities[`decorate-${task.next}`].href, location.href);
+  const from = new URLSearchParams(location.search).get("from");
+  if (from) url.searchParams.set("from", from);
+  next.href = url.href;
+  next.hidden = false;
+  next.addEventListener("click", async event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    await clock.leave();
+    location.assign(next.href);
+  });
+}
 
 function pieceFor(id) {
   return task.pieces.find(piece => piece.id === id);
@@ -130,7 +148,7 @@ function render() {
   example.disabled = !allowed;
   skip.hidden = state.done || mode !== "makeup";
   skip.disabled = !allowed;
-  finish.hidden = !state.done;
+  completion.hidden = !state.done;
 }
 
 function showTime(details) {
@@ -193,7 +211,7 @@ check.addEventListener("click", async () => {
   if (!result) return;
   if (state.done) {
     feedback.textContent = studyTaskFeedback("모두 알맞게 놓았어요!", result.awarded);
-    finish.focus();
+    completionLink.focus();
   } else {
     const empty = task.slots.filter((slot, index) => !state.placements[index]).map(slot => slot.label);
     feedback.textContent = empty.length ? `빈자리를 살펴봐요. ${empty.join(", ")}`
@@ -212,7 +230,7 @@ example.addEventListener("click", async () => {
     return { ...current, placements, done: true };
   })) return;
   feedback.textContent = "예시 배치를 함께 봤어요.";
-  finish.focus();
+  completionLink.focus();
 });
 
 skip.addEventListener("click", async () => {
