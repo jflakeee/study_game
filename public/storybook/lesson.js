@@ -82,13 +82,31 @@ function publishedQuestions(conceptKey, progress) {
       progress?.legacyEarned?.some(item => canonicalAward(item) === question.reward)));
 }
 
-function chooseQuestion(current, review = false, progress) {
-  const available = publishedQuestions(conceptId, progress);
+function chooseQuestion(current, review, progress, finishedId) {
+  const available = publishedQuestions(conceptId, progress).filter(question => question.id !== finishedId);
   const history = current.history ?? [];
   const previous = progress?.concepts?.[conceptId]?.lastItem;
   if (review) return available.find(question => question.id !== previous) ?? available[0];
   return available.find(question => !history.includes(question.id))
     ?? available.reduce((oldest, item) => history.indexOf(item.id) < history.indexOf(oldest.id) ? item : oldest, available[0]);
+}
+
+function nextLessonLink(progress) {
+  const keys = Object.keys(studyActivities).filter(key => key.startsWith("lesson-") && studyActivities[key].subject === concept.subject);
+  const index = keys.indexOf(lessonKey);
+  const next = [...keys.slice(index + 1), ...keys.slice(0, index)].find(key =>
+    !studyGate(key, progress) && publishedQuestions(studyActivities[key].concept, progress).length);
+  const url = new URL(studyActivities[next]?.href ?? "index.html?view=activities", location.href);
+  if (next && params.has("from")) url.searchParams.set("from", params.get("from"));
+  return url.href;
+}
+
+function clearLessonItem() {
+  if (!params.has("item")) return;
+  params.delete("item");
+  const url = new URL(location.href);
+  url.searchParams.delete("item");
+  history.replaceState(history.state, "", url);
 }
 
 function renderPracticeGuide(details) {
@@ -484,10 +502,14 @@ async function commit(update, submissionId) {
 
 async function openQuestion(advance = false) {
   let refused = "";
+  let destination;
   const committed = await commit((stored, records, dayClock, put) => {
     const progress = records.get(studyProgressKey);
     const today = dayClock.day;
-    const old = stored.current?.reviewDay !== undefined && stored.current.reviewDay !== today ? stored.previous : stored.current;
+    const latest = stored.current;
+    const restoreDraft = latest?.reviewDay !== undefined && (latest.reviewDay !== today ||
+      (!reviewRequested && latest.phase === "completed" && stored.previous && stored.previous.id !== latest.id));
+    const old = restoreDraft ? stored.previous : latest;
     const oldQuestion = questionFor(old);
     const requested = !advance && !reviewRequested && publishedQuestions(conceptId, progress)
       .find(question => question.id === params.get("item"));
@@ -497,7 +519,7 @@ async function openQuestion(advance = false) {
       (old?.phase === "completed" || (old?.repeated && !hasDraft)) &&
       publishedQuestions(conceptId, progress).some(question => !(stored.history ?? []).includes(question.id));
     if (!advance && !newPractice && oldQuestion && (!requested || requested.id === old.id) &&
-        (old.phase !== "completed" || !reviewRequested) &&
+        (old.phase !== "completed" || requested) &&
         (old.reviewDay !== undefined || !reviewRequested)) {
       if (old.phase === "completed") {
         const attempt = { ...makeAttempt(oldQuestion, undefined, true), order: old.order };
@@ -519,22 +541,34 @@ async function openQuestion(advance = false) {
       }
       put(reviewKey, { ...reviews, slot: { day: today, item: lessonKey, status: "offered" } });
     }
-    const question = requested || chooseQuestion(stored, reviewRequested, progress);
+    const finishedId = !reviewRequested && old?.phase === "completed" ? old.id : undefined;
+    const history = stored.history ?? [];
+    const finishedHistory = finishedId && !history.includes(finishedId) ? [...history, finishedId] : history;
+    const question = requested || chooseQuestion({ ...stored, history: finishedHistory }, reviewRequested, progress, finishedId);
     if (!question) {
+      if (finishedId) {
+        destination = nextLessonLink(progress);
+        return { value: { ...stored, history: finishedHistory } };
+      }
       refused = "이 범위에 준비된 문제가 없어요.";
       return null;
     }
-    const repeated = stored.history?.includes(question.id);
+    const repeated = finishedHistory.includes(question.id);
     const drafts = { ...stored.drafts };
     if (requested && oldQuestion && old.phase !== "completed" && old.reviewDay === undefined) drafts[old.id] = old;
     const draft = !repeated && !reviewRequested && drafts[question.id];
     if (!reviewRequested) delete drafts[question.id];
     const attempt = draft && questionFor(draft) ? draft : makeAttempt(question, reviewRequested ? today : undefined, repeated);
     return {
-      value: { ...stored, current: attempt, previous: reviewRequested ? old : null, drafts },
+      value: { ...stored, current: attempt, history: finishedHistory, previous: reviewRequested ? old : null, drafts },
       bookmark: catalog.scenes[question.scene],
     };
   });
+  if (destination && committed) {
+    await clock.leave();
+    location.replace(destination);
+    return;
+  }
   if (refused) {
     setFeedback(refused);
     questionNote = refused;
@@ -544,12 +578,7 @@ async function openQuestion(advance = false) {
     return;
   }
   if (committed) {
-    if (advance && params.has("item")) {
-      params.delete("item");
-      const url = new URL(location.href);
-      url.searchParams.delete("item");
-      history.replaceState(history.state, "", url);
-    }
+    if (advance) clearLessonItem();
     opened = true;
     setFeedback("");
     render();
@@ -632,6 +661,7 @@ async function gradeAnswer(attempt) {
     showFoundLetter(currentAttempt());
     return;
   }
+  clearLessonItem();
   playLessonScene(question, true);
   const result = correct ? (awarded ? "정답이에요! 10 XP를 받았어요." : "정답이에요.") : "오답이에요.";
   const transition = reviewRequested ? "3초 뒤 동화책으로 돌아가요." : "3초 뒤 다음 문제로 넘어가요.";
@@ -649,19 +679,20 @@ async function gradeAnswer(attempt) {
 async function revealAnswer() {
   const attempt = currentAttempt();
   if (!attempt || !["find", "answer"].includes(attempt.phase) || attempt.pendingAnswer !== undefined) return;
-  const retry = attempt.reviewDay === undefined;
   const saved = await commit(stored => changeCurrent(stored, (current, question) => {
     return {
-      attempt: retry ? { ...makeAttempt(question, undefined, true), order: current.order }
-        : { ...current, phase: "completed" },
+      attempt: { ...current, phase: "completed" },
       completed: true,
-      evidence: current.repeated && retry ? undefined : evidenceFor(current, question, undefined, false, true),
+      evidence: current.repeated && current.reviewDay === undefined ? undefined
+        : evidenceFor(current, question, undefined, false, true),
     };
   }), `${attempt.instance}:${attempt.phase}:reveal`);
   if (!saved) return;
-  if (retry) {
-    setFeedback(`${questionFor(attempt).explanation} 같은 문제를 다시 풀어 보세요.`);
+  clearLessonItem();
+  if (attempt.reviewDay === undefined) {
+    setFeedback("풀이를 함께 확인했어요. 3초 뒤 다음 문제로 넘어가요.");
     feedback.focus({ preventScroll: true });
+    automaticAdvance.schedule(() => openQuestion(true));
   } else {
     playLessonScene(questionFor(currentAttempt()), true);
     setFeedback("풀이를 함께 확인했어요.");
@@ -743,10 +774,7 @@ async function initialize() {
   }
   const attempt = currentAttempt();
   if (reviewRequested && attempt?.phase === "completed" && attempt.reviewDay !== undefined && questionFor(attempt)) {
-    const url = new URL(location.href);
-    url.searchParams.delete("review");
-    url.searchParams.set("item", attempt.id);
-    location.replace(url);
+    location.replace(params.has("from") ? storyReturnLink(lessonKey) : "index.html");
     return;
   }
   clock = createFestivalClock(database, showTime, { subject: concept.subject, activity: lessonKey, review: reviewRequested });

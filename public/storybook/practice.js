@@ -220,6 +220,7 @@ if (practiceMode) {
   let activeReviewDay;
   let offerAtEntry = false;
   let postEntryPending = postScene;
+  let advanceOnEntry = false;
 
   function restoreMain(current, day) {
     const review = current.review;
@@ -320,8 +321,18 @@ if (practiceMode) {
 
   function restorePractice(current) {
     const { repeatReturn, ...rest } = current;
-    const restored = { ...rest, ...repeatReturn, revision: current.revision + 1 };
-    return restored.chapter?.ended || restored.doctorEnded ? restored : repeatQuestion(restored);
+    return { ...rest, ...repeatReturn, revision: current.revision + 1 };
+  }
+
+  function hasFinishedStory(current) {
+    return Boolean(current.chapter?.ended || current.doctorEnded);
+  }
+
+  function clearPracticeItem() {
+    const url = new URL(location.href);
+    if (!url.searchParams.has("item")) return;
+    url.searchParams.delete("item");
+    history.replaceState(history.state, "", url);
   }
 
   function repeatQuestion(current, requested) {
@@ -638,6 +649,7 @@ if (practiceMode) {
         ...current,
         revision: current.revision + 1,
         attempt: updatedAttempt,
+        ...(ballMode && attempt.item.startsWith("ball-") && { lastBallItem: attempt.item }),
         ...(result && !completedItems.includes(attempt.item) && { completedItems: [...completedItems, attempt.item] }),
         ...(exercise.review && { review: { ...current.review, outcome: result, answer: choice } }),
         earned: correct && !attempt.repeated && !earned.includes(attempt.item) ? [...earned, attempt.item] : earned,
@@ -646,6 +658,7 @@ if (practiceMode) {
       const attempt = state.attempt;
       if (!saved || attempt.id !== previous.id || attempt.item !== previous.item ||
           !attempt.graded || attempt.answers.length !== previous.answers.length + 1) return;
+      clearPracticeItem();
       feedback.append(" 3초 뒤 자동으로 넘어가요.");
       feedback.focus({ preventScroll: true });
       automaticAdvance.schedule(() => advanceQuestion(attempt));
@@ -656,23 +669,24 @@ if (practiceMode) {
     const moved = sendsInvitations(item);
     return apply((current) => ({
       ...current, revision: current.revision + 1, attempt: { ...blankAttempt(item), moved },
+      ...(item === "ball-setup" && { lastBallItem: current.attempt.item }),
     }), moved);
   }
 
   async function advanceQuestion(previous) {
     if (!await clock.checkpoint() || busy) return;
     const { attempt } = state;
-    if (attempt.id !== previous.id || attempt.item !== previous.item || !outcome(attempt)) return;
+    if (attempt.id !== previous.id || attempt.item !== previous.item || !outcome(attempt) || hasFinishedStory(state)) return;
     const exercise = exercises[attempt.item];
     if (state.repeatReturn) {
       if (await apply(restorePractice)) {
-        const url = new URL(location.href);
-        url.searchParams.delete("item");
-        history.replaceState(history.state, "", url);
+        clearPracticeItem();
+        if (outcome(state.attempt) && !hasFinishedStory(state)) await advanceQuestion(state.attempt);
       }
     } else if (exercise.review) {
       if (await apply(current => resumeStory(current, current.review?.outcome))) {
-        (question.hidden ? spinButton : question).focus();
+        if (outcome(state.attempt) && !hasFinishedStory(state)) await advanceQuestion(state.attempt);
+        else (question.hidden ? spinButton : question).focus();
       }
     } else if (postScene && exercise.counting) {
       if (await startItem("opening")) question.focus({ preventScroll: true });
@@ -685,7 +699,9 @@ if (practiceMode) {
       busy = false;
       location.assign(url);
     } else if (festivalMode) await finishFestival();
-    else if (doctorReview) await finishDoctor();
+    else if (doctorReview && attempt.item === firstItem) {
+      if (await startItem(followUpItem)) moveButton.focus();
+    } else if (doctorReview) await finishDoctor();
     else if (ballMode && await startItem("ball-setup")) {
       setCard(0);
       (cardsMode.checked ? numberButtons[0] : spinButton).focus();
@@ -716,11 +732,19 @@ if (practiceMode) {
   function setCard(number) {
     selectedNumber = number;
     confirm.disabled = !number;
-    for (const button of numberButtons) button.setAttribute("aria-pressed", Number(button.dataset.ballNumber) === number);
+    for (const button of numberButtons) {
+      const value = Number(button.dataset.ballNumber);
+      button.disabled = !ballAmounts().includes(value);
+      button.setAttribute("aria-pressed", value === number);
+    }
+  }
+
+  function ballAmounts() {
+    return amounts.filter(number => `ball-${number}` !== state.lastBallItem);
   }
 
   function chooseNumber(number) {
-    if (busy || state.attempt.item !== "ball-setup" || !amounts.includes(number)) return;
+    if (busy || state.attempt.item !== "ball-setup" || !ballAmounts().includes(number)) return;
     stopSpin();
     void apply((current) => ({
       ...current,
@@ -736,11 +760,12 @@ if (practiceMode) {
       return;
     }
     face.classList.add("is-spinning");
-    shownNumber = 1;
+    const values = ballAmounts();
+    shownNumber = values[0];
     face.textContent = shownNumber;
     spinButton.textContent = "공 멈추기";
     spinTimer = setInterval(() => {
-      shownNumber = shownNumber % amounts.length + 1;
+      shownNumber = values[(values.indexOf(shownNumber) + 1) % values.length];
       face.textContent = shownNumber;
     }, 800);
   });
@@ -864,6 +889,10 @@ if (practiceMode) {
       postEntryPending = false;
       queuePostEntry();
     }
+    if (advanceOnEntry && canStudy && !busy) {
+      advanceOnEntry = false;
+      void advanceQuestion(state.attempt);
+    }
     if (offerAtEntry && canStudy && !busy) {
       offerAtEntry = false;
       if (state.revision === 0) void apply(current => current, false, true, true);
@@ -894,7 +923,7 @@ if (practiceMode) {
       if (!await saveWithReview(current => {
         if (readOnly) return current;
         if (current.repeatReturn && !requestedItem) return restorePractice(current);
-        return repeatQuestion(current, requestedItem);
+        return solvedItems(current).includes(requestedItem) ? repeatQuestion(current, requestedItem) : current;
       })) state = startingState();
     } catch {
       markUnsaved();
@@ -905,6 +934,7 @@ if (practiceMode) {
     clock = createFestivalClock(database, showTime, { activity: storeKey });
     book.inert = true;
     render();
+    if (ballMode && state.attempt.item === "ball-setup") setCard(0);
     if (paramsFromStory()) {
       document.querySelector("#festival-return").hidden = false;
       document.querySelector("#festival-link").hidden = true;
@@ -912,6 +942,7 @@ if (practiceMode) {
     bindStudySummary(clock, timerPanel);
     activeReviewDay = studyDay(Date.now());
     offerAtEntry = state.revision === 0 && (doctorReview || ballMode);
+    advanceOnEntry = !readOnly && !hasFinishedStory(state) && Boolean(outcome(state.attempt));
     busy = false;
     resumePendingAnswer();
     await clock.checkpoint();

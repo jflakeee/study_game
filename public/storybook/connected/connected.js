@@ -130,7 +130,7 @@ async function answer(value) {
   } else writeMessage("상자에 남은 종이등을 다시 세어 보세요.");
 }
 
-async function start() {
+async function start(allowSolvedRecovery = true) {
   if (document.hidden) return;
   const operationId = sessionStorage.getItem(storageKey) || crypto.randomUUID();
   sessionStorage.setItem(storageKey, operationId);
@@ -140,6 +140,10 @@ async function start() {
     if (document.hidden || !navigator.onLine) {
       await stop();
       return;
+    }
+    if (allowSolvedRecovery && result.question?.solved) {
+      await stop();
+      return start(false);
     }
     resumedApproval = info?.request?.id;
     received(result);

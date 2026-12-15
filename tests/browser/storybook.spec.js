@@ -260,7 +260,7 @@ test("a saved post office answer can be opened from the solved list and leaves t
   expect(await score(page)).toBe(10);
 });
 
-test("a finished story scene opens as an unanswered replay with its original career", async ({ page }) => {
+test("a finished story keeps its ending and can be deliberately replayed with its original career", async ({ page }) => {
   await page.goto("index.html");
   await expect(page.locator("#study-home")).toBeVisible();
   await page.evaluate(async () => {
@@ -274,6 +274,10 @@ test("a finished story scene opens as an unanswered replay with its original car
   });
   await page.goto("practice.html?mode=festival");
   await expect(page.locator("#festival-title")).toContainText("2장");
+  await expect(page.locator("#festival-lights")).toBeVisible();
+  await expect(page.locator(".book")).toBeHidden();
+  await page.locator("#practice-solved summary").click();
+  await page.locator("#practice-solved ul a").first().click();
   await expect(page.locator("#practice-repeat-note")).toBeVisible();
   await page.getByRole("button", { name: "길에 종이등 달기" }).click();
   await expect(page.locator("#practice-prompt")).toContainText("종이등 7개 중 2개");
@@ -388,4 +392,45 @@ test("a sentence picture that is below the screen folds when scrolled into view"
   expect(await page.evaluate(id => window.sentenceFolds.has(id), choice)).toBe(false);
   await last.scrollIntoViewIfNeeded();
   await expect.poll(() => page.evaluate(id => window.sentenceFolds.has(id), choice)).toBe(true);
+});
+
+test("refreshing during the grading message opens a different lesson question", async ({ page }) => {
+  await page.goto("lesson.html?concept=letter-open&item=letter-open-1");
+  await page.getByRole("button", { name: "나무", exact: true }).click();
+  await expect(page.locator("#lesson-feedback")).toContainText("정답이에요");
+  await expect(page).not.toHaveURL(/item=letter-open-1/);
+  await page.reload();
+  await expect(page.getByRole("button", { name: "모자", exact: true })).toBeEnabled();
+  expect(await page.evaluate(() => currentAttempt().id)).toBe("letter-open-2");
+  expect(await score(page)).toBe(10);
+});
+
+test("the only question in a lesson advances to another available math lesson", async ({ page }) => {
+  await page.goto("index.html");
+  await expect(page.locator("#study-home")).toBeVisible();
+  await page.evaluate(async () => {
+    const database = await openPracticeStore();
+    await changePracticeState(database, studyProgressKey, () => ({
+      concepts: { "count-small": { practiced: true } },
+    }));
+    database.close();
+  });
+  await page.goto("lesson.html?concept=zero");
+  await page.getByRole("button", { name: "0", exact: true }).click();
+  await expect(page.locator("#lesson-feedback")).toContainText("정답이에요");
+  await expect(page).toHaveURL(/lesson\.html\?concept=(?!zero)[a-z-]+/);
+  await expect(page.locator("#lesson-choices button").first()).toBeEnabled();
+  expect(await page.evaluate(() => currentAttempt().id)).not.toBe("zero-1");
+  expect(await score(page)).toBe(10);
+});
+
+test("refreshing a graded invitation count continues to subtraction", async ({ page }) => {
+  await page.goto("practice.html?mode=practice");
+  await page.getByRole("button", { name: "4", exact: true }).click();
+  await expect(page.locator("#selection")).toContainText("정답이에요");
+  await page.reload();
+  await expect(page.locator("#practice-prompt")).toContainText("5장 중 1장");
+  await expect(page.locator("#practice-repeat-note")).toBeHidden();
+  await expect(page.getByRole("button", { name: "4", exact: true })).toBeEnabled();
+  expect(await score(page)).toBe(10);
 });
