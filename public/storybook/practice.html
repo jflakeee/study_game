@@ -57,15 +57,15 @@
     #selection { min-height: 1.5em; margin: 8px 0 0; }
   </style>
   <link rel="stylesheet" href="papercraft.css?v=visible-scene">
-  <script defer src="scene.js?v=visible-scene"></script>
+  <script defer src="scene.js?v=guest-review"></script>
   <link rel="stylesheet" href="paper-world.css?v=visual-review">
-  <script defer src="practice-store.js"></script>
+  <script defer src="practice-store.js?v=guest-review"></script>
   <script defer src="festival-clock.js?v=scene-flow"></script>
-  <script defer src="study-progress.js?v=repeat"></script>
-  <script defer src="math-review.js"></script>
+  <script defer src="study-progress.js?v=guest-review"></script>
+  <script defer src="math-review.js?v=guest-review"></script>
   <script defer src="question-advance.js"></script>
   <script defer src="papercraft-motion.js?v=visible"></script>
-  <script defer src="practice.js?v=next-item"></script>
+  <script defer src="practice.js?v=guest-review"></script>
   <meta name="theme-color" content="#244a3c">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icons/storybook-192.png">
@@ -73,7 +73,7 @@
   <script defer src="pwa.js"></script>
   <link rel="stylesheet" href="paper-scenes.css?v=pop-up">
   <script defer src="paper-world.js?v=pop-up"></script>
-  <script defer src="paper-scenes.js?v=pop-up"></script>
+  <script defer src="paper-scenes.js?v=guest-review"></script>
 </head>
 <body>
   <main>
@@ -101,7 +101,6 @@
             <a href="festival-rhythm.html">축제 북 박자 맞추기</a>
             <a href="festival-timing.html">종이등 신호 맞추기</a>
             <a href="lantern-matching.html?mode=placement">종이등 자리 맞추기</a>
-            <a id="doctor-link" href="?mode=doctor-review">의사 첫 장 검토</a>
           </div>
         </details>
         <button type="button" class="storybook-display-button" data-storybook-fullscreen hidden>전체화면</button>
@@ -122,11 +121,6 @@
       <a id="festival-next-lesson" href="lesson.html?concept=subtract-small&amp;from=festival" hidden>뺄셈 한 번 더</a>
       <button type="button" id="festival-next-chapter" hidden>다음 장으로</button>
       <button type="button" id="festival-reopen" hidden>다른 직업으로 다시 읽기</button>
-    </section>
-    <section id="doctor-ending" class="story-scene" aria-labelledby="doctor-ending-title" hidden>
-      <h2 id="doctor-ending-title" tabindex="-1">오늘은 여기까지</h2>
-      <p>대기실에 남은 사람을 살펴보고 진료실 안내를 마쳤어요.</p>
-      <button type="button" id="doctor-restart">첫 장 다시 보기</button>
     </section>
     <section id="festival-time" class="controls" aria-label="오늘의 수학 시간" hidden>
       <span id="festival-time-left"></span>
@@ -165,7 +159,6 @@
         </div>
         <p id="ball-confirmed" role="status"></p>
       </section>
-      <p id="doctor-intro" hidden>진료실로 들어가는 사람을 안내한 뒤 대기실에 몇 명이 남는지 알아봐요.</p>
       <p id="practice-xp" hidden></p>
       <p id="practice-storage" role="status" hidden></p>
       <button type="button" id="post-replay-animation" hidden>장면 다시 보기</button>
@@ -176,7 +169,7 @@
         <summary>장면 속 사람 살펴보기</summary>
         <div id="doctor-people" class="fallback"></div>
       </details>
-      <div class="numerals" role="group" aria-label="숫자 버튼 입력 확인">
+      <div class="numerals" role="group" aria-label="숫자 버튼 입력 확인" hidden>
         <button type="button" aria-pressed="false">3</button>
         <button type="button" aria-pressed="false">4</button>
         <button type="button" aria-pressed="false">5</button>
@@ -185,11 +178,13 @@
       <div id="practice-actions" class="controls" hidden>
         <button type="button" id="review-skip" hidden>오늘은 건너뛰기</button>
         <button type="button" id="practice-help" hidden>쉬운 문제로</button>
-        <button type="button" id="doctor-finish" hidden>오늘은 여기까지</button>
         <button type="button" id="festival-finish" hidden>광장으로 들어가기</button>
       </div>
     </section>
-    <div data-paper-scene="practice"></div>
+    <details id="practice-example">
+      <summary>다른 예시 보기</summary>
+      <div data-paper-scene="practice"></div>
+    </details>
     <details id="practice-solved" hidden>
       <summary>이미 푼 문제 골라 다시 풀기</summary>
       <ul></ul>

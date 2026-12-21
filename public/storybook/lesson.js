@@ -35,6 +35,7 @@ const skip = document.querySelector("#lesson-skip");
 const feedback = document.querySelector("#lesson-feedback");
 const exampleScene = document.querySelector('[data-paper-scene="lesson"]');
 const finish = document.querySelector("#lesson-finish");
+const round = document.querySelector("#lesson-round");
 const automaticAdvance = createQuestionAdvance();
 const showLessonEntry = createPaperSceneEntry();
 const showSentenceChoices = [];
@@ -68,11 +69,12 @@ function currentAttempt() {
     ? record.previous : record.current;
 }
 
-function makeAttempt(question, reviewDay, repeated = false) {
+function makeAttempt(question, reviewDay, repeated, progress) {
   return {
     id: question.id, version: question.version, instance: crypto.randomUUID(),
     phase: question.format === "correction" ? "find" : "answer",
-    order: question.choices.map(option => option.id), mistakes: 0, hints: 0, reviewDay, repeated,
+    order: orderedChoices(question.choices.map(option => option.id), question.answer,
+      progress?.concepts?.[conceptId]?.answerSlots), mistakes: 0, hints: 0, reviewDay, repeated,
   };
 }
 
@@ -85,10 +87,44 @@ function publishedQuestions(conceptKey, progress) {
 function chooseQuestion(current, review, progress, finishedId) {
   const available = publishedQuestions(conceptId, progress).filter(question => question.id !== finishedId);
   const history = current.history ?? [];
-  const previous = progress?.concepts?.[conceptId]?.lastItem;
-  if (review) return available.find(question => question.id !== previous) ?? available[0];
-  return available.find(question => !history.includes(question.id))
-    ?? available.reduce((oldest, item) => history.indexOf(item.id) < history.indexOf(oldest.id) ? item : oldest, available[0]);
+  const prior = progress?.concepts?.[conceptId];
+  if (review) return available.find(question => question.group !== prior?.lastGroup && question.id !== prior?.lastItem)
+    ?? available.find(question => question.id !== prior?.lastItem) ?? available[0];
+  return available.find(question => !history.includes(question.id));
+}
+
+function showRoundEnd(progress, finishedId) {
+  opened = false;
+  round.hidden = false;
+  clock.setActive(false);
+  const follow = {
+    "count-small": "lesson-quantity", quantity: "lesson-count-nine", "count-nine": "festival",
+    "add-small": "lesson-subtract-small", "subtract-small": "lesson-tens",
+    "letter-open": "lesson-letter-final", "letter-final": "lesson-letter-correction",
+    "letter-correction": "lesson-sentence",
+  }[conceptId];
+  const next = document.querySelector("#round-next");
+  const locked = follow && studyGate(follow, progress);
+  next.hidden = Boolean(locked);
+  if (!locked) {
+    const url = new URL(studyActivities[follow]?.href ?? "index.html?view=activities", location.href);
+    if (follow === "festival" && progress.career) url.searchParams.set("role", progress.career);
+    if (follow && follow !== "festival" && params.get("from") === "festival") url.searchParams.set("from", "festival");
+    next.href = url.href;
+    next.textContent = follow ? "다음 장 · " + studyActivities[follow].title : "다른 활동 고르기";
+  }
+  const prior = progress.concepts?.[conceptId];
+  const available = publishedQuestions(conceptId, progress);
+  const candidates = available.filter(q => q.id !== finishedId);
+  const practice = candidates.find(q => !prior?.first?.[q.reward]?.correct) ?? candidates[0] ?? available[0];
+  const url = new URL(activity.href, location.href);
+  if (params.has("from")) url.searchParams.set("from", params.get("from"));
+  url.searchParams.set("item", practice.id);
+  document.querySelector("#round-practice").href = url.href;
+  document.querySelector("#round-note").textContent = locked
+    ? "조금 더 연습하거나 동화책에서 복습할 날에 다시 만나요."
+    : "새로 풀 문제를 모두 살펴봤어요. 어디로 갈까요?";
+  document.querySelector("#round-title").focus();
 }
 
 function nextLessonLink(progress) {
@@ -133,7 +169,7 @@ function renderPracticeGuide(details) {
   practiceLink.textContent = `${prerequisite.title} · ${untried ? "아직 안 푼 문제 풀기" : "다시 연습하기"}`;
   const now = Date.now();
   const day = studyDay(now);
-  const due = progress?.concepts?.[prerequisite.concept]?.dueDay;
+  const due = reviewDueDay(progress?.concepts?.[prerequisite.concept]);
   const canReview = Number.isInteger(due) && due <= day &&
     !reviewGate(guideRecords, key, { day, used: festivalDailyLimit - details.remaining, active: null }, now);
   practiceReview.hidden = !canReview;
@@ -183,16 +219,26 @@ function renderIllustration(question) {
     title.className = "paper-group-label";
     title.textContent = label;
     tray.className = removed ? "paper-group paper-group-removed" : "paper-group";
-    tray.setAttribute("role", "img");
+    const countable = question.operation === "count" || question.operation === "subtract";
+    tray.setAttribute("role", countable ? "group" : "img");
     const accessibleLabel = label.endsWith(question.object) ? label : `${label}, ${question.object}`;
-    tray.setAttribute("aria-label", `${accessibleLabel} ${amount}개`);
+    tray.setAttribute("aria-label", countable ? label : `${accessibleLabel} ${amount}개`);
+    title.setAttribute("aria-hidden", "true");
     tray.append(title);
     const contents = bundled ? document.createElement("span") : tray;
     if (bundled) {
       contents.className = "paper-ten";
       tray.append(contents);
     }
-    for (let i = 0; i < amount; i++) contents.append(makePaperPiece(object));
+    for (let i = 0; i < amount; i++) {
+      const piece = makePaperPiece(object);
+      if (countable) {
+        piece.removeAttribute("aria-hidden");
+        piece.setAttribute("role", "img");
+        piece.setAttribute("aria-label", question.object);
+      }
+      contents.append(piece);
+    }
     if (!amount) {
       const empty = document.createElement("span");
       empty.textContent = "비었어요";
@@ -386,7 +432,7 @@ function render() {
   const done = attempt?.phase === "completed";
   title.textContent = reviewRequested ? `${concept.name} 다시 만나기` : concept.name;
   end.hidden = !opened || done;
-  card.hidden = !question || (!opened && !done);
+  card.hidden = !round.hidden || !question || (!opened && !done);
   if (!question) return;
 
   const findingComplete = attempt.phase === "found";
@@ -410,6 +456,7 @@ function render() {
   finish.textContent = params.get("from") === "festival" ? "광장 이야기로 돌아가기" : "동화책으로 돌아가기";
 
   if (renderedItem !== attempt.instance) {
+    document.querySelector("#lesson-example").open = false;
     renderIllustration(question);
     const examples = { count: question.amount ? "counting" : "zero", compare: "comparison",
       subtract: "subtraction", add: "addition", tens: "tens" };
@@ -503,6 +550,7 @@ async function commit(update, submissionId) {
 async function openQuestion(advance = false) {
   let refused = "";
   let destination;
+  let roundEnd;
   const committed = await commit((stored, records, dayClock, put) => {
     const progress = records.get(studyProgressKey);
     const today = dayClock.day;
@@ -522,7 +570,7 @@ async function openQuestion(advance = false) {
         (old.phase !== "completed" || requested) &&
         (old.reviewDay !== undefined || !reviewRequested)) {
       if (old.phase === "completed") {
-        const attempt = { ...makeAttempt(oldQuestion, undefined, true), order: old.order };
+        const attempt = makeAttempt(requested, undefined, true, progress);
         const history = stored.history ?? [];
         return {
           value: { ...stored, current: attempt, history: history.includes(old.id) ? history : [...history, old.id] },
@@ -534,7 +582,7 @@ async function openQuestion(advance = false) {
     if (reviewRequested) {
       const reviews = records.get(reviewKey) ?? {};
       const oldConcept = progress?.concepts?.[conceptId];
-      if (reviews.slot?.day === today || (oldConcept?.dueDay ?? Infinity) > today ||
+      if (reviews.slot?.day === today || reviewDueDay(oldConcept) > today ||
           (oldConcept?.introducedDay ?? today) >= today || studyRemaining(dayClock, Date.now()) < 60_000) {
         refused = "오늘은 이 복습을 열 수 없어요. 동화책에서 다른 활동을 골라 보세요.";
         return null;
@@ -546,9 +594,10 @@ async function openQuestion(advance = false) {
     const finishedHistory = finishedId && !history.includes(finishedId) ? [...history, finishedId] : history;
     const question = requested || chooseQuestion({ ...stored, history: finishedHistory }, reviewRequested, progress, finishedId);
     if (!question) {
-      if (finishedId) {
-        destination = nextLessonLink(progress);
-        return { value: { ...stored, history: finishedHistory } };
+      if (finishedId || (!reviewRequested && finishedHistory.length && publishedQuestions(conceptId, progress).length)) {
+        if (publishedQuestions(conceptId, progress).length === 1) destination = nextLessonLink(progress);
+        else roundEnd = { progress, finishedId };
+        return { value: { ...stored, history: finishedHistory }, completed: true };
       }
       refused = "이 범위에 준비된 문제가 없어요.";
       return null;
@@ -558,12 +607,17 @@ async function openQuestion(advance = false) {
     if (requested && oldQuestion && old.phase !== "completed" && old.reviewDay === undefined) drafts[old.id] = old;
     const draft = !repeated && !reviewRequested && drafts[question.id];
     if (!reviewRequested) delete drafts[question.id];
-    const attempt = draft && questionFor(draft) ? draft : makeAttempt(question, reviewRequested ? today : undefined, repeated);
+    const attempt = draft && questionFor(draft) ? draft : makeAttempt(question, reviewRequested ? today : undefined, repeated, progress);
     return {
       value: { ...stored, current: attempt, history: finishedHistory, previous: reviewRequested ? old : null, drafts },
       bookmark: catalog.scenes[question.scene],
     };
   });
+  if (roundEnd && committed) {
+    showRoundEnd(roundEnd.progress, roundEnd.finishedId);
+    render();
+    return;
+  }
   if (destination && committed) {
     await clock.leave();
     location.replace(destination);
@@ -591,7 +645,8 @@ async function openQuestion(advance = false) {
 function evidenceFor(attempt, question, independent, solved, revealed = false) {
   return {
     concept: conceptId, item: question.id, assessmentKey: question.reward, group: question.group, independent, solved, revealed,
-    review: attempt.reviewDay !== undefined,
+    review: attempt.reviewDay !== undefined, repeated: attempt.repeated,
+    answerSlot: attempt.order.indexOf(question.answer),
   };
 }
 
@@ -645,6 +700,17 @@ async function gradeAnswer(attempt) {
   const finding = attempt.phase === "find";
   const correct = finding ? Number(attempt.pendingAnswer) === question.position : attempt.pendingAnswer === question.answer;
   const found = finding && correct;
+  if (!correct && question.format === "correction" && !attempt.mistakes) {
+    const retry = await commit(stored => changeCurrent(stored, current => ({
+      attempt: { ...current, pendingAnswer: undefined, mistakes: 1, firstWrong: !current.hints },
+      bookmark: finding ? "틀린 글자 다시 찾기" : "바른 글자 다시 고르기",
+    })), `${attempt.instance}:${attempt.phase}:retry`);
+    if (retry) {
+      setFeedback(finding ? "낱말을 다시 읽고 틀린 글자를 찾아보세요." : "찾은 자리에 어울리는 다른 글자를 골라 보세요.");
+      choices.querySelector("button")?.focus();
+    }
+    return;
+  }
   const saved = await commit(stored => changeCurrent(stored, current => ({
     attempt: {
       ...current, pendingAnswer: undefined, selected: undefined,
@@ -653,8 +719,8 @@ async function gradeAnswer(attempt) {
     },
     completed: !found,
     award: correct && !finding && !current.repeated ? question.reward : null,
-    evidence: found || (current.repeated && current.reviewDay === undefined) ? undefined
-      : evidenceFor(current, question, current.hints || current.mistakes ? undefined : correct, correct),
+    evidence: found ? undefined : evidenceFor(current, question,
+      current.firstWrong ? false : current.hints || current.mistakes ? undefined : correct, correct),
   })), `${attempt.instance}:${attempt.phase}:answer`);
   if (!saved) return;
   if (found) {
@@ -683,8 +749,7 @@ async function revealAnswer() {
     return {
       attempt: { ...current, phase: "completed" },
       completed: true,
-      evidence: current.repeated && current.reviewDay === undefined ? undefined
-        : evidenceFor(current, question, undefined, false, true),
+      evidence: evidenceFor(current, question, current.firstWrong ? false : undefined, false, true),
     };
   }), `${attempt.instance}:${attempt.phase}:reveal`);
   if (!saved) return;
@@ -757,7 +822,7 @@ async function initialize() {
     return;
   }
   try {
-    const response = await fetch("content/grade-1.json?v=learning-guide");
+    const response = await fetch("content/grade-1.json?v=guest-review");
     if (!response.ok) throw new Error("Content unavailable");
     catalog = await response.json();
     database = await openPracticeStore();

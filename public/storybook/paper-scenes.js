@@ -61,7 +61,7 @@ const paperSceneActions = {
 
 function paperSceneKind(key, params) {
   const mode = params.get("mode");
-  if (key === "practice") return { festival: "festival", ball: "ball", "doctor-review": "clinic" }[mode] ?? "post";
+  if (key === "practice") return { festival: "festival", ball: "ball" }[mode] ?? "post";
   if (key === "decorate") return ["clothes", "makeup"].includes(mode) ? mode : "house";
   if (key === "matching") return ["order", "placement"].includes(mode) ? mode : key;
   if (key === "differences") return mode === "collect" ? "collect" : key;

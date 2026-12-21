@@ -337,10 +337,11 @@ function mountScene(canvas, fallback, summary, reducedMotion, reviewMode, theme)
     cancelAnimationFrame(frame);
     frame = 0;
     canvas.hidden = staticMode;
-    fallback.hidden = !staticMode && !postScene;
-    fallback.classList.toggle("sr-only", postScene && !staticMode);
+    const accessibleGrid = !reviewMode && !doctorScene;
+    fallback.hidden = !staticMode && !accessibleGrid;
+    fallback.classList.toggle("sr-only", accessibleGrid && !staticMode);
     if (explorer) explorer.hidden = staticMode;
-    const target = staticMode || postScene ? fallback : people;
+    const target = staticMode || accessibleGrid ? fallback : people;
     if (target && (describedSnapshot !== snapshot || describedTarget !== target)) {
       showStatic(target);
       describedSnapshot = snapshot;
@@ -452,11 +453,11 @@ const summary = document.querySelector("#summary");
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const mode = new URLSearchParams(location.search).get("mode");
 const festivalMode = mode === "festival";
-const doctorReview = mode === "doctor-review";
+if (mode === "doctor-review") location.replace("index.html");
 const ballMode = mode === "ball";
-const practiceMode = mode === "practice" || festivalMode || ballMode || doctorReview;
+const practiceMode = mode === "practice" || festivalMode || ballMode;
 let fixture = createFixture(5);
-let sceneTheme = doctorReview ? "doctor" : festivalMode ? "lantern" : "token";
+let sceneTheme = festivalMode ? "lantern" : "token";
 const phases = Array.from(document.querySelectorAll("[data-phase]"));
 const displayMode = document.querySelector("#static-view");
 let renderer;
@@ -481,6 +482,7 @@ if (!practiceMode) {
 displayMode.addEventListener("change", () => renderer.showStatic(displayMode.checked));
 const numerals = Array.from(document.querySelectorAll(".numerals button"));
 if (!practiceMode) {
+  document.querySelector(".numerals").hidden = false;
   for (const button of numerals) button.addEventListener("click", () => {
     for (const entry of numerals) entry.setAttribute("aria-pressed", entry === button);
     document.querySelector("#selection").textContent = `${button.textContent} 버튼을 선택했어요.`;

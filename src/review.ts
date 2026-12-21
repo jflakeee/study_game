@@ -1,6 +1,6 @@
 import type {Rating,Review} from './learning.ts';
 /** Transparent MVP scheduling heuristic, not Anki FSRS. Calendar days are UTC-based. */
-const MAX_INTERVAL_DAYS = 3650;
+const MAX_INTERVAL_DAYS = 6; // Guest progress expires after seven inactive days.
 const MAX_REPETITIONS = 1000000;
 export function scheduleReview(previous: Review | undefined, skillId: string, rating: Rating, now: Date): Review {
   if (!Number.isFinite(now.getTime())) throw new Error('Invalid review date');

@@ -101,7 +101,7 @@ Chromium에서 54개 문항을 320px로 열었고 대표 흐름은 모바일 390
 | 광장 이야기 · 결말 | 충족 | 정답 뒤 길이 밝혀진 결말과 추가 연습, 다음 장, 다른 직업으로 다시 읽기 진입이 나타납니다. | 20쪽 · [화면](https://jflakeee.github.io/study_game/storybook/practice.html?mode=festival) |
 | 광장 이야기 · 2장 | 부분 | 직업을 이어서 2장으로 이동하고 새 수 조합이 나옵니다. 확인한 교사 2장은 1장 광장 배경과 도입 문장을 재사용합니다. | 21쪽 · [화면](https://jflakeee.github.io/study_game/storybook/practice.html?mode=festival) |
 | 광장 이야기 · 다시 읽기 | 충족 | 완료 장을 읽기 상태로 열면 결말이 표시됩니다. | 22쪽 · [화면](https://jflakeee.github.io/study_game/storybook/practice.html?mode=festival&read=1) |
-| 의사 첫 장 검토 | 부분 | 검토용 표시와 의사 1장 장면이 열립니다. 진료소 시각 표현은 기본 인물 도형입니다. | 23쪽 · [화면](https://jflakeee.github.io/study_game/storybook/practice.html?mode=doctor-review) |
+| 의사 첫 장 검토 | 부분 | 검토용 표시와 의사 1장 장면이 열립니다. 진료소 시각 표현은 기본 인물 도형입니다. | 23쪽 · 이전 검토 화면 종료 |
 | 합성 장면 점검 모드 | 참고 | 합성 토큰의 처음·옮기기·결과를 조작하는 개발용 별도 화면입니다. | 24쪽 · [화면](https://jflakeee.github.io/study_game/storybook/practice.html) |
 
 ### 수량·방향·꾸미기 미니게임

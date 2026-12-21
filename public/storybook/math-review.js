@@ -1,7 +1,7 @@
 "use strict";
 
 const countingReviewItems = ["count-five", "count-seven"];
-const countingReviewSpacing = [1, 3, 7, 14];
+const countingReviewSpacing = [1, 3, 6];
 const countingReviewTime = 60_000;
 
 function changeCountingReview(state, saved, clock, legacyStates, options) {
@@ -29,7 +29,7 @@ function changeCountingReview(state, saved, clock, legacyStates, options) {
     const outcome = current.review?.outcome;
     if (outcome && outcome !== "pending" && progress.slot.status === "offered") {
       const correct = outcome === "independent_correct";
-      const interval = correct ? Math.min(progress.interval + 1, countingReviewSpacing.length - 1) : 0;
+      const interval = correct ? Math.min((progress.interval ?? 0) + 1, countingReviewSpacing.length - 1) : 0;
       progress = {
         ...progress, slot: { ...progress.slot, status: outcome },
         ...(outcome !== "skipped" && {

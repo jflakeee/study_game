@@ -42,7 +42,7 @@
   "koreanScopes": {
     "letter-open": "나무나비모자바다누가위새우유",
     "letter-final": "문달별연필깃발책상",
-    "letter-correction": "무뎨무대데대배깃빌깃발볼발별책생책상생상성",
+    "letter-correction": "깁김길무뎨무대데대배깃빌깃발볼발별책생책상생상성",
     "sentence": "문을여는그림별보모자쓰춤추편지박수치낚시하책읽노래는구를기대르무오리받앉에열표"
   },
   "subjects": {
@@ -1466,7 +1466,7 @@
       "explanation": "문 앞에 종이 깃발을 달아요.",
       "seconds": 35,
       "reward": "letter-correction-flag",
-      "status": "published",
+      "status": "reviewed",
       "word": "깃빌",
       "position": 1,
       "correctWord": "깃발",
@@ -1476,6 +1476,45 @@
         "version": 1,
         "scope": "prototype",
         "date": "2026-12-09"
+      }
+    },
+    {
+      "id": "letter-correction-flag",
+      "version": 2,
+      "concept": "letter-correction",
+      "scene": "gate",
+      "group": "gate",
+      "format": "correction",
+      "prompt": "문 앞에 종이 깁발을 달아요.",
+      "choices": [
+        {
+          "id": "c1",
+          "value": "깃"
+        },
+        {
+          "id": "c2",
+          "value": "김"
+        },
+        {
+          "id": "c3",
+          "value": "길"
+        }
+      ],
+      "answer": "c1",
+      "hint": "그림을 보고 낱말을 소리 내거나 마음속으로 한 번 더 읽어 보세요.",
+      "explanation": "문 앞에 종이 깃발을 달아요.",
+      "seconds": 35,
+      "reward": "letter-correction-flag",
+      "status": "published",
+      "word": "깁발",
+      "position": 0,
+      "correctWord": "깃발",
+      "clue": "장대 끝에서 바람에 펄럭이는 물건이에요.",
+      "icon": "🚩",
+      "review": {
+        "version": 2,
+        "scope": "prototype",
+        "date": "2026-12-21"
       }
     },
     {

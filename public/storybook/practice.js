@@ -34,9 +34,9 @@ if (practiceMode) {
     const answer = 9 - moved;
     exercises[`ball-${moved}`] = { start: 9, moved, answer, options: [answer - 1, answer, answer + 1] };
   }
-  const storeKey = doctorReview ? "doctor-review" : festivalMode ? "festival" : ballMode ? "ball" : "state";
-  const firstItem = doctorReview ? "doctor-main" : ballMode ? "ball-setup" : "learn-count";
-  const followUpItem = doctorReview ? "doctor-followup" : "followup";
+  const storeKey = festivalMode ? "festival" : ballMode ? "ball" : "state";
+  const firstItem = ballMode ? "ball-setup" : "learn-count";
+  const followUpItem = "followup";
   const ballPanel = document.querySelector("#ball-panel");
   const postScene = mode === "practice";
   const postReplay = document.querySelector("#post-replay-animation");
@@ -59,8 +59,6 @@ if (practiceMode) {
   const nextChapter = document.querySelector("#festival-next-chapter");
   const reopenStory = document.querySelector("#festival-reopen");
   const book = document.querySelector(".book");
-  const doctorEnding = document.querySelector("#doctor-ending");
-  const doctorFinish = document.querySelector("#doctor-finish");
   const timerPanel = document.querySelector("#festival-time");
   const storyPractice = document.querySelector("#festival-practice");
   const nextLesson = document.querySelector("#festival-next-lesson");
@@ -163,8 +161,8 @@ if (practiceMode) {
   const setting = document.querySelector("#practice-setting");
   heading.textContent = festivalMode ? "종이 마을의 저녁 축제" : ballMode ? "숫자 종이공" : "초대장을 준비해요";
   document.querySelector("#practice-library").hidden = false;
-  document.querySelector("#practice-shortcuts").open = doctorReview;
-  setting.hidden = !doctorReview && !postScene;
+  document.querySelector("#practice-shortcuts").open = false;
+  setting.hidden = !postScene;
   if (postScene) {
     document.body.classList.add("paper-post-practice");
     document.title = "초대장을 준비해요 · 꿈을 접는 동화책";
@@ -181,12 +179,6 @@ if (practiceMode) {
     actions.after(sessionDetails);
   }
   document.querySelector("#festival-link").hidden = festivalMode;
-  document.querySelector("#doctor-link").hidden = doctorReview;
-  if (doctorReview) {
-    setting.textContent = "비공개 문항 검토용 · 1장";
-    heading.textContent = "진료실로 안내해요";
-    document.querySelector("#doctor-intro").hidden = false;
-  }
   if (festivalMode) {
     story.hidden = false;
     roles.hidden = true;
@@ -252,10 +244,16 @@ if (practiceMode) {
       next = { ...next, repeated: true };
       current = { ...current, attempt: next };
     }
+    const exercise = exercises[next.item];
+    if (exercise && !next.order) {
+      const order = orderedChoices(exercise.options, exercise.answer, current.answerSlots);
+      next = { ...next, order };
+      current = { ...current, attempt: next,
+        answerSlots: [...(current.answerSlots ?? []), order.indexOf(exercise.answer)].slice(-4) };
+    }
     if (current !== saved || !records.get(storeKey)) put(storeKey, current);
     if (planned.review !== records.get("math-review")) put("math-review", planned.review);
     const answered = before.item === next.item && next.answers.length > before.answers.length;
-    const exercise = exercises[next.item];
     const concept = exercise?.counting || exercise?.review ? "count-small" : "subtract-small";
     const answerResult = answered ? outcome(next) : "";
     return {
@@ -264,8 +262,9 @@ if (practiceMode) {
       completed: festivalMode ? planned.state.chapter?.ended === true && !saved.chapter?.ended : Boolean(answerResult),
       story: festivalMode && planned.state.chapter?.ended && !saved.chapter?.ended ? endings[planned.state.chapter.role] : undefined,
       award: planned.state.earned.find(id => !saved.earned.includes(id)),
-      evidence: answered && !next.repeated ? {
-        concept, item: next.item, group: exercise?.counting ? "tokens" : doctorReview || next.item.startsWith("doctor-")
+      evidence: answered ? {
+        repeated: Boolean(next.repeated),
+        concept, item: next.item, group: exercise?.counting ? "tokens" : next.item.startsWith("doctor-")
           ? "clinic" : next.item.startsWith("ball-") ? "ball" : "festival",
         independent: before.answers.length === 0 ? next.answers[0] === exercise.answer : undefined,
         solved: answerResult.endsWith("_correct"), revealed: answerResult === "answer_revealed", review: Boolean(exercise?.review),
@@ -325,7 +324,7 @@ if (practiceMode) {
   }
 
   function hasFinishedStory(current) {
-    return Boolean(current.chapter?.ended || current.doctorEnded);
+    return Boolean(current.chapter?.ended);
   }
 
   function clearPracticeItem() {
@@ -338,7 +337,7 @@ if (practiceMode) {
   function repeatQuestion(current, requested) {
     const completedItems = solvedItems(current);
     const explicit = completedItems.includes(requested);
-    const { attempt, chapter, doctorEnded, review } = current;
+    const { attempt, chapter, review } = current;
     if (!explicit && !outcome(attempt)) return current;
     const item = explicit ? requested : attempt.item;
     if (item === attempt.item && !outcome(attempt)) return current;
@@ -348,10 +347,9 @@ if (practiceMode) {
       ...current, revision: current.revision + 1,
       completedItems,
       ...(festivalMode && role && { chapter: { ...chapter, role, ended: false } }),
-      ...(doctorReview && { doctorEnded: false }),
       ...(explicit && {
         review: null,
-        repeatReturn: current.repeatReturn ?? { attempt, chapter, doctorEnded, review },
+        repeatReturn: current.repeatReturn ?? { attempt, chapter, review },
       }),
       attempt: { ...blankAttempt(item), moved: ballMode && item.startsWith("ball-"), repeated: true },
     };
@@ -421,10 +419,13 @@ if (practiceMode) {
 
   function render(lastState, replay = false) {
     const { attempt } = state;
+    if (lastState?.attempt.id !== attempt.id || lastState?.attempt.item !== attempt.item) {
+      document.querySelector("#practice-example").open = false;
+    }
     if (!readOnly) updateSolvedQuestions(solved, solvedItems(state).map(id => ({ id, prompt: solvedPrompt(id) })));
     const exercise = exercises[attempt.item];
     const role = state.chapter?.role;
-    const doctorScene = !exercise?.review && (doctorReview || (festivalMode && role === "doctor" && attempt.item.startsWith("doctor-")));
+    const doctorScene = !exercise?.review && festivalMode && role === "doctor" && attempt.item.startsWith("doctor-");
     const lanternScene = festivalMode && !doctorScene && role !== "friend" && role !== "doctor";
     const friendScene = festivalMode && role === "friend";
     const secondChapter = state.chapter?.number === 2;
@@ -435,19 +436,9 @@ if (practiceMode) {
     const finished = Boolean(result);
     const pending = attempt.pendingAnswer !== undefined;
     const firstAnswer = attempt.answers[0];
-    const ending = festivalMode ? state.chapter?.ended === true : state.doctorEnded === true;
+    const ending = festivalMode && state.chapter?.ended === true;
     clock.setActive(!readOnly && !ending && (!festivalMode || Boolean(state.chapter?.role)));
     updateTimerVisibility();
-    if (doctorReview) {
-      doctorEnding.hidden = !state.doctorEnded;
-      doctorFinish.hidden = result !== "answer_revealed";
-      book.hidden = Boolean(state.doctorEnded);
-      if (book.hidden) {
-        renderer?.dispose();
-        renderer = undefined;
-        return;
-      }
-    }
     if (festivalMode) {
       roles.hidden = Boolean(role);
       const preferredRole = state.chapter?.previousRole ?? new URLSearchParams(location.search).get("role");
@@ -495,7 +486,6 @@ if (practiceMode) {
     showRewards();
     question.hidden = !attempt.moved && !counting;
     repeatNote.hidden = !attempt.repeated;
-    if (doctorReview) document.querySelector("#doctor-intro").hidden = attempt.moved;
     question.textContent = exercise?.counting ? "처음 배우는 개수 세기 · 하나씩 세어 보세요. 토큰은 몇 개 있나요?"
       : reviewing
       ? `예전에 배운 것 · ${sceneDescriptions[sceneTheme].object}은 몇 개 있나요?`
@@ -525,9 +515,9 @@ if (practiceMode) {
       cards.hidden = !choosingNumber || !cardsMode.checked;
     }
     for (const [i, button] of numerals.entries()) {
-      button.textContent = exercise?.options[i] ?? "";
+      button.textContent = attempt.order?.[i] ?? exercise?.options[i] ?? "";
       button.disabled = pending || (!attempt.moved && !counting) || finished;
-      button.setAttribute("aria-pressed", String(pending && exercise.options[i] === attempt.pendingAnswer));
+      button.setAttribute("aria-pressed", String(pending && Number(button.textContent) === attempt.pendingAnswer));
     }
     const easier = festivalMode ? easierChapterItem(state) : attempt.item !== followUpItem;
     easierButton.hidden = attempt.graded || (result !== "review_incorrect" && (postScene || result !== "answer_revealed" || !easier));
@@ -535,7 +525,7 @@ if (practiceMode) {
     skipReview.hidden = !reviewing || finished;
     skipReview.disabled = pending;
     ledgerButton.disabled = pending || finished;
-    actions.hidden = [skipReview, easierButton, doctorFinish, finishStory].every(button => button.hidden);
+    actions.hidden = [skipReview, easierButton, finishStory].every(button => button.hidden);
     if (firstAnswer === undefined) delete feedback.dataset.firstAnswer;
     else feedback.dataset.firstAnswer = firstAnswer === exercise.answer ? "correct" : "incorrect";
     if (result) feedback.dataset.outcome = result;
@@ -606,9 +596,7 @@ if (practiceMode) {
     }
     void apply((current) => ({
       ...current, revision: current.revision + 1, attempt: { ...current.attempt, moved: true },
-    })).then(() => {
-      if (doctorReview && state.attempt.moved && !outcome(state.attempt)) question.focus();
-    });
+    }));
   });
 
   for (const button of numerals) button.addEventListener("click", () => {
@@ -699,9 +687,6 @@ if (practiceMode) {
       busy = false;
       location.assign(url);
     } else if (festivalMode) await finishFestival();
-    else if (doctorReview && attempt.item === firstItem) {
-      if (await startItem(followUpItem)) moveButton.focus();
-    } else if (doctorReview) await finishDoctor();
     else if (ballMode && await startItem("ball-setup")) {
       setCard(0);
       (cardsMode.checked ? numberButtons[0] : spinButton).focus();
@@ -825,32 +810,16 @@ if (practiceMode) {
     });
   }
 
-  if (doctorReview) {
-    doctorFinish.addEventListener("click", () => void finishDoctor());
-    document.querySelector("#doctor-restart").addEventListener("click", async () => {
-      const reset = await apply((current) => ({
-        ...current, revision: current.revision + 1, doctorEnded: false, attempt: blankAttempt(firstItem),
-      }), false, false);
-      if (reset && await clock.checkpoint()) moveButton.focus();
-    });
-  }
-
   async function finishFestival() {
     if (await apply(current => ({
       ...current, revision: current.revision + 1, chapter: { ...current.chapter, ended: true },
     }))) storyTitle.focus();
   }
 
-  async function finishDoctor() {
-    if (await apply(current => ({ ...current, revision: current.revision + 1, doctorEnded: true }))) {
-      document.querySelector("#doctor-ending-title").focus();
-    }
-  }
-
   function updateTimerVisibility() {
     timerPanel.hidden = readOnly || (festivalMode
       ? ((!state.chapter?.role && roles.hidden && !timerWrongSubject && !timerExpired) || state.chapter?.ended === true)
-      : state.doctorEnded === true);
+      : false);
   }
 
   function showTime(details) {
@@ -875,15 +844,16 @@ if (practiceMode) {
     book.inert = !canStudy || readOnly;
     if (timeMessage.textContent !== message) timeMessage.textContent = message;
     const requirement = document.querySelector("#festival-requirement");
-    requirement.hidden = !gate || !festivalMode || readOnly;
+    requirement.hidden = !gate || (!festivalMode && !ballMode) || readOnly;
     if (!requirement.hidden) {
       const intro = !hasStudyPractice(studyProgress, "count-small") ? "state"
         : !hasStudyPractice(studyProgress, "quantity") ? "lantern-matching"
           : studyGate("lesson-count-nine", studyProgress) ? "lesson-quantity" : "lesson-count-nine";
-      const url = new URL(studyActivities[intro].href, location.href);
+      const required = ballMode && hasUnlockedConcept(studyProgress?.concepts?.["count-nine"]) ? "festival" : intro;
+      const url = new URL(studyActivities[required].href, location.href);
       url.searchParams.set("from", "festival");
       requirement.href = url.href;
-      requirement.textContent = `${studyActivities[intro].title}부터 하기`;
+      requirement.textContent = `${studyActivities[required].title}부터 하기`;
     }
     if (postEntryPending && canStudy && !busy) {
       postEntryPending = false;
@@ -941,7 +911,7 @@ if (practiceMode) {
     }
     bindStudySummary(clock, timerPanel);
     activeReviewDay = studyDay(Date.now());
-    offerAtEntry = state.revision === 0 && (doctorReview || ballMode);
+    offerAtEntry = state.revision === 0 && ballMode;
     advanceOnEntry = !readOnly && !hasFinishedStory(state) && Boolean(outcome(state.attempt));
     busy = false;
     resumePendingAnswer();

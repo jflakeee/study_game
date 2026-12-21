@@ -34,19 +34,34 @@ function writeMessage(text) {
 function lanternSet(label, count) {
   const set = document.createElement("div");
   set.className = "paper-group";
-  set.setAttribute("role", "img");
-  set.setAttribute("aria-label", `${label} ${count}개`);
+  set.setAttribute("role", "group");
+  set.setAttribute("aria-label", label);
   const heading = document.createElement("span");
   heading.className = "paper-group-label";
+  heading.setAttribute("aria-hidden", "true");
   heading.textContent = label;
   set.append(heading);
   for (let i = 0; i < count; i++) {
     const piece = document.createElement("span");
     piece.className = "paper-lantern";
-    piece.setAttribute("aria-hidden", "true");
+    piece.setAttribute("role", "img");
+    piece.setAttribute("aria-label", "종이등");
     set.append(piece);
   }
   return set;
+}
+
+// A given question keeps its order across retries, reloading and paired devices.
+function connectedChoices({ instance, options }) {
+  let seed = 0;
+  for (const character of String(instance)) seed = (31 * seed + character.charCodeAt(0)) >>> 0;
+  const order = [...options];
+  for (let i = order.length - 1; i > 0; i--) {
+    const j = seed % (i + 1);
+    [order[i], order[j]] = [order[j], order[i]];
+    seed = Math.floor(seed / (i + 1));
+  }
+  return order;
 }
 
 function render() {
@@ -75,12 +90,12 @@ function render() {
       ball.append(lanternSet("남은 종이등", 9 - question.moved), lanternSet("옮긴 종이등", question.moved));
       $("prompt").textContent = `종이등 9개 중 ${question.moved}개를 옮겼어요. 몇 개가 남았나요?`;
     }
-    const values = picking ? [1, 2, 3, 4] : question.options;
+    const values = picking ? [1, 2, 3, 4] : connectedChoices(question);
     if (!question.solved) for (const value of values) {
       const button = document.createElement("button");
       button.type = "button";
       button.textContent = value;
-      button.setAttribute("aria-label", picking ? `숫자 카드 ${value}` : `정답 ${value}`);
+      button.setAttribute("aria-label", picking ? `숫자 카드 ${value}` : `보기 ${value}`);
       button.onclick = () => void interact(() => picking ? choose(value) : answer(value));
       choices.append(button);
     }

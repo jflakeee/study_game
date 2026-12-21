@@ -8,9 +8,9 @@
   <link rel="stylesheet" href="papercraft.css?v=visible-scene">
   <link rel="stylesheet" href="paper-world.css?v=visual-review">
   <script defer src="paper-world.js?v=visual-review"></script>
-  <script defer src="practice-store.js"></script>
+  <script defer src="practice-store.js?v=guest-review"></script>
   <script defer src="festival-clock.js?v=scene-flow"></script>
-  <script defer src="study-progress.js?v=repeat"></script>
+  <script defer src="study-progress.js?v=guest-review"></script>
   <script defer src="papercraft-motion.js?v=pop-up"></script>
   <script defer src="question-advance.js"></script>
   <meta name="theme-color" content="#244a3c">
@@ -19,8 +19,8 @@
   <link rel="stylesheet" href="pwa.css">
   <script defer src="pwa.js"></script>
   <link rel="stylesheet" href="paper-scenes.css?v=pop-up">
-  <script defer src="paper-scenes.js?v=pop-up"></script>
-  <script defer src="lesson.js?v=next-item"></script>
+  <script defer src="paper-scenes.js?v=guest-review"></script>
+  <script defer src="lesson.js?v=guest-review"></script>
 </head>
 <body>
   <main>
@@ -62,10 +62,22 @@
         <button id="lesson-reveal" type="button" hidden>함께 보기</button>
         <button id="lesson-skip" type="button" hidden>오늘 복습 건너뛰기</button>
       </div>
-      <div data-paper-scene="lesson"></div>
+      <details id="lesson-example">
+        <summary>다른 예시 보기</summary>
+        <div data-paper-scene="lesson"></div>
+      </details>
       <p id="lesson-feedback" class="feedback" role="status" tabindex="-1"></p>
       <div class="controls">
         <a id="lesson-finish" class="action" href="index.html" hidden>동화로 돌아가기</a>
+      </div>
+    </section>
+    <section class="paper" id="lesson-round" aria-labelledby="round-title" hidden>
+      <h2 id="round-title" tabindex="-1">한 장을 마쳤어요!</h2>
+      <p id="round-note"></p>
+      <div class="controls">
+        <a id="round-next" class="action primary" hidden></a>
+        <a id="round-practice" class="action">조금 더 연습</a>
+        <a class="action" href="index.html?view=summary">오늘은 여기까지</a>
       </div>
     </section>
     <details id="lesson-solved" hidden>

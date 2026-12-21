@@ -78,6 +78,10 @@ function nextActivity(progress, subject) {
   for (const id of ordered) {
     const activity = studyActivities[id];
     if (!studyGate(id, progress, records.get(id))) {
+      if (id === "festival") {
+        if (!progress.festivalCompleted && !records.get(id)?.chapter?.ended) return id;
+        continue;
+      }
       if (!hasStudyPractice(progress, activity.concept)) return id;
       continue;
     }
@@ -130,9 +134,9 @@ function renderHome(progress, day, remaining, now) {
   if (subject && remaining >= 60_000 && records.get("math-review")?.slot?.day !== studyDay(now)) {
     const due = Object.entries(progress.concepts ?? {}).filter(([concept, state]) =>
       learningConcepts[concept]?.subject === subject && studyActivities[`lesson-${concept}`] &&
-      state.introducedDay < day.day && state.dueDay <= day.day &&
+      state.introducedDay < day.day && reviewDueDay(state) <= day.day &&
       !availability(`lesson-${concept}`, progress, day, now))
-      .sort((first, second) => first[1].dueDay - second[1].dueDay)[0];
+      .sort((first, second) => reviewDueDay(first[1]) - reviewDueDay(second[1]))[0];
     if (due) {
       reviewLink.hidden = false;
       reviewLink.href = actLink(`lesson-${due[0]}`, bookmark?.origin, "review");

@@ -21,7 +21,6 @@ const studyActivities = {
   state: { title: "개수 세기 입문", href: "practice.html?mode=practice", subject: "math", concept: "count-small", main: true },
   festival: { title: "광장 이야기", href: "practice.html?mode=festival", subject: "math", concept: "subtract-small", gate: "count-nine", gateLevel: "provisional", main: true },
   ball: { title: "숫자 종이공", href: "practice.html?mode=ball", subject: "math", concept: "subtract-small", gate: "subtract-small" },
-  "doctor-review": { title: "의사 첫 장 검토", href: "practice.html?mode=doctor-review", subject: "math", reviewOnly: true },
   "lantern-matching": { title: "종이등 짝짓기", href: "lantern-matching.html", subject: "math", concept: "quantity", gate: "count-small" },
   "lantern-order": { title: "종이등 순서 맞추기", href: "lantern-matching.html?mode=order", subject: "math", concept: "quantity", gate: "quantity" },
   "lantern-placement": { title: "종이등 자리 맞추기", href: "lantern-matching.html?mode=placement", subject: "math", concept: "position", gate: "quantity" },
@@ -48,15 +47,46 @@ function canonicalAward(id) {
   return id === "ball-3" || id === "lantern-subtract-four" ? "teacher-main" : id;
 }
 
+// Balance answer positions across attempts. Keep the resulting order on the attempt.
+function orderedChoices(values, answer, recent = []) {
+  const counts = values.map((_, index) => recent.filter(slot => slot === index).length);
+  const slots = values.map((_, index) => index).filter(index => counts[index] === Math.min(...counts));
+  const order = values.filter(value => value !== answer);
+  for (let i = order.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  order.splice(slots[Math.floor(Math.random() * slots.length)], 0, answer);
+  return order;
+}
+
+function passesFive(answers) {
+  const correct = answers.filter(answer => answer.correct);
+  return answers.length === 5 && correct.length >= 4 && new Set(correct.map(answer => answer.group)).size >= 2;
+}
+
 function studyMastery(concept) {
   const recent = Object.values(concept?.first ?? {}).sort((a, b) => b.at - a.at).slice(0, 5);
-  const correct = recent.filter(answer => answer.correct);
-  const provisional = recent.length === 5 && correct.length >= 4 &&
-    new Set(correct.map(answer => answer.group)).size >= 2;
   const recollections = (concept?.recalls ?? []).filter(answer => answer.correct);
   if (new Set(recollections.map(answer => answer.day)).size >= 2 &&
       recollections.some(answer => answer.transfer)) return "secure";
-  return provisional ? "provisional" : concept?.introducedDay !== undefined ? "learning" : "not_introduced";
+  return passesFive(recent) ? "provisional" : concept?.introducedDay !== undefined ? "learning" : "not_introduced";
+}
+
+function hasUnlockedConcept(concept) {
+  if (!concept) return false;
+  if (concept.unlocked || ["provisional", "secure"].includes(studyMastery(concept))) return true;
+  // Old saves have no milestone. Recover eligibility even if the last two answers were wrong.
+  if (concept.unlocked !== undefined) return false;
+  const answers = Object.values(concept.first ?? {}).sort((a, b) => a.at - b.at);
+  return answers.some((_, i) => i >= 4 && passesFive(answers.slice(i - 4, i + 1)));
+}
+
+function reviewDueDay(concept) {
+  // Older versions put every miss/reveal in history but scheduled only correct answers.
+  const last = concept?.recalls?.at(-1)?.day ?? concept?.introducedDay;
+  if (!Number.isInteger(last)) return concept?.dueDay ?? Infinity;
+  return Math.min(concept?.dueDay ?? last + 1, last + 6);
 }
 
 function hasStudyPractice(progress, concept) {
@@ -73,9 +103,11 @@ function studyGate(activityId, progress, existing) {
       existing?.paired?.length || existing?.earned?.length || existing?.repeated) return "";
 
   const required = activity.gate;
-  const mastery = studyMastery(progress?.concepts?.[required]);
+  if (activityId === "ball" && !hasUnlockedConcept(progress?.concepts?.["count-nine"])) {
+    return "‘9까지의 수’부터 연습해요.";
+  }
   const open = activity.gateLevel === "provisional"
-    ? mastery === "provisional" || mastery === "secure"
+    ? hasUnlockedConcept(progress?.concepts?.[required])
     : hasStudyPractice(progress, required);
   return open ? "" : `‘${learningConcepts[required].name}’부터 연습해요.`;
 }
@@ -118,19 +150,24 @@ function recordStudyProgress(saved, subject, activityId, clock, now, metadata, c
       lastGroup: evidence.group ?? prior.lastGroup,
     };
     const assessment = canonicalAward(evidence.assessmentKey ?? evidence.item);
-    if (typeof evidence.independent === "boolean" && assessment && !prior.first?.[assessment]) {
+    if (Number.isInteger(evidence.answerSlot) && !evidence.repeated && !evidence.review) {
+      next.answerSlots = [...(prior.answerSlots ?? []), evidence.answerSlot].slice(-4);
+    }
+    if (!evidence.repeated && typeof evidence.independent === "boolean" && assessment && !prior.first?.[assessment]) {
       next.first = { ...prior.first, [assessment]: { correct: evidence.independent, at: now, group: evidence.group } };
     }
     if (evidence.review) {
       next.recalls = [...(prior.recalls ?? []), {
         day, correct: evidence.independent === true, transfer: Boolean(prior.lastGroup && prior.lastGroup !== evidence.group),
       }].slice(-14);
-      const intervals = [1, 3, 7, 14];
+      // A guest who returns on the due date must be inside the 7-day retention window.
+      const intervals = [1, 3, 6];
       next.interval = evidence.independent === true ? Math.min((prior.interval ?? 0) + 1, intervals.length - 1) : 0;
       next.dueDay = day + intervals[next.interval];
-    } else if (evidence.solved && next.dueDay === undefined) {
-      next.dueDay = day + 1;
+    } else if (next.dueDay === undefined || (!evidence.solved && !evidence.repeated)) {
+      next.dueDay = Math.min(reviewDueDay(prior), day + 1);
     }
+    next.unlocked = hasUnlockedConcept(prior) || ["provisional", "secure"].includes(studyMastery(next));
     if (evidence.item) next.lastItem = evidence.item;
     concepts[evidence.concept] = next;
     daily.concepts = { ...daily.concepts, [evidence.concept]: evidence.revealed ? "shown" : "practiced" };
@@ -145,7 +182,8 @@ function recordStudyProgress(saved, subject, activityId, clock, now, metadata, c
   const receipts = { ...progress.receipts };
   if (metadata.submissionId && change?.receipt !== false) receipts[metadata.submissionId] = { accepted: true, award: Boolean(award && !alreadyEarned) };
 
-  return { ...progress, concepts, awards, bookmarks, receipts, days: { ...progress.days, [day]: daily } };
+  return { ...progress, concepts, awards, bookmarks, receipts, days: { ...progress.days, [day]: daily },
+    festivalCompleted: progress.festivalCompleted || Boolean(change?.story) };
 }
 
 function storyReturnLink(activityId) {
@@ -257,7 +295,7 @@ function reviewGate(records, activityId, dayClock, now) {
   const concept = progress?.concepts?.[activity?.concept];
   const usedSlot = records.get("math-review")?.slot?.day === dayClock.day;
   if (usedSlot) return "오늘 복습은 한 문제만 해요.";
-  if ((concept?.dueDay ?? Infinity) > dayClock.day ||
+  if (reviewDueDay(concept) > dayClock.day ||
       (concept?.introducedDay ?? dayClock.day) >= dayClock.day) return "이 개념은 복습할 날에 다시 만나요.";
   return studyRemaining(dayClock, now) < 60_000 ? "다음 학습일에 복습해요." : "";
 }
