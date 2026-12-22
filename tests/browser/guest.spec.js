@@ -72,10 +72,11 @@ test("Korean correction lets a child retry without losing the chosen letter or i
   });
   await page.goto("lesson.html?concept=letter-correction&item=letter-correction-flag");
   await page.getByRole("button", { name: /2번째 글자/ }).click();
-  await expect(page.locator("#lesson-feedback")).toContainText("다시 읽고");
+  await expect(page.locator("#lesson-feedback")).toContainText("다시 읽고", { timeout: 2000 });
   await page.getByRole("button", { name: /1번째 글자/ }).click();
+  await page.getByRole("button", { name: "바른 글자 고르기" }).click({ timeout: 2000 });
   const right = page.getByRole("button", { name: "깃", exact: true });
-  await expect(right).toBeEnabled({ timeout: 12000 });
+  await expect(right).toBeEnabled({ timeout: 2000 });
   const order = await page.locator("#lesson-choices button").allTextContents();
   await page.reload();
   await expect(right).toBeEnabled();

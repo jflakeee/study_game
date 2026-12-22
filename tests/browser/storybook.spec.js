@@ -134,31 +134,76 @@ test("reduced motion leaves the post office objects still and explorable", async
   expect(await frame()).toBe(first);
 });
 
-test("an answer, grade and automatic transition retain both three-second intervals", async ({ page }) => {
+test("the post office grades on selection and allows three seconds to read before auto-advance", async ({ page }) => {
   await page.goto("practice.html?mode=practice");
   await expect(page.locator("#practice-prompt")).toContainText("모두 몇 장");
   await page.evaluate(() => {
     const feedback = document.querySelector("#selection");
     const prompt = document.querySelector("#practice-prompt");
     window.studyTimeline = {};
+    document.querySelector(".numerals").addEventListener("click", () => {
+      window.studyTimeline.selected = performance.now();
+    }, { capture: true, once: true });
     new MutationObserver(() => {
       const times = window.studyTimeline;
-      if (feedback.textContent === "3초 뒤 결과를 보여 줘요.") times.selected ??= performance.now();
       if (feedback.textContent.includes("정답이에요")) times.graded ??= performance.now();
       if (prompt.textContent.includes("5장 중 1장")) times.advanced ??= performance.now();
     }).observe(document.querySelector(".book"), { childList: true, subtree: true });
   });
   await page.getByRole("button", { name: "4", exact: true }).click();
-  await expect(page.locator("#selection")).toHaveText("3초 뒤 결과를 보여 줘요.");
-  expect(await score(page)).toBe(0);
-  await expect(page.locator("#selection")).toContainText("정답이에요");
+  await expect(page.locator("#selection")).toContainText("정답이에요", { timeout: 2000 });
+  await expect(page.locator("#practice-next")).toBeEnabled();
+  expect(await score(page)).toBe(10);
   await expect(page.locator("#practice-prompt")).toContainText("5장 중 1장");
   const timing = await page.evaluate(() => window.studyTimeline);
-  expect(timing.graded - timing.selected).toBeGreaterThanOrEqual(2_900);
+  expect(timing.graded - timing.selected).toBeLessThan(2000);
   expect(timing.advanced - timing.graded).toBeGreaterThanOrEqual(2_900);
   expect(await score(page)).toBe(10);
   await expect(page.getByRole("group", { name: "보낼 초대장", exact: true }).getByRole("img")).toHaveCount(4);
   await expect(page.getByRole("group", { name: "보낸 초대장", exact: true }).getByRole("img")).toHaveCount(1);
+});
+
+test("an incorrect choice shows the explanation immediately and can be advanced at once", async ({ page }) => {
+  await page.goto("practice.html?mode=practice");
+  await page.getByRole("button", { name: "3", exact: true }).click();
+  await expect(page.locator("#selection")).toContainText("오답이에요", { timeout: 2000 });
+  await page.getByRole("button", { name: "바로 다음으로" }).click();
+  await expect(page.locator("#practice-prompt")).toContainText("5장 중 1장", { timeout: 2000 });
+  await expect(page.locator("#practice-next")).toBeHidden();
+  expect(await score(page)).toBe(0);
+});
+
+test("a quick double tap grades the lesson once and the next button cancels the timer", async ({ page }) => {
+  await page.goto("lesson.html?concept=letter-open&item=letter-open-1");
+  const answer = page.getByRole("button", { name: "나무", exact: true });
+  await expect(answer).toBeEnabled();
+  await answer.evaluate(button => { button.click(); button.click(); });
+  await expect(page.locator("#lesson-feedback")).toContainText("10 XP", { timeout: 2000 });
+  await page.getByRole("button", { name: "바로 다음으로" }).click();
+  const second = page.getByRole("button", { name: "모자", exact: true });
+  await expect(second).toBeEnabled({ timeout: 2000 });
+  await page.waitForTimeout(3200);
+  await expect(second).toBeEnabled();
+  expect(await page.evaluate(() => currentAttempt().id)).toBe("letter-open-2");
+  expect(await score(page)).toBe(10);
+});
+
+test("a pending selection saved by the previous build is graded once when study resumes", async ({ page }) => {
+  await page.goto("index.html");
+  await expect(page.locator("#study-home")).toBeVisible();
+  await page.evaluate(async () => {
+    const db = await openPracticeStore();
+    await changePracticeState(db, "state", () => ({
+      revision: 1, earned: [],
+      attempt: { id: "prior", item: "learn-count", pendingAnswer: 4, moved: false, answers: [], order: [3, 5, 4] },
+    }));
+    db.close();
+  });
+  await page.goto("practice.html?mode=practice");
+  await expect(page.locator("#selection")).toContainText("정답이에요", { timeout: 2000 });
+  await page.reload();
+  await expect(page.locator("#practice-prompt")).toContainText("5장 중 1장");
+  expect(await score(page)).toBe(10);
 });
 
 test("an unused vocabulary variant unlocks correction without rewriting earlier evidence", async ({ page }) => {

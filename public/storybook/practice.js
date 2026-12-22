@@ -13,7 +13,7 @@ if (practiceMode) {
   const repeatNote = document.querySelector("#practice-repeat-note");
   const solved = document.querySelector("#practice-solved");
   const requestedItem = new URLSearchParams(location.search).get("item");
-  const automaticAdvance = createQuestionAdvance();
+  const automaticAdvance = createQuestionAdvance(document.querySelector("#practice-next"));
   const [startButton, moveButton, resultButton] = phases;
   const exercises = {
     "teacher-main": { start: 9, moved: 3, answer: 6, options: [5, 6, 7] },
@@ -536,7 +536,7 @@ if (practiceMode) {
       ? `${exercise.start}명 중 ${exercise.moved}명이 진료실에 들어가서 대기실에 ${exercise.answer}명이 남았어요.`
       : `${exercise.start}개에서 ${exercise.moved ?? 1}개를 옮기면 ${exercise.answer}개가 남아요.`);
     const correct = result.endsWith("_correct");
-    if (pending) feedback.textContent = "3초 뒤 결과를 보여 줘요.";
+    if (pending) feedback.textContent = "";
     else if (counting && result) {
       const { object } = sceneDescriptions[sceneTheme];
       const count = `${object}이 ${exercise.answer}${postScene ? "장" : "개"} 있어요.`;
@@ -604,26 +604,10 @@ if (practiceMode) {
     const exercise = exercises[attempt.item];
     if (busy || attempt.pendingAnswer !== undefined || outcome(attempt) ||
         (!attempt.moved && !exercise?.review && !exercise?.counting)) return;
-    const choice = Number(button.textContent);
-    void apply(current => ({
-      ...current, revision: current.revision + 1, attempt: { ...current.attempt, pendingAnswer: choice },
-    })).then(saved => {
-      if (saved && state.attempt.pendingAnswer !== undefined) {
-        feedback.focus({ preventScroll: true });
-        resumePendingAnswer();
-      }
-    });
+    gradeAnswer(attempt, Number(button.textContent));
   });
 
-  function resumePendingAnswer() {
-    const { attempt } = state;
-    if (attempt.pendingAnswer !== undefined) automaticAdvance.schedule(() => gradeAnswer(attempt));
-  }
-
-  function gradeAnswer(previous) {
-    const { attempt: current } = state;
-    if (current.id !== previous.id || current.item !== previous.item || current.pendingAnswer !== previous.pendingAnswer) return;
-    const choice = previous.pendingAnswer;
+  function gradeAnswer(previous, choice) {
     void apply((current) => {
       const { attempt, earned } = current;
       const exercise = exercises[attempt.item];
@@ -647,7 +631,6 @@ if (practiceMode) {
       if (!saved || attempt.id !== previous.id || attempt.item !== previous.item ||
           !attempt.graded || attempt.answers.length !== previous.answers.length + 1) return;
       clearPracticeItem();
-      feedback.append(" 3초 뒤 자동으로 넘어가요.");
       feedback.focus({ preventScroll: true });
       automaticAdvance.schedule(() => advanceQuestion(attempt));
     });
@@ -859,6 +842,11 @@ if (practiceMode) {
       postEntryPending = false;
       queuePostEntry();
     }
+    // Finish a pre-upgrade choice only after this tab owns the study clock.
+    if (canStudy && !busy && !readOnly && state.attempt.pendingAnswer !== undefined) {
+      gradeAnswer(state.attempt, state.attempt.pendingAnswer);
+      return;
+    }
     if (advanceOnEntry && canStudy && !busy) {
       advanceOnEntry = false;
       void advanceQuestion(state.attempt);
@@ -914,7 +902,6 @@ if (practiceMode) {
     offerAtEntry = state.revision === 0 && ballMode;
     advanceOnEntry = !readOnly && !hasFinishedStory(state) && Boolean(outcome(state.attempt));
     busy = false;
-    resumePendingAnswer();
     await clock.checkpoint();
   }
 

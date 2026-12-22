@@ -36,7 +36,7 @@ const feedback = document.querySelector("#lesson-feedback");
 const exampleScene = document.querySelector('[data-paper-scene="lesson"]');
 const finish = document.querySelector("#lesson-finish");
 const round = document.querySelector("#lesson-round");
-const automaticAdvance = createQuestionAdvance();
+const automaticAdvance = createQuestionAdvance(document.querySelector("#lesson-next"));
 const showLessonEntry = createPaperSceneEntry();
 const showSentenceChoices = [];
 
@@ -451,7 +451,7 @@ function render() {
   reveal.disabled = !editing;
   skip.hidden = done || attempt.reviewDay === undefined;
   skip.disabled = !editing;
-  finish.hidden = !done;
+  finish.hidden = !done || (reviewRequested && !attempt.revealed);
   finish.href = params.has("from") ? storyReturnLink(lessonKey) : "index.html";
   finish.textContent = params.get("from") === "festival" ? "광장 이야기로 돌아가기" : "동화책으로 돌아가기";
 
@@ -638,7 +638,10 @@ async function openQuestion(advance = false) {
     render();
     if (advance) prompt.focus();
     queueLessonEntry();
-    resumeAnswer();
+    const attempt = currentAttempt();
+    // An older version may have stored the choice just before a reload.
+    if (attempt?.pendingAnswer !== undefined) await gradeAnswer(attempt, attempt.pendingAnswer);
+    else if (attempt?.phase === "found") showFoundLetter(attempt);
   } else queuedQuestion = advance ? "advance" : "current";
 }
 
@@ -661,27 +664,15 @@ function changeCurrent(stored, update) {
   return { value: { ...stored, current: attempt, history }, ...details };
 }
 
-async function select(id) {
+function select(id) {
   const attempt = currentAttempt();
-  if (!attempt || !["find", "answer"].includes(attempt.phase) || attempt.pendingAnswer !== undefined) return;
-  if (await commit(stored => changeCurrent(stored, current => ({ attempt: { ...current, pendingAnswer: id } })))) {
-    feedback.focus({ preventScroll: true });
-    resumeAnswer();
-  }
-}
-
-function resumeAnswer() {
-  const attempt = currentAttempt();
-  if (attempt?.pendingAnswer !== undefined) {
-    setFeedback("3초 뒤 결과를 보여 줘요.");
-    automaticAdvance.schedule(() => gradeAnswer(attempt));
-  } else if (attempt?.phase === "found") {
-    showFoundLetter(attempt);
-  }
+  if (busy || !attempt || !["find", "answer"].includes(attempt.phase) || attempt.pendingAnswer !== undefined) return;
+  void gradeAnswer(attempt, id);
 }
 
 function showFoundLetter(attempt) {
-  setFeedback("정답이에요. 3초 뒤 바른 글자를 골라요.");
+  setFeedback("정답이에요. 이제 바른 글자를 골라요.");
+  feedback.focus({ preventScroll: true });
   highlightPieces(noticeWords.querySelectorAll("[data-found]"));
   automaticAdvance.schedule(async () => {
     if (currentAttempt()?.instance !== attempt.instance) return;
@@ -691,14 +682,14 @@ function showFoundLetter(attempt) {
       setFeedback("");
       choices.querySelector("button")?.focus();
     }
-  });
+  }, "바른 글자 고르기");
 }
 
-async function gradeAnswer(attempt) {
+async function gradeAnswer(attempt, choice) {
   if (currentAttempt()?.instance !== attempt.instance || currentAttempt().pendingAnswer !== attempt.pendingAnswer) return;
   const question = questionFor(attempt);
   const finding = attempt.phase === "find";
-  const correct = finding ? Number(attempt.pendingAnswer) === question.position : attempt.pendingAnswer === question.answer;
+  const correct = finding ? Number(choice) === question.position : choice === question.answer;
   const found = finding && correct;
   if (!correct && question.format === "correction" && !attempt.mistakes) {
     const retry = await commit(stored => changeCurrent(stored, current => ({
@@ -730,8 +721,7 @@ async function gradeAnswer(attempt) {
   clearLessonItem();
   playLessonScene(question, true);
   const result = correct ? (awarded ? "정답이에요! 10 XP를 받았어요." : "정답이에요.") : "오답이에요.";
-  const transition = reviewRequested ? "3초 뒤 동화책으로 돌아가요." : "3초 뒤 다음 문제로 넘어가요.";
-  setFeedback(`${result} ${transition}`);
+  setFeedback(result);
   feedback.focus({ preventScroll: true });
   automaticAdvance.schedule(async () => {
     if (currentAttempt()?.instance !== attempt.instance || !allowed) return;
@@ -739,7 +729,7 @@ async function gradeAnswer(attempt) {
       await clock.leave();
       location.assign(finish.href);
     } else await openQuestion(true);
-  });
+  }, reviewRequested ? finish.textContent : "바로 다음으로");
 }
 
 async function revealAnswer() {
@@ -747,7 +737,7 @@ async function revealAnswer() {
   if (!attempt || !["find", "answer"].includes(attempt.phase) || attempt.pendingAnswer !== undefined) return;
   const saved = await commit(stored => changeCurrent(stored, (current, question) => {
     return {
-      attempt: { ...current, phase: "completed" },
+      attempt: { ...current, phase: "completed", revealed: true },
       completed: true,
       evidence: evidenceFor(current, question, current.firstWrong ? false : undefined, false, true),
     };
@@ -755,7 +745,7 @@ async function revealAnswer() {
   if (!saved) return;
   clearLessonItem();
   if (attempt.reviewDay === undefined) {
-    setFeedback("풀이를 함께 확인했어요. 3초 뒤 다음 문제로 넘어가요.");
+    setFeedback("풀이를 함께 확인했어요.");
     feedback.focus({ preventScroll: true });
     automaticAdvance.schedule(() => openQuestion(true));
   } else {
