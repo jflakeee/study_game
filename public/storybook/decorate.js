@@ -47,9 +47,8 @@ const check = document.querySelector("#decor-check");
 const example = document.querySelector("#decor-example");
 const skip = document.querySelector("#decor-skip");
 const completion = document.querySelector("#decor-completion");
-const next = document.querySelector("#decor-next");
 const finish = document.querySelector("#decor-finish");
-const completionLink = task.next ? next : finish;
+const automaticAdvance = createQuestionAdvance();
 const time = document.querySelector("#decor-time");
 const note = document.querySelector("#decor-note");
 const count = document.querySelector("#decor-count");
@@ -77,17 +76,17 @@ const pictureSlots = task.slots.map(() => {
 });
 const pictureKind = kind => kind === "light" ? "lantern" : kind;
 finish.href = storyReturnLink(taskKey);
-if (task.next) {
-  const url = new URL(studyActivities[`decorate-${task.next}`].href, location.href);
-  const from = new URLSearchParams(location.search).get("from");
-  if (from) url.searchParams.set("from", from);
-  next.href = url.href;
-  next.hidden = false;
-  next.addEventListener("click", async event => {
-    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-    event.preventDefault();
+function showCompletion(kind) {
+  automaticAdvance.play(feedback, kind, kind === "correct" ? "멋지게 꾸몄어요!" : "함께 확인해요", feedback.textContent, async () => {
+    if (!task.next || note.textContent) {
+      finish.focus();
+      return;
+    }
+    const url = new URL(studyActivities[`decorate-${task.next}`].href, location.href);
+    const from = new URLSearchParams(location.search).get("from");
+    if (from) url.searchParams.set("from", from);
     await clock.leave();
-    location.assign(next.href);
+    location.assign(url.href);
   });
 }
 
@@ -211,7 +210,7 @@ check.addEventListener("click", async () => {
   if (!result) return;
   if (state.done) {
     feedback.textContent = studyTaskFeedback("모두 알맞게 놓았어요!", result.awarded);
-    completionLink.focus();
+    showCompletion("correct");
   } else {
     const empty = task.slots.filter((slot, index) => !state.placements[index]).map(slot => slot.label);
     feedback.textContent = empty.length ? `빈자리를 살펴봐요. ${empty.join(", ")}`
@@ -230,7 +229,7 @@ example.addEventListener("click", async () => {
     return { ...current, placements, done: true };
   })) return;
   feedback.textContent = "예시 배치를 함께 봤어요.";
-  completionLink.focus();
+  showCompletion("guide");
 });
 
 skip.addEventListener("click", async () => {

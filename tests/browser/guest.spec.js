@@ -74,9 +74,10 @@ test("Korean correction lets a child retry without losing the chosen letter or i
   await page.getByRole("button", { name: /2번째 글자/ }).click();
   await expect(page.locator("#lesson-feedback")).toContainText("다시 읽고", { timeout: 2000 });
   await page.getByRole("button", { name: /1번째 글자/ }).click();
-  await page.getByRole("button", { name: "바른 글자 고르기" }).click({ timeout: 2000 });
+  await expect(page.locator("#lesson-next")).toHaveCount(0);
+  await expect(page.locator(".study-result[data-result=correct]")).toBeVisible();
   const right = page.getByRole("button", { name: "깃", exact: true });
-  await expect(right).toBeEnabled({ timeout: 2000 });
+  await expect(right).toBeEnabled();
   const order = await page.locator("#lesson-choices button").allTextContents();
   await page.reload();
   await expect(right).toBeEnabled();
@@ -167,7 +168,9 @@ test("grade quiz keeps the explanation with its question and clears expired loca
   await expect(page.locator(".feedback")).toContainText("정답은");
   await expect(prompt).toHaveText(question);
   await expect(page.locator("[data-answer]:enabled")).toHaveCount(0);
-  await page.locator("#next").click();
+  await expect(page.locator("#next")).toHaveCount(0);
+  await expect(page.locator(".study-result")).toBeVisible();
+  await expect(page.locator("[data-answer]").first()).toBeEnabled();
   await expect(page.locator(".feedback")).toBeEmpty();
   await page.evaluate(() => {
     const key = "study-game-state-v1";
@@ -179,6 +182,37 @@ test("grade quiz keeps the explanation with its question and clears expired loca
   await page.reload();
   await expect(page.locator(".stars")).toContainText("0개");
   expect(await page.evaluate(() => localStorage.getItem("study-game-state-v1"))).toBeNull();
+});
+
+test("switching grades during a result cancels the old transition", async ({ page }) => {
+  await page.goto("../");
+  await page.locator("[data-answer]").first().click();
+  const card = page.locator(".study-result");
+  await card.evaluate(element => element.getAnimations()[0].pause());
+  await page.locator("#grade").selectOption("2");
+  await expect(card).toHaveCount(0);
+  await expect(page.locator(".subject")).toContainText("2학년");
+  const question = await page.locator(".quiz h2").elementHandle();
+  await page.waitForTimeout(2400);
+  expect(await question.evaluate(element => element.isConnected)).toBe(true);
+  await expect(page.locator("[data-answer]").first()).toBeEnabled();
+});
+
+test("picture math pauses the result while the progress dialog is open", async ({ page }) => {
+  await page.goto("../visual-subtraction/");
+  const value = await page.locator("#tray .fruit:not(.core)").count();
+  await page.locator("#answers button").filter({ hasText: new RegExp("^" + value + "$") }).click();
+  const card = page.locator(".study-result");
+  await expect(card).toBeVisible();
+  await page.locator("#openStats").click();
+  await expect(card).toBeHidden();
+  await expect(page.locator("#statsDialog")).toBeVisible();
+  await page.waitForTimeout(2400);
+  await expect(page.locator("#questionNum")).toHaveText("1");
+  await page.locator("#closeStats").click();
+  await expect(page.locator("#questionNum")).toHaveText("2");
+  await expect(card).toHaveCount(0);
+  await expect(page.locator("#answers button").first()).toBeFocused();
 });
 
 test("picture math treats retries as assisted and offers a smaller picture on two errors", async ({ page }) => {
@@ -198,13 +232,14 @@ test("picture math treats retries as assisted and offers a smaller picture on tw
   await pick(wrong[1]).click();
   await expect(page.locator("#feedback")).toContainText("더 쉬운 그림");
   await pick(await correct()).click();
+  await expect(page.locator("#nextBtn")).toHaveCount(0);
   for (let i = 1; i < 5; i++) {
-    await page.locator("#nextBtn").click();
+    await expect(page.locator("#questionNum")).toHaveText(String(i + 1));
     const right = await correct();
     await pick((await answer.allTextContents()).find(v => v !== right)).click();
     await pick(right).click();
   }
-  await page.locator("#nextBtn").click();
+  await expect(page.locator("#reflection")).toBeVisible();
   const stats = await page.evaluate(() => JSON.parse(localStorage.getItem("studyGame.progress.v1")));
   expect(stats.lastSession).toMatchObject({ independent: 0, assisted: 5, retries: 6 });
   expect(stats.subtraction.level).toBe(1);

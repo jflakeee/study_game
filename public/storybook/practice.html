@@ -57,15 +57,16 @@
     #selection { min-height: 1.5em; margin: 8px 0 0; }
   </style>
   <link rel="stylesheet" href="papercraft.css?v=visible-scene">
+  <link rel="stylesheet" href="question-advance.css?v=result-fold">
+  <script defer src="question-advance.js?v=result-fold"></script>
   <script defer src="scene.js?v=guest-review"></script>
   <link rel="stylesheet" href="paper-world.css?v=visual-review">
   <script defer src="practice-store.js?v=guest-review"></script>
   <script defer src="festival-clock.js?v=scene-flow"></script>
   <script defer src="study-progress.js?v=guest-review"></script>
   <script defer src="math-review.js?v=guest-review"></script>
-  <script defer src="question-advance.js?v=instant-grade"></script>
   <script defer src="papercraft-motion.js?v=visible"></script>
-  <script defer src="practice.js?v=instant-grade"></script>
+  <script defer src="practice.js?v=result-fold"></script>
   <meta name="theme-color" content="#244a3c">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icons/storybook-192.png">
@@ -175,7 +176,6 @@
         <button type="button" aria-pressed="false">5</button>
       </div>
       <p id="selection" role="status" tabindex="-1"></p>
-      <button id="practice-next" type="button" hidden>바로 다음으로</button>
       <div id="practice-actions" class="controls" hidden>
         <button type="button" id="review-skip" hidden>오늘은 건너뛰기</button>
         <button type="button" id="practice-help" hidden>쉬운 문제로</button>

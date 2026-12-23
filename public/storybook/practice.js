@@ -13,7 +13,7 @@ if (practiceMode) {
   const repeatNote = document.querySelector("#practice-repeat-note");
   const solved = document.querySelector("#practice-solved");
   const requestedItem = new URLSearchParams(location.search).get("item");
-  const automaticAdvance = createQuestionAdvance(document.querySelector("#practice-next"));
+  const automaticAdvance = createQuestionAdvance();
   const [startButton, moveButton, resultButton] = phases;
   const exercises = {
     "teacher-main": { start: 9, moved: 3, answer: 6, options: [5, 6, 7] },
@@ -632,7 +632,10 @@ if (practiceMode) {
           !attempt.graded || attempt.answers.length !== previous.answers.length + 1) return;
       clearPracticeItem();
       feedback.focus({ preventScroll: true });
-      automaticAdvance.schedule(() => advanceQuestion(attempt));
+      const solved = outcome(attempt).endsWith("_correct");
+      automaticAdvance.play(feedback, solved ? "correct" : "incorrect",
+        solved ? "정답이에요!" : "오답이에요",
+        feedback.textContent.replace(/^(정답|오답)이에요\.\s*/, ""), () => advanceQuestion(attempt));
     });
   }
 

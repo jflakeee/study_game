@@ -11,7 +11,7 @@ const ball = $("paper-ball");
 const spin = $("spin");
 const resume = $("resume");
 const request = $("request");
-const next = $("next");
+const automaticAdvance = createQuestionAdvance();
 const storageKey = "storybook-connected-operation";
 let client;
 let temporary;
@@ -74,7 +74,6 @@ function render() {
   if (card.hidden) return;
 
   const picking = question.moved === null;
-  next.hidden = !question.solved;
   spin.hidden = !picking || matchMedia("(prefers-reduced-motion: reduce)").matches;
   const key = `${question.instance}:${question.version}`;
   if (revision !== key) {
@@ -141,8 +140,20 @@ async function answer(value) {
   if (result.expired) writeMessage("오늘 학습 시간이 끝났어요.");
   else if (result.correct) {
     writeMessage("맞았어요! 남아 있는 종이등을 모두 셌어요.");
-    next.focus();
-  } else writeMessage("상자에 남은 종이등을 다시 세어 보세요.");
+    const answeredSession = session;
+    if (!answeredSession) return;
+    automaticAdvance.play(message, "correct", "정답이에요!", "남아 있는 종이등을 모두 셌어요.", () =>
+      interact(async () => {
+        if (session !== answeredSession || info.question?.instance !== instance) return;
+        await stop();
+        await start();
+        writeMessage("");
+        choices.querySelector("button")?.focus();
+      }));
+  } else {
+    writeMessage("상자에 남은 종이등을 다시 세어 보세요.");
+    automaticAdvance.play(message, "guide", "한 번 더 해 볼까요?", message.textContent);
+  }
 }
 
 async function start(allowSolvedRecovery = true) {
@@ -169,6 +180,7 @@ async function start(allowSolvedRecovery = true) {
 }
 
 async function stop() {
+  automaticAdvance.cancel();
   const id = session;
   session = null;
   stopSpin();
@@ -179,7 +191,7 @@ async function stop() {
 }
 
 async function sync() {
-  if (document.hidden || !navigator.onLine || busy || !client?.auth.currentUser || panel.hidden) return;
+  if (document.hidden || !navigator.onLine || busy || automaticAdvance.playing || !client?.auth.currentUser || panel.hidden) return;
   await interact(async () => {
     if (session) {
       if (performance.now() - lastSync >= 15_000) {
@@ -298,11 +310,6 @@ spin.onclick = () => {
     ball.textContent = displayedNumber;
   }, 130);
 };
-next.onclick = () => interact(async () => {
-  await stop();
-  await start();
-  writeMessage("");
-});
 resume.onclick = () => interact(async () => {
   await start();
   writeMessage("");
