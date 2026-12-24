@@ -391,6 +391,9 @@ test("disabling the mode preserves both kinds of evidence across a regular answe
   await finish(page);
   const original = await snapshot(page);
   await page.unrouteAll();
+  await page.route("**/course/catalog.json", (r) =>
+    r.fulfill({ json: { enabled: false, cards: [] } }),
+  );
   await page.reload();
   await expect(page.locator("#course")).toBeHidden();
   await page.locator(".choice").first().click();
