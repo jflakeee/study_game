@@ -1,1 +1,2115 @@
-{ "enabled": false, "cards": [] }
+{
+  "enabled": true,
+  "cards": [
+    {
+      "id": "post-1",
+      "version": 2,
+      "status": "published",
+      "approvedVersion": 2,
+      "placementApprovedVersion": null,
+      "code": "2수01-05",
+      "subject": "math",
+      "grade": 1,
+      "term": "1-1",
+      "skillId": "course.g1.left",
+      "context": "post",
+      "usage": "start",
+      "phase": "R1",
+      "task": "남은 수",
+      "prompt": "초대장 8장 중 3장을 보냈어. 몇 장 남았을까?",
+      "hint": "보낸 쪽은 두고, 남은 초대장만 짚어 봐.",
+      "feedback": "8장에서 3장을 빼면 5장이 남아.",
+      "followUp": "남은 5장과 보낸 3장을 합치면 처음에 몇 장이었을까?",
+      "route": "practice",
+      "kind": "choice",
+      "scene": {
+        "type": "move",
+        "needs": [],
+        "total": 8,
+        "moved": 3,
+        "unit": "장"
+      },
+      "options": [
+        {
+          "id": "sent",
+          "text": "3장"
+        },
+        {
+          "id": "left",
+          "text": "5장"
+        },
+        {
+          "id": "all",
+          "text": "8장"
+        }
+      ],
+      "answer": "left"
+    },
+    {
+      "id": "tray-1",
+      "version": 2,
+      "status": "published",
+      "approvedVersion": 2,
+      "placementApprovedVersion": null,
+      "code": "2수01-05",
+      "subject": "math",
+      "grade": 1,
+      "term": "1-1",
+      "skillId": "course.g1.left",
+      "context": "garden",
+      "usage": "transfer",
+      "phase": "R1",
+      "task": "남은 수",
+      "prompt": "모종 7개 중 3개를 심었어. 쟁반에 몇 개 남았을까?",
+      "hint": "흙에 심은 모종과 쟁반에 남은 모종을 나눠 봐.",
+      "feedback": "7개 중 3개를 심어서 쟁반에 4개가 남았어.",
+      "followUp": "쟁반에 남은 모종을 1개 더 심으면 몇 개가 남을까?",
+      "route": "practice",
+      "kind": "choice",
+      "scene": {
+        "type": "move",
+        "needs": [],
+        "total": 7,
+        "moved": 3,
+        "unit": "개"
+      },
+      "options": [
+        {
+          "id": "left",
+          "text": "4개"
+        },
+        {
+          "id": "all",
+          "text": "7개"
+        },
+        {
+          "id": "sent",
+          "text": "3개"
+        }
+      ],
+      "answer": "left"
+    },
+    {
+      "id": "post-2",
+      "version": 2,
+      "status": "published",
+      "approvedVersion": 2,
+      "placementApprovedVersion": null,
+      "code": "2수01-10",
+      "subject": "math",
+      "grade": 2,
+      "term": "2-1",
+      "skillId": "course.g2.groups",
+      "context": "post",
+      "usage": "start",
+      "phase": "R1",
+      "task": "같은 수씩 묶기",
+      "prompt": "봉투마다 초대장이 똑같이 들어 있어. 그림에 맞는 식을 골라 봐.",
+      "hint": "봉투 하나에 몇 장일까? 봉투는 몇 개일까?",
+      "feedback": "3장씩 4봉투야. 3+3+3+3은 3×4와 같아.",
+      "followUp": "초대장을 똑같이 담은 봉투가 한 개 더 오면 모두 몇 장일까?",
+      "route": "practice",
+      "kind": "choice",
+      "scene": {
+        "type": "groups",
+        "needs": [],
+        "perGroup": 3,
+        "groups": 4
+      },
+      "options": [
+        {
+          "id": "few",
+          "text": "3+3+3 = 3×3"
+        },
+        {
+          "id": "tooManyEach",
+          "text": "4+4+4+4 = 4×4"
+        },
+        {
+          "id": "match",
+          "text": "3+3+3+3 = 3×4"
+        }
+      ],
+      "answer": "match"
+    },
+    {
+      "id": "plate-2",
+      "version": 3,
+      "status": "published",
+      "approvedVersion": 3,
+      "placementApprovedVersion": null,
+      "code": "2수01-10",
+      "subject": "math",
+      "grade": 2,
+      "term": "2-1",
+      "skillId": "course.g2.groups",
+      "context": "kitchen",
+      "usage": "transfer",
+      "phase": "R1",
+      "task": "같은 수씩 묶기",
+      "prompt": "접시마다 만두가 똑같이 놓여 있어. 그림에 맞는 식을 골라 봐.",
+      "hint": "접시 하나에 몇 개씩 있는지 먼저 세어 봐.",
+      "feedback": "한 접시에 2개씩, 5접시야. 2×5는 10이야.",
+      "followUp": "2와 5는 그림에서 각각 무엇일까?",
+      "route": "practice",
+      "kind": "choice",
+      "scene": {
+        "type": "groups",
+        "needs": [],
+        "perGroup": 2,
+        "groups": 5
+      },
+      "options": [
+        {
+          "id": "few",
+          "text": "2+2+2+2 = 2×4"
+        },
+        {
+          "id": "tooManyEach",
+          "text": "3+3+3+3+3 = 3×5"
+        },
+        {
+          "id": "match",
+          "text": "2+2+2+2+2 = 2×5"
+        }
+      ],
+      "answer": "match"
+    },
+    {
+      "id": "post-3",
+      "version": 3,
+      "status": "published",
+      "approvedVersion": 3,
+      "placementApprovedVersion": null,
+      "code": "4수01-06",
+      "subject": "math",
+      "grade": 3,
+      "term": "3-2",
+      "skillId": "course.g3.pack",
+      "context": "post",
+      "usage": "start",
+      "phase": "R1",
+      "task": "남은 것까지 담기",
+      "prompt": "초대장 14장을 모두 보내려고 해. 한 봉투에 3장까지 넣을 수 있어. 봉투는 적어도 몇 개 필요할까?",
+      "hint": "가득 채운 뒤에 남는 초대장도 보낼 수 있어야 해.",
+      "feedback": "4봉투를 채워도 2장이 남아. 봉투가 하나 더 필요해서 5개야.",
+      "followUp": "초대장이 12장이라면 봉투를 하나 더 준비해야 할까? 왜 그럴까?",
+      "route": "practice",
+      "kind": "choice",
+      "scene": {
+        "type": "capacity",
+        "needs": [],
+        "total": 14,
+        "unit": "장",
+        "capacity": 3
+      },
+      "options": [
+        {
+          "id": "full",
+          "text": "4개"
+        },
+        {
+          "id": "all",
+          "text": "5개"
+        },
+        {
+          "id": "left",
+          "text": "2개"
+        }
+      ],
+      "answer": "all"
+    },
+    {
+      "id": "box-3",
+      "version": 2,
+      "status": "published",
+      "approvedVersion": 2,
+      "placementApprovedVersion": null,
+      "code": "4수01-06",
+      "subject": "math",
+      "grade": 3,
+      "term": "3-2",
+      "skillId": "course.g3.pack",
+      "context": "kitchen",
+      "usage": "transfer",
+      "phase": "R1",
+      "task": "남은 것까지 담기",
+      "prompt": "도시락 13개를 모두 옮기려고 해. 한 상자에 4개까지 담을 수 있어. 상자는 적어도 몇 개 필요할까?",
+      "hint": "가득 채우고 남는 것도 모두 담아야 해.",
+      "feedback": "3상자를 채워도 1개가 남아. 상자 하나를 더 써서 모두 4개야.",
+      "followUp": "도시락이 12개일 때와 13개일 때 필요한 상자 수가 왜 다를까?",
+      "route": "practice",
+      "kind": "choice",
+      "scene": {
+        "type": "capacity",
+        "needs": [],
+        "total": 13,
+        "unit": "개",
+        "capacity": 4
+      },
+      "options": [
+        {
+          "id": "full",
+          "text": "3개"
+        },
+        {
+          "id": "all",
+          "text": "4개"
+        },
+        {
+          "id": "left",
+          "text": "1개"
+        }
+      ],
+      "answer": "all"
+    },
+    {
+      "id": "sound-1",
+      "version": 2,
+      "status": "published",
+      "approvedVersion": 2,
+      "placementApprovedVersion": null,
+      "code": "2국04-01",
+      "subject": "korean",
+      "grade": 1,
+      "term": "1-1",
+      "skillId": "course.g1.sound-1",
+      "context": "school",
+      "usage": "start",
+      "phase": "R2",
+      "task": "첫소리 비교",
+      "prompt": "‘나’와 ‘다’를 읽어 봐. 같은 모음과 서로 다른 첫 자음을 찾아 이름을 말하고 써 봐.",
+      "hint": "두 글자에서 똑같이 보이는 모음은 무엇일까?",
+      "feedback": "함께 해 본 활동을 기록했어.",
+      "followUp": "‘라’와 ‘마’에서는 어떤 소리가 다를까?",
+      "route": "partner",
+      "kind": "observe",
+      "scene": {
+        "type": "partner",
+        "needs": [],
+        "text": [
+          "나",
+          "다"
+        ]
+      },
+      "rubric": "아이가 두 글자를 직접 읽고 모음 ㅏ가 같다는 점을 짚는지 들어 보세요. ㄴ과 ㄷ을 니은, 디귿이라고 부르고 종이에 구별해 쓰는지 확인해요."
+    },
+    {
+      "id": "beads-1",
+      "version": 2,
+      "status": "published",
+      "approvedVersion": 2,
+      "placementApprovedVersion": null,
+      "code": "2수01-04",
+      "subject": "math",
+      "grade": 1,
+      "term": "1-1",
+      "skillId": "course.g1.split",
+      "context": "craft",
+      "usage": "start",
+      "phase": "R2",
+      "task": "일곱 가르기",
+      "prompt": "구슬 7개를 두 주머니에 모두 나눠 넣어 봐. 두 주머니에 하나씩은 넣고, 적어도 한 주머니에는 두 색을 섞어 봐.",
+      "hint": "한쪽에 빨간 구슬과 파란 구슬을 하나씩 넣어 볼까?",
+      "feedback": "두 색이 섞인 주머니가 하나 이상이면 돼. 두 주머니의 구슬을 다시 모으면 7개야.",
+      "followUp": "한쪽에서 다른 쪽으로 1개를 옮기면 두 주머니의 구슬 수는 각각 어떻게 바뀔까?",
+      "route": "practice",
+      "kind": "split",
+      "scene": {
+        "type": "beads",
+        "needs": [],
+        "objects": [
+          {
+            "id": "r1",
+            "color": "red",
+            "pattern": "dot"
+          },
+          {
+            "id": "r2",
+            "color": "red",
+            "pattern": "dot"
+          },
+          {
+            "id": "r3",
+            "color": "red",
+            "pattern": "dot"
+          },
+          {
+            "id": "b1",
+            "color": "blue",
+            "pattern": "stripe"
+          },
+          {
+            "id": "b2",
+            "color": "blue",
+            "pattern": "stripe"
+          },
+          {
+            "id": "b3",
+            "color": "blue",
+            "pattern": "stripe"
+          },
+          {
+            "id": "b4",
+            "color": "blue",
+            "pattern": "stripe"
+          }
+        ]
+      },
+      "rule": "nonemptyMixed",
+      "bins": [
+        "A",
+        "B"
+      ]
+    },
+    {
+      "id": "chair-2",
+      "version": 2,
+      "status": "published",
+      "approvedVersion": 2,
+      "placementApprovedVersion": null,
+      "code": "2국02-04",
+      "subject": "korean",
+      "grade": 2,
+      "term": "2-1",
+      "skillId": "course.g2.chair-2",
+      "context": "school",
+      "usage": "start",
+      "phase": "R2",
+      "task": "마음의 단서",
+      "prompt": "새로 온 친구가 혼자 서 있었어. 유나가 옆 의자를 내주었어. 유나는 어떤 마음이었을까? 너라면 어땠을까?",
+      "hint": "유나가 친구에게 해 준 일을 떠올려 봐.",
+      "feedback": "함께 해 본 활동을 기록했어.",
+      "followUp": "같은 행동에 다른 까닭도 있을까?",
+      "route": "partner",
+      "kind": "observe",
+      "scene": {
+        "type": "partner",
+        "needs": []
+      },
+      "rubric": "의자를 내준 행동과 짐작한 마음을 연결하고 자기 마음과 비교했는지 확인해요. 글에서 까닭을 찾았다면 다른 해석도 받아들여요."
+    },
+    {
+      "id": "sort-2",
+      "version": 2,
+      "status": "published",
+      "approvedVersion": 2,
+      "placementApprovedVersion": null,
+      "code": "2수04-01",
+      "subject": "math",
+      "grade": 2,
+      "term": "2-1",
+      "skillId": "course.g2.sort",
+      "context": "craft",
+      "usage": "start",
+      "phase": "R2",
+      "task": "두 기준으로 분류",
+      "prompt": "먼저 색이 같은 것끼리 나눠 봐. 그다음엔 모양이 같은 것끼리 나눠 봐.",
+      "hint": "지금 기준이 색인지 모양인지 살펴봐.",
+      "feedback": "빨강 2개와 파랑 4개야. 모양으로는 동그라미 3개와 세모 3개야.",
+      "followUp": "색과 모양으로 나눈 결과는 어떻게 다를까? 모두 몇 개였어?",
+      "route": "practice",
+      "kind": "sort",
+      "scene": {
+        "type": "tokens",
+        "needs": [],
+        "objects": [
+          {
+            "id": "r1",
+            "color": "red",
+            "pattern": "dot",
+            "shape": "circle"
+          },
+          {
+            "id": "r2",
+            "color": "red",
+            "pattern": "dot",
+            "shape": "circle"
+          },
+          {
+            "id": "b1",
+            "color": "blue",
+            "pattern": "stripe",
+            "shape": "circle"
+          },
+          {
+            "id": "b2",
+            "color": "blue",
+            "pattern": "stripe",
+            "shape": "triangle"
+          },
+          {
+            "id": "b3",
+            "color": "blue",
+            "pattern": "stripe",
+            "shape": "triangle"
+          },
+          {
+            "id": "b4",
+            "color": "blue",
+            "pattern": "stripe",
+            "shape": "triangle"
+          }
+        ]
+      },
+      "passes": [
+        {
+          "by": "color",
+          "bins": [
+            "red",
+            "blue"
+          ],
+          "expected": {
+            "r1": "red",
+            "r2": "red",
+            "b1": "blue",
+            "b2": "blue",
+            "b3": "blue",
+            "b4": "blue"
+          }
+        },
+        {
+          "by": "shape",
+          "bins": [
+            "circle",
+            "triangle"
+          ],
+          "expected": {
+            "r1": "circle",
+            "r2": "circle",
+            "b1": "circle",
+            "b2": "triangle",
+            "b3": "triangle",
+            "b4": "triangle"
+          }
+        }
+      ]
+    },
+    {
+      "id": "fact-3",
+      "version": 2,
+      "status": "published",
+      "approvedVersion": 2,
+      "placementApprovedVersion": null,
+      "code": "4국02-04",
+      "subject": "korean",
+      "grade": 3,
+      "term": "3-1",
+      "skillId": "course.g3.fact",
+      "context": "library",
+      "usage": "start",
+      "phase": "R2",
+      "task": "사실과 의견",
+      "prompt": "도서관에 관한 두 문장을 사실과 의견으로 나눠 봐.",
+      "hint": "직접 세어 확인할 수 있는 내용은 어느 쪽일까?",
+      "feedback": "창문 수는 세어 볼 수 있어. 가장 좋은 자리는 사람마다 달라.",
+      "followUp": "글쓴이는 창가를 좋아해. 너도 같은 생각이야? 까닭을 말해 봐.",
+      "route": "practice",
+      "kind": "sort",
+      "scene": {
+        "type": "tokens",
+        "needs": [],
+        "objects": [
+          {
+            "id": "w",
+            "text": "도서관에는 창문이 네 개다."
+          },
+          {
+            "id": "s",
+            "text": "창가가 가장 좋은 자리다."
+          }
+        ]
+      },
+      "passes": [
+        {
+          "by": "claim",
+          "bins": [
+            "fact",
+            "opinion"
+          ],
+          "expected": {
+            "w": "fact",
+            "s": "opinion"
+          }
+        }
+      ]
+    },
+    {
+      "id": "books-3",
+      "version": 2,
+      "status": "published",
+      "approvedVersion": 2,
+      "placementApprovedVersion": null,
+      "code": "4수04-01",
+      "subject": "math",
+      "grade": 3,
+      "term": "3-2",
+      "skillId": "course.g3.graph",
+      "context": "library",
+      "usage": "start",
+      "phase": "R2",
+      "task": "그림그래프",
+      "prompt": "도서관에서 빌린 책을 그림으로 나타냈어. 화요일에는 월요일보다 몇 권 더 빌렸을까?",
+      "hint": "책 그림 하나가 몇 권인지 그래프 아래에서 찾아 봐.",
+      "feedback": "그림이 2개 더 있어. 하나에 5권씩이니까 5×2로 10권이야.",
+      "followUp": "같은 그림에서 책 그림 하나가 2권을 뜻한다면 차이는 몇 권일까?",
+      "route": "practice",
+      "kind": "choice",
+      "scene": {
+        "type": "graph",
+        "needs": [],
+        "unit": 5,
+        "rows": [
+          {
+            "day": "월",
+            "icons": 3
+          },
+          {
+            "day": "화",
+            "icons": 5
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "icons",
+          "text": "2권"
+        },
+        {
+          "id": "unit",
+          "text": "5권"
+        },
+        {
+          "id": "scaled",
+          "text": "10권"
+        }
+      ],
+      "answer": "scaled"
+    },
+    {
+      "id": "town-2",
+      "version": 2,
+      "status": "published",
+      "approvedVersion": 2,
+      "placementApprovedVersion": 2,
+      "code": "2슬02-01",
+      "subject": "inquiry",
+      "grade": 2,
+      "term": "2-1",
+      "skillId": "course.g2.town-2",
+      "context": "post",
+      "usage": "start",
+      "phase": "R3",
+      "task": "마을에서 편지 보내기",
+      "prompt": "다른 동네 친구에게 편지를 보내려고 해. 우리 마을 어디로 갈 수 있을까? 그곳에서 사람들이 하는 일도 말해 봐.",
+      "hint": "마을에서 소포를 부쳤던 곳을 떠올려 봐.",
+      "feedback": "함께 해 본 활동을 기록했어.",
+      "followUp": "우체국을 찾기 어려운 친구에게 어떻게 알려 줄까?",
+      "route": "partner",
+      "kind": "observe",
+      "elective": true,
+      "scene": {
+        "type": "partner",
+        "needs": []
+      },
+      "rubric": "마을에서 본 우체국이나 우체통 등 알맞은 곳을 고르고 편지를 부치거나 모으는 일과 연결했는지 들어 보세요. 실제 지역에 맞는 설명을 인정해요."
+    },
+    {
+      "id": "sign-2",
+      "version": 2,
+      "status": "published",
+      "approvedVersion": 2,
+      "placementApprovedVersion": 2,
+      "code": "2바04-01",
+      "subject": "right",
+      "grade": 2,
+      "term": "2-1",
+      "skillId": "course.g2.sign-2",
+      "context": "post",
+      "usage": "start",
+      "phase": "R3",
+      "task": "읽기 쉬운 안내판",
+      "prompt": "우체국 안내판의 글씨가 아주 작아. 누가 읽기 어려울까? 더 읽기 쉽게 고쳐 보자.",
+      "hint": "작은 글씨가 불편한 사람이 있을까?",
+      "feedback": "함께 해 본 활동을 기록했어.",
+      "followUp": "다른 사람에게 보여 주니 무엇이 더 잘 보였어?",
+      "route": "partner",
+      "kind": "observe",
+      "elective": true,
+      "scene": {
+        "type": "partner",
+        "needs": []
+      },
+      "rubric": "누가 불편할지 말한 뒤, 종이에 글씨를 키우거나 그림을 넣는 등 직접 바꾸었는지 봐요. 바꾼 표시를 다른 사람이 알아볼 수 있는지도 확인해요."
+    },
+    {
+      "id": "mailbox-2",
+      "version": 2,
+      "status": "published",
+      "approvedVersion": 2,
+      "placementApprovedVersion": 2,
+      "code": "2즐04-01",
+      "subject": "joyful",
+      "grade": 2,
+      "term": "2-1",
+      "skillId": "course.g2.mailbox-2",
+      "context": "post",
+      "usage": "start",
+      "phase": "R3",
+      "task": "종이 우체통 놀이",
+      "prompt": "빈 상자와 종이로 우체통을 만들자. 편지를 넣고 꺼내며 우체국 놀이를 해 봐.",
+      "hint": "편지를 쉽게 꺼낼 문이 어디 있으면 좋을까?",
+      "feedback": "함께 해 본 활동을 기록했어.",
+      "followUp": "편지가 걸리지 않게 하려면 어느 부분을 고치면 좋을까?",
+      "route": "partner",
+      "kind": "observe",
+      "elective": true,
+      "scene": {
+        "type": "partner",
+        "needs": []
+      },
+      "rubric": "집에 있던 재료로 편지를 넣고 꺼낼 수 있는 우체통을 만들고 직접 놀아 보았는지 확인해요."
+    },
+    {
+      "id": "street-3",
+      "version": 2,
+      "status": "published",
+      "approvedVersion": 2,
+      "placementApprovedVersion": null,
+      "code": "4사02-03",
+      "subject": "social",
+      "grade": 3,
+      "term": "3-1",
+      "skillId": "course.g3.street-3",
+      "context": "street",
+      "usage": "start",
+      "phase": "R3",
+      "task": "거리의 변화",
+      "prompt": "같은 곳을 그린 두 그림이야. 무엇이 달라졌어? 그곳을 다니는 사람들의 생활은 어떻게 달라졌을까?",
+      "hint": "큰 나무와 다리를 찾고, 그 앞의 길을 비교해 봐.",
+      "feedback": "함께 해 본 활동을 기록했어.",
+      "followUp": "우리 동네 옛날 모습을 확인하려면 어떤 자료를 더 찾아볼까?",
+      "route": "partner",
+      "kind": "observe",
+      "scene": {
+        "type": "partner",
+        "needs": [
+          "twoStreetIllustrations"
+        ]
+      },
+      "rubric": "학습용으로 만든 그림이에요. 보도나 가로등처럼 보이는 단서를 한 가지 짚고, 걷거나 밤길을 다니는 데 어떤 변화가 생겼을지 설명하면 돼요."
+    },
+    {
+      "id": "legs-3",
+      "version": 2,
+      "status": "published",
+      "approvedVersion": 2,
+      "placementApprovedVersion": null,
+      "code": "4과02-01",
+      "subject": "science",
+      "grade": 3,
+      "term": "3-1",
+      "skillId": "course.g3.legs",
+      "context": "park",
+      "usage": "start",
+      "phase": "R3",
+      "task": "동물 분류",
+      "prompt": "동물마다 다리가 몇 개인지 살펴봐. 다리가 두 개인 동물과 네 개인 동물로 나눠 봐.",
+      "hint": "보이는 다리를 하나씩 짚어 봐.",
+      "feedback": "참새와 닭은 두 다리, 고양이와 토끼는 네 다리야.",
+      "followUp": "다리 수 말고 다른 기준을 정해 봐. 그 기준으로 나누면 어떤 동물이 한 무리가 될까?",
+      "route": "practice",
+      "kind": "sort",
+      "scene": {
+        "type": "tokens",
+        "needs": [
+          "fourAnimalIllustrations"
+        ],
+        "objects": [
+          {
+            "id": "bird",
+            "text": "참새"
+          },
+          {
+            "id": "hen",
+            "text": "닭"
+          },
+          {
+            "id": "cat",
+            "text": "고양이"
+          },
+          {
+            "id": "rabbit",
+            "text": "토끼"
+          }
+        ]
+      },
+      "passes": [
+        {
+          "by": "legs",
+          "bins": [
+            "two",
+            "four"
+          ],
+          "expected": {
+            "bird": "two",
+            "hen": "two",
+            "cat": "four",
+            "rabbit": "four"
+          }
+        }
+      ]
+    },
+    {
+      "id": "noise-3",
+      "version": 2,
+      "status": "published",
+      "approvedVersion": 2,
+      "placementApprovedVersion": 2,
+      "code": "4과07-03",
+      "subject": "science",
+      "grade": 3,
+      "term": "3-2",
+      "skillId": "course.g3.noise-3",
+      "context": "school",
+      "usage": "start",
+      "phase": "R3",
+      "task": "교실 소리 줄이기",
+      "prompt": "책상을 손가락으로 살살 두드려 봐. 천을 한 겹 깔고 같은 힘으로 두드리면 소리가 어떻게 달라질까?",
+      "hint": "다른 손을 책상 위에 가볍게 대고 느껴지는 떨림도 비교해 봐.",
+      "feedback": "함께 해 본 활동을 기록했어.",
+      "followUp": "필통을 책상에 놓을 때 소리를 줄이려면 어떻게 하면 좋을까? 직접 해 봐.",
+      "route": "partner",
+      "kind": "observe",
+      "scene": {
+        "type": "partner",
+        "needs": []
+      },
+      "rubric": "공기를 통해 들리는 소리와 책상을 통해 전해지는 떨림을 살펴봐요. 같은 곳에서 비슷한 힘으로 천을 깔기 전후를 비교하고, 물건을 조용히 놓는 방법을 일상에서 한 번 실천했는지 확인해요."
+    },
+    {
+      "id": "turns-3",
+      "version": 2,
+      "status": "published",
+      "approvedVersion": 2,
+      "placementApprovedVersion": 2,
+      "code": "4도03-01",
+      "subject": "ethics",
+      "grade": 3,
+      "term": "3-2",
+      "skillId": "course.g3.turns-3",
+      "context": "park",
+      "usage": "start",
+      "phase": "R3",
+      "task": "공정한 차례",
+      "prompt": "한 친구만 그네를 세 번 탔고 기다리는 친구는 아직 못 탔어. 무엇이 불공평할까? 차례를 정해서 함께 해 보자.",
+      "hint": "다음 사람의 입장에서 생각해 봐.",
+      "feedback": "함께 해 본 활동을 기록했어.",
+      "followUp": "친구가 더 오면 규칙을 어떻게 바꿀까?",
+      "route": "partner",
+      "kind": "observe",
+      "elective": true,
+      "scene": {
+        "type": "partner",
+        "needs": []
+      },
+      "rubric": "기다리는 친구의 입장을 설명하고 모두에게 기회가 가는 방법을 정해 보는지 확인해요. 역할놀이로 실제 차례를 지켜 봐도 좋아요."
+    },
+    {
+      "id": "pen-3",
+      "version": 2,
+      "status": "published",
+      "approvedVersion": 2,
+      "placementApprovedVersion": 2,
+      "code": "4영01-05",
+      "subject": "english",
+      "grade": 3,
+      "term": "3-2",
+      "skillId": "course.g3.pen-3",
+      "context": "school",
+      "usage": "start",
+      "phase": "R3",
+      "task": "부탁을 듣고 고르기",
+      "prompt": "어른의 부탁을 듣고 알맞은 물건을 건네줘.",
+      "hint": "필요하면 한 번 더 들려 달라고 부탁해 봐.",
+      "feedback": "함께 해 본 활동을 기록했어.",
+      "followUp": "이번에는 역할을 바꿔 부탁해 볼까?",
+      "route": "partner",
+      "kind": "observe",
+      "elective": true,
+      "scene": {
+        "type": "partner",
+        "needs": [],
+        "adultOnly": "파란 펜, 빨간 펜, 파란 책을 섞어 놓으세요. 이 화면을 아이에게 보이지 않게 하고 “A blue pen, please.”라고 읽어 주세요. 물건을 가리키지 않아요."
+      },
+      "rubric": "아이가 영어 부탁을 듣고 파란 펜을 골랐는지 확인해요. 직접 말하는 활동은 따로 해요."
+    },
+    {
+      "id": "bounce-3",
+      "version": 2,
+      "status": "published",
+      "approvedVersion": 2,
+      "placementApprovedVersion": 2,
+      "code": "4체02-03",
+      "subject": "pe",
+      "grade": 3,
+      "term": "3-2",
+      "skillId": "course.g3.bounce-3",
+      "context": "gym",
+      "usage": "start",
+      "phase": "R3",
+      "task": "공 튀기기",
+      "prompt": "넓은 곳에서 어른과 함께 제자리에서 공을 튀겨 봐. 이제 천천히 걸으며 튀겨 봐. 손을 어떻게 움직였어?",
+      "hint": "공간이 충분할 때만 움직여 봐.",
+      "feedback": "함께 해 본 활동을 기록했어.",
+      "followUp": "어느 때 힘을 더 조절했어?",
+      "route": "partner",
+      "kind": "observe",
+      "elective": true,
+      "scene": {
+        "type": "partner",
+        "needs": []
+      },
+      "rubric": "주변에 장애물이 없는지 먼저 확인해요. 제자리와 이동하며 튀기기를 모두 시도하고, 공을 보내는 방향이나 힘을 어떻게 조절했는지 보여 주거나 설명하면 돼요."
+    },
+    {
+      "id": "tune-3",
+      "version": 2,
+      "status": "published",
+      "approvedVersion": 2,
+      "placementApprovedVersion": 2,
+      "code": "4음03-02",
+      "subject": "music",
+      "grade": 3,
+      "term": "3-1",
+      "skillId": "course.g3.tune-3",
+      "context": "stage",
+      "usage": "start",
+      "phase": "R3",
+      "task": "가락 바꾸기",
+      "prompt": "짧은 가락을 불러 봐. 끝소리만 바꿔서 다시 부르고, 달라진 소리의 높낮이를 종이에 표시해 봐.",
+      "hint": "높은 소리는 위에, 낮은 소리는 아래에 점을 찍어 봐.",
+      "feedback": "함께 해 본 활동을 기록했어.",
+      "followUp": "네가 그린 점이나 선을 보며 두 가락을 다시 들려줄래?",
+      "route": "partner",
+      "kind": "observe",
+      "elective": true,
+      "scene": {
+        "type": "partner",
+        "needs": []
+      },
+      "rubric": "앞부분을 유지해 두 가락을 들려주고, 달라진 끝소리를 점이나 선으로 구별해 나타냈는지 봐요. 아이가 표시를 보고 다시 부를 수 있으면 돼요."
+    },
+    {
+      "id": "art-3",
+      "version": 2,
+      "status": "published",
+      "approvedVersion": 2,
+      "placementApprovedVersion": 2,
+      "code": "4미03-01",
+      "subject": "art",
+      "grade": 3,
+      "term": "3-2",
+      "skillId": "course.g3.art-3",
+      "context": "studio",
+      "usage": "start",
+      "phase": "R3",
+      "task": "작품에 질문하기",
+      "prompt": "좋아하는 그림에서 눈에 띄는 부분을 짚어 봐. 그림에 대해 궁금한 것과 그린 사람에게 묻고 싶은 것을 하나씩 말해 봐.",
+      "hint": "눈에 띈 색이나 선을 골라 봐.",
+      "feedback": "함께 해 본 활동을 기록했어.",
+      "followUp": "그림 속 어떤 부분을 보고 그 질문이 떠올랐어?",
+      "route": "partner",
+      "kind": "observe",
+      "elective": true,
+      "scene": {
+        "type": "partner",
+        "needs": []
+      },
+      "rubric": "색이나 선 등 작품에 보이는 부분에서 시작해 그림에 대한 질문과 작가에게 하고 싶은 질문을 각각 만들었는지 들어 보세요."
+    },
+    {
+      "id": "library-clock-1",
+      "version": 1,
+      "status": "published",
+      "approvedVersion": 1,
+      "placementApprovedVersion": null,
+      "code": "2수03-07",
+      "subject": "math",
+      "grade": 1,
+      "term": "1-2",
+      "skillId": "course.g1.fall.clock",
+      "context": "library",
+      "usage": "start",
+      "phase": "R4",
+      "task": "몇 시일까",
+      "prompt": "도서관에서 책을 읽어 주는 시간이야. 몇 시일까?",
+      "hint": "짧은바늘이 막 지나온 숫자와 긴바늘이 가리키는 숫자를 봐.",
+      "feedback": "짧은바늘은 3과 4 사이, 긴바늘은 6이야. 3시 30분이야.",
+      "followUp": "30분이 더 지나면 짧은바늘은 어떤 숫자를 가리킬까?",
+      "route": "practice",
+      "kind": "choice",
+      "scene": {
+        "type": "clock",
+        "needs": [],
+        "hour": 3,
+        "minute": 30
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "3시"
+        },
+        {
+          "id": "b",
+          "text": "4시 30분"
+        },
+        {
+          "id": "c",
+          "text": "3시 30분"
+        }
+      ],
+      "answer": "c"
+    },
+    {
+      "id": "garden-clock-1",
+      "version": 1,
+      "status": "published",
+      "approvedVersion": 1,
+      "placementApprovedVersion": null,
+      "code": "2수03-07",
+      "subject": "math",
+      "grade": 1,
+      "term": "1-2",
+      "skillId": "course.g1.fall.clock",
+      "context": "garden",
+      "usage": "transfer",
+      "phase": "R4",
+      "task": "몇 시일까",
+      "prompt": "화단에 물을 줄 시간이야. 시계가 몇 시를 가리킬까?",
+      "hint": "긴바늘이 12를 가리키면 짧은바늘의 숫자만 읽어 봐.",
+      "feedback": "짧은바늘이 8, 긴바늘이 12를 가리켜. 8시야.",
+      "followUp": "8시 30분에 긴바늘은 어떤 숫자를 가리킬까?",
+      "route": "practice",
+      "kind": "choice",
+      "scene": {
+        "type": "clock",
+        "needs": [],
+        "hour": 8,
+        "minute": 0
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "8시"
+        },
+        {
+          "id": "b",
+          "text": "8시 30분"
+        },
+        {
+          "id": "c",
+          "text": "12시"
+        }
+      ],
+      "answer": "a"
+    },
+    {
+      "id": "flag-1",
+      "version": 1,
+      "status": "published",
+      "approvedVersion": 1,
+      "placementApprovedVersion": null,
+      "code": "2수02-01",
+      "subject": "math",
+      "grade": 1,
+      "term": "1-2",
+      "skillId": "course.g1.fall.pattern",
+      "context": "festival",
+      "usage": "start",
+      "phase": "R4",
+      "task": "다음 무늬",
+      "prompt": "축제 장식이 같은 순서로 이어져. 빈칸에는 어떤 모양이 올까?",
+      "hint": "처음부터 세 개씩 짚어 봐. 어디서 다시 시작할까?",
+      "feedback": "세모, 동그라미, 동그라미가 반복돼. 다시 세모 차례야.",
+      "followUp": "빈칸 다음 두 자리에는 어떤 모양이 올까?",
+      "route": "practice",
+      "kind": "choice",
+      "scene": {
+        "type": "pattern",
+        "needs": [],
+        "cycle": [
+          "triangle",
+          "circle",
+          "circle"
+        ],
+        "shown": 6
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "네모"
+        },
+        {
+          "id": "b",
+          "text": "세모"
+        },
+        {
+          "id": "c",
+          "text": "동그라미"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "stamp-1",
+      "version": 1,
+      "status": "published",
+      "approvedVersion": 1,
+      "placementApprovedVersion": null,
+      "code": "2수02-01",
+      "subject": "math",
+      "grade": 1,
+      "term": "1-2",
+      "skillId": "course.g1.fall.pattern",
+      "context": "art",
+      "usage": "transfer",
+      "phase": "R4",
+      "task": "다음 무늬",
+      "prompt": "띠에 도장을 찍고 있어. 빈칸에는 어떤 모양을 찍을까?",
+      "hint": "처음 세 모양을 말한 뒤 같은 순서로 되풀이해 봐.",
+      "feedback": "네모 두 개 뒤에는 동그라미가 하나씩 와.",
+      "followUp": "바로 다음 묶음은 어떤 모양으로 시작할까?",
+      "route": "practice",
+      "kind": "choice",
+      "scene": {
+        "type": "pattern",
+        "needs": [],
+        "cycle": [
+          "square",
+          "square",
+          "circle"
+        ],
+        "shown": 8
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "동그라미"
+        },
+        {
+          "id": "b",
+          "text": "세모"
+        },
+        {
+          "id": "c",
+          "text": "네모"
+        }
+      ],
+      "answer": "a"
+    },
+    {
+      "id": "leaves-1",
+      "version": 1,
+      "status": "published",
+      "approvedVersion": 1,
+      "placementApprovedVersion": null,
+      "code": "2수01-08",
+      "subject": "math",
+      "grade": 1,
+      "term": "1-2",
+      "skillId": "course.g1.fall.sum",
+      "context": "park",
+      "usage": "start",
+      "phase": "R4",
+      "task": "세 수 더하기",
+      "prompt": "세 바구니에 나뭇잎이 있어. 모두 몇 장일까?",
+      "hint": "더하면 10이 되는 두 바구니를 먼저 찾아볼까?",
+      "feedback": "6장과 4장을 모으면 10장, 2장을 더하면 12장이야.",
+      "followUp": "세 바구니를 다른 순서로 더해도 같은 수가 나올까?",
+      "route": "practice",
+      "kind": "choice",
+      "scene": {
+        "type": "trio",
+        "needs": [],
+        "motif": "leaf",
+        "amounts": [
+          6,
+          2,
+          4
+        ]
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "10장"
+        },
+        {
+          "id": "b",
+          "text": "12장"
+        },
+        {
+          "id": "c",
+          "text": "14장"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "boats-1",
+      "version": 1,
+      "status": "published",
+      "approvedVersion": 1,
+      "placementApprovedVersion": null,
+      "code": "2수01-08",
+      "subject": "math",
+      "grade": 1,
+      "term": "1-2",
+      "skillId": "course.g1.fall.sum",
+      "context": "dock",
+      "usage": "transfer",
+      "phase": "R4",
+      "task": "세 수 더하기",
+      "prompt": "세 팀이 종이배를 접었어. 모두 몇 척일까?",
+      "hint": "10척이 되도록 두 팀의 배를 먼저 모아 봐.",
+      "feedback": "3척과 7척을 모으면 10척, 5척을 더하면 15척이야.",
+      "followUp": "첫 팀과 끝 팀의 배를 먼저 더하면 몇 척일까?",
+      "route": "practice",
+      "kind": "choice",
+      "scene": {
+        "type": "trio",
+        "needs": [],
+        "motif": "boat",
+        "amounts": [
+          3,
+          7,
+          5
+        ]
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "12척"
+        },
+        {
+          "id": "b",
+          "text": "10척"
+        },
+        {
+          "id": "c",
+          "text": "15척"
+        }
+      ],
+      "answer": "c"
+    },
+    {
+      "id": "picnic-1",
+      "version": 1,
+      "status": "published",
+      "approvedVersion": 1,
+      "placementApprovedVersion": null,
+      "code": "2국02-03",
+      "subject": "korean",
+      "grade": 1,
+      "term": "1-2",
+      "skillId": "course.g1.fall.notice",
+      "context": "picnic",
+      "usage": "start",
+      "phase": "R4",
+      "task": "쪽지의 중요한 말",
+      "prompt": "쪽지를 읽어 봐. 내일 무엇을 챙겨야 할까?",
+      "hint": "가져오라고 한 물건에 손가락을 짚어 봐.",
+      "feedback": "숲에 갈 때 물을 담은 물병을 챙겨야 해.",
+      "followUp": "물병을 가져오라고 한 까닭은 무엇일까?",
+      "route": "practice",
+      "kind": "choice",
+      "scene": {
+        "type": "passage",
+        "needs": [],
+        "heading": "우리 반 쪽지",
+        "lines": [
+          "내일은 숲에 가요.",
+          "걸으면 목이 말라요.",
+          "물을 담은 물병을 가져오세요."
+        ],
+        "keyLine": 2
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "물을 담은 물병"
+        },
+        {
+          "id": "b",
+          "text": "빈 물병"
+        },
+        {
+          "id": "c",
+          "text": "그림책"
+        }
+      ],
+      "answer": "a"
+    },
+    {
+      "id": "reading-1",
+      "version": 1,
+      "status": "published",
+      "approvedVersion": 1,
+      "placementApprovedVersion": null,
+      "code": "2국02-03",
+      "subject": "korean",
+      "grade": 1,
+      "term": "1-2",
+      "skillId": "course.g1.fall.notice",
+      "context": "classroom",
+      "usage": "transfer",
+      "phase": "R4",
+      "task": "쪽지의 중요한 말",
+      "prompt": "쪽지를 읽어 봐. 친구들에게 무엇을 부탁했을까?",
+      "hint": "친구들에게 해 달라고 한 일을 찾아 봐.",
+      "feedback": "좋아하는 책 한 권을 가져오라는 부탁이야.",
+      "followUp": "친구에게 어떤 책을 보여 주고 싶어?",
+      "route": "practice",
+      "kind": "choice",
+      "scene": {
+        "type": "passage",
+        "needs": [],
+        "heading": "책 모임 쪽지",
+        "lines": [
+          "좋아하는 책을 한 권 가져오세요.",
+          "함께 책을 읽을 거예요.",
+          "책 모임은 우리 교실에서 해요."
+        ],
+        "keyLine": 0
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "책 두 권을 빌려 오기"
+        },
+        {
+          "id": "b",
+          "text": "좋아하는 책 한 권 가져오기"
+        },
+        {
+          "id": "c",
+          "text": "교실을 청소하기"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "bench-1",
+      "version": 1,
+      "status": "published",
+      "approvedVersion": 1,
+      "placementApprovedVersion": null,
+      "code": "2국02-01",
+      "subject": "korean",
+      "grade": 1,
+      "term": "1-2",
+      "skillId": "course.g1.fall.read",
+      "context": "garden",
+      "usage": "start",
+      "phase": "R4",
+      "task": "소리 내어 읽기",
+      "prompt": "초대장에 적힌 한 줄을 소리 내어 읽어 봐.",
+      "hint": "손가락으로 한 낱말씩 따라가며 읽어 봐.",
+      "feedback": "함께 해 본 활동을 기록했어.",
+      "followUp": "이번에는 친구를 부르듯이 다시 읽어 볼까?",
+      "route": "partner",
+      "kind": "observe",
+      "scene": {
+        "type": "partner",
+        "needs": [],
+        "text": [
+          "우리 함께 벤치에 앉아요."
+        ]
+      },
+      "rubric": "아이가 한 줄을 직접 읽도록 기다려 주세요. 낱말을 빠뜨리지 않았는지, ‘앉아요’를 자연스럽게 이어서 읽었는지 들어 보세요. 스스로 고쳐 읽어도 좋아요."
+    },
+    {
+      "id": "ribbon-1",
+      "version": 1,
+      "status": "published",
+      "approvedVersion": 1,
+      "placementApprovedVersion": null,
+      "code": "2수02-02",
+      "subject": "math",
+      "grade": 1,
+      "term": "1-2",
+      "skillId": "course.g1.fall.design",
+      "context": "craft",
+      "usage": "start",
+      "phase": "R4",
+      "task": "내가 만든 무늬",
+      "prompt": "종이에 세모와 동그라미로 무늬를 만들자. 같은 순서가 세 번 나오게 그려 봐.",
+      "hint": "되풀이할 작은 묶음을 먼저 그려 볼까?",
+      "feedback": "함께 해 본 활동을 기록했어.",
+      "followUp": "네 무늬를 보고 내가 그다음 자리를 맞힐 수 있을까?",
+      "route": "partner",
+      "kind": "observe",
+      "scene": {
+        "type": "partner",
+        "needs": []
+      },
+      "rubric": "아이가 스스로 정한 묶음에 두 모양을 모두 넣고 같은 순서로 세 번 그렸는지 보세요. 어떤 부분이 반복되는지 직접 짚게 해요."
+    },
+    {
+      "id": "radio-clock-2",
+      "version": 1,
+      "status": "published",
+      "approvedVersion": 1,
+      "placementApprovedVersion": null,
+      "code": "2수03-07",
+      "subject": "math",
+      "grade": 2,
+      "term": "2-2",
+      "skillId": "course.g2.fall.clock",
+      "context": "studio",
+      "usage": "start",
+      "phase": "R4",
+      "task": "몇 시 몇 분",
+      "prompt": "학교 방송을 시작했어. 이때는 몇 시 몇 분일까?",
+      "hint": "긴바늘이 12에서 출발했어. 큰 눈금 한 칸에 5분씩 세어 봐.",
+      "feedback": "짧은바늘은 2를 지났어. 긴바늘은 5를 가리켜서 2시 25분이야.",
+      "followUp": "5분 뒤에 긴바늘은 어디를 가리킬까?",
+      "route": "practice",
+      "kind": "choice",
+      "scene": {
+        "type": "clock",
+        "needs": [],
+        "hour": 2,
+        "minute": 25
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "2시 5분"
+        },
+        {
+          "id": "b",
+          "text": "5시 10분"
+        },
+        {
+          "id": "c",
+          "text": "2시 25분"
+        }
+      ],
+      "answer": "c"
+    },
+    {
+      "id": "train-clock-2",
+      "version": 1,
+      "status": "published",
+      "approvedVersion": 1,
+      "placementApprovedVersion": null,
+      "code": "2수03-07",
+      "subject": "math",
+      "grade": 2,
+      "term": "2-2",
+      "skillId": "course.g2.fall.clock",
+      "context": "station",
+      "usage": "transfer",
+      "phase": "R4",
+      "task": "몇 시 몇 분",
+      "prompt": "기차가 떠날 때의 시계야. 몇 시 몇 분에 떠났을까?",
+      "hint": "짧은바늘이 10 가까이에 있어. 10을 이미 지났는지 살펴봐.",
+      "feedback": "짧은바늘은 아직 10 전이야. 긴바늘이 8을 가리켜서 9시 40분이야.",
+      "followUp": "몇 분이 더 지나야 10시가 될까?",
+      "route": "practice",
+      "kind": "choice",
+      "scene": {
+        "type": "clock",
+        "needs": [],
+        "hour": 9,
+        "minute": 40
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "10시 40분"
+        },
+        {
+          "id": "b",
+          "text": "9시 40분"
+        },
+        {
+          "id": "c",
+          "text": "9시 8분"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "flower-2",
+      "version": 1,
+      "status": "published",
+      "approvedVersion": 1,
+      "placementApprovedVersion": null,
+      "code": "2수01-11",
+      "subject": "math",
+      "grade": 2,
+      "term": "2-2",
+      "skillId": "course.g2.fall.multiply",
+      "context": "florist",
+      "usage": "start",
+      "phase": "R4",
+      "task": "줄마다 같은 수",
+      "prompt": "꽃집에서 꽃을 줄맞춰 놓았어. 꽃은 모두 몇 송이일까?",
+      "hint": "가로 한 줄의 꽃 수를 세고, 같은 줄이 몇 줄인지 살펴봐.",
+      "feedback": "6송이씩 4줄이야. 6×4는 24니까 모두 24송이야.",
+      "followUp": "세로 한 줄씩 세면 어떤 곱셈식이 될까?",
+      "route": "practice",
+      "kind": "choice",
+      "scene": {
+        "type": "array",
+        "needs": [],
+        "motif": "flower",
+        "across": 6,
+        "down": 4
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "24송이"
+        },
+        {
+          "id": "b",
+          "text": "10송이"
+        },
+        {
+          "id": "c",
+          "text": "18송이"
+        }
+      ],
+      "answer": "a"
+    },
+    {
+      "id": "stars-2",
+      "version": 1,
+      "status": "published",
+      "approvedVersion": 1,
+      "placementApprovedVersion": null,
+      "code": "2수01-11",
+      "subject": "math",
+      "grade": 2,
+      "term": "2-2",
+      "skillId": "course.g2.fall.multiply",
+      "context": "stage",
+      "usage": "transfer",
+      "phase": "R4",
+      "task": "줄마다 같은 수",
+      "prompt": "공연장 벽에 종이별을 붙였어. 별은 모두 몇 개일까?",
+      "hint": "첫 줄의 별을 세고, 그 수만큼 몇 번 더하면 될지 살펴봐.",
+      "feedback": "7개씩 3줄이야. 7×3은 21이야.",
+      "followUp": "똑같은 한 줄을 더 붙이면 모두 몇 개가 될까?",
+      "route": "practice",
+      "kind": "choice",
+      "scene": {
+        "type": "array",
+        "needs": [],
+        "motif": "star",
+        "across": 7,
+        "down": 3
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "14개"
+        },
+        {
+          "id": "b",
+          "text": "21개"
+        },
+        {
+          "id": "c",
+          "text": "10개"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "loan-2",
+      "version": 1,
+      "status": "published",
+      "approvedVersion": 1,
+      "placementApprovedVersion": null,
+      "code": "2수03-09",
+      "subject": "math",
+      "grade": 2,
+      "term": "2-2",
+      "skillId": "course.g2.fall.weeks",
+      "context": "library",
+      "usage": "start",
+      "phase": "R4",
+      "task": "달력에서 찾기",
+      "prompt": "표시한 날에 책을 빌렸어. 2주 뒤 같은 요일에 돌려주려면 며칠에 갈까?",
+      "hint": "같은 요일에서 한 줄 아래로 내려가면 일주일 뒤야.",
+      "feedback": "4일에서 한 주 뒤는 11일, 두 주 뒤는 18일이야.",
+      "followUp": "같은 요일에 한 번 더 일주일을 기다리면 며칠일까?",
+      "route": "practice",
+      "kind": "choice",
+      "scene": {
+        "type": "calendar",
+        "needs": [],
+        "year": 2026,
+        "month": 11,
+        "day": 4,
+        "weeks": 2
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "6일"
+        },
+        {
+          "id": "b",
+          "text": "11일"
+        },
+        {
+          "id": "c",
+          "text": "18일"
+        }
+      ],
+      "answer": "c"
+    },
+    {
+      "id": "plant-2",
+      "version": 1,
+      "status": "published",
+      "approvedVersion": 1,
+      "placementApprovedVersion": null,
+      "code": "2수03-09",
+      "subject": "math",
+      "grade": 2,
+      "term": "2-2",
+      "skillId": "course.g2.fall.weeks",
+      "context": "garden",
+      "usage": "transfer",
+      "phase": "R4",
+      "task": "달력에서 찾기",
+      "prompt": "표시한 날에 씨를 심었어. 3주 뒤 같은 요일에 키를 재려면 며칠에 잴까?",
+      "hint": "같은 요일을 따라 한 주씩 아래로 세 칸 내려가 봐.",
+      "feedback": "7일에서 한 주씩 지나면 14일, 21일, 28일이야.",
+      "followUp": "3주는 모두 며칠인지 덧셈으로 말해 볼까?",
+      "route": "practice",
+      "kind": "choice",
+      "scene": {
+        "type": "calendar",
+        "needs": [],
+        "year": 2026,
+        "month": 4,
+        "day": 7,
+        "weeks": 3
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "28일"
+        },
+        {
+          "id": "b",
+          "text": "21일"
+        },
+        {
+          "id": "c",
+          "text": "10일"
+        }
+      ],
+      "answer": "a"
+    },
+    {
+      "id": "repair-2",
+      "version": 1,
+      "status": "published",
+      "approvedVersion": 1,
+      "placementApprovedVersion": null,
+      "code": "2국02-03",
+      "subject": "korean",
+      "grade": 2,
+      "term": "2-2",
+      "skillId": "course.g2.fall.main",
+      "context": "workshop",
+      "usage": "start",
+      "phase": "R4",
+      "task": "글의 중심 내용",
+      "prompt": "글을 읽고 내용 전체에 어울리는 제목을 골라 봐.",
+      "hint": "책과 장난감을 가지고 두 친구가 한 일은 어떻게 비슷할까?",
+      "feedback": "두 친구 모두 망가진 물건을 고쳐 다시 썼어.",
+      "followUp": "다시 쓸 수 있는 물건을 한 가지 더 떠올려 볼까?",
+      "route": "practice",
+      "kind": "choice",
+      "scene": {
+        "type": "passage",
+        "needs": [],
+        "heading": "우리 반 소식",
+        "lines": [
+          "민서는 찢어진 책장을 붙였어요.",
+          "준호는 바퀴가 빠진 장난감을 고쳤어요.",
+          "우리 반은 물건을 고쳐서 다시 써요."
+        ],
+        "keyLine": 2
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "책장을 붙이는 순서"
+        },
+        {
+          "id": "b",
+          "text": "바퀴가 달린 장난감"
+        },
+        {
+          "id": "c",
+          "text": "고쳐서 다시 쓰는 물건"
+        }
+      ],
+      "answer": "c"
+    },
+    {
+      "id": "water-2",
+      "version": 1,
+      "status": "published",
+      "approvedVersion": 1,
+      "placementApprovedVersion": null,
+      "code": "2국02-03",
+      "subject": "korean",
+      "grade": 2,
+      "term": "2-2",
+      "skillId": "course.g2.fall.main",
+      "context": "home",
+      "usage": "transfer",
+      "phase": "R4",
+      "task": "글의 중심 내용",
+      "prompt": "글을 읽고 이 글에 가장 잘 어울리는 제목을 골라 봐.",
+      "hint": "마지막 두 문장은 무엇을 하려고 든 예일까?",
+      "feedback": "컵을 쓰고 수도꼭지를 잠그는 것은 모두 물을 아끼는 방법이야.",
+      "followUp": "네가 고른 제목에 어울리는 예를 하나 더 말해 볼까?",
+      "route": "practice",
+      "kind": "choice",
+      "scene": {
+        "type": "passage",
+        "needs": [],
+        "heading": "생활 이야기",
+        "lines": [
+          "물을 아끼는 방법은 여러 가지예요.",
+          "이를 닦을 때에는 물을 컵에 받아 써요.",
+          "손에 비누를 칠하는 동안에는 수도꼭지를 잠가요."
+        ],
+        "keyLine": 0
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "비누로 손 씻는 순서"
+        },
+        {
+          "id": "b",
+          "text": "생활 속에서 물을 아끼는 방법"
+        },
+        {
+          "id": "c",
+          "text": "컵을 깨끗하게 닦는 방법"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "friend-2",
+      "version": 1,
+      "status": "published",
+      "approvedVersion": 1,
+      "placementApprovedVersion": null,
+      "code": "2국01-03",
+      "subject": "korean",
+      "grade": 2,
+      "term": "2-2",
+      "skillId": "course.g2.fall.turn",
+      "context": "playground",
+      "usage": "start",
+      "phase": "R4",
+      "task": "서로 듣고 말하기",
+      "prompt": "어른이 친구 역할을 할 거야. 친구의 말을 끝까지 듣고 대화를 이어 가 봐.",
+      "hint": "친구가 무엇 때문에 걱정하는지 들어 봐.",
+      "feedback": "함께 해 본 활동을 기록했어.",
+      "followUp": "이번에는 네가 먼저 이야기해 볼까?",
+      "route": "partner",
+      "kind": "observe",
+      "scene": {
+        "type": "partner",
+        "needs": [],
+        "adultOnly": "친구처럼 “오늘 운동장에서 내 공을 잃어버렸어. 같이 찾아 줄래?”라고 말해 주세요. 아이의 대답을 듣고 한 번 더 대화를 이어 주세요."
+      },
+      "rubric": "말이 끝날 때까지 듣고 공을 잃어버린 상황에 맞추어 묻거나 공감하거나 도울 방법을 제안했는지 확인해요. 정해진 문장을 따라 할 필요는 없어요."
+    },
+    {
+      "id": "pencil-2",
+      "version": 1,
+      "status": "published",
+      "approvedVersion": 1,
+      "placementApprovedVersion": null,
+      "code": "2수03-12",
+      "subject": "math",
+      "grade": 2,
+      "term": "2-2",
+      "skillId": "course.g2.fall.estimate",
+      "context": "desk",
+      "usage": "start",
+      "phase": "R4",
+      "task": "길이 어림하기",
+      "prompt": "연필 한 자루를 골라 봐. 몇 cm쯤 될지 먼저 말하고 자로 재어 보자.",
+      "hint": "네 손가락 한 마디나 길이를 아는 물건과 비교해 봐.",
+      "feedback": "함께 해 본 활동을 기록했어.",
+      "followUp": "이번에는 지우개를 골라 먼저 길이를 어림해 볼까?",
+      "route": "partner",
+      "kind": "observe",
+      "scene": {
+        "type": "partner",
+        "needs": []
+      },
+      "rubric": "먼저 예상한 길이와 그 까닭을 들어 보세요. 자의 0 눈금에 연필 끝을 맞춰 재고 예상과 어떻게 다른지 비교하면 돼요."
+    }
+  ],
+  "rules": [
+    {
+      "code": "2국01-03",
+      "subject": "korean",
+      "scope": "unit",
+      "band": "1-2",
+      "termExamples": [
+        "1-1",
+        "2-1",
+        "2-2"
+      ],
+      "schoolExamples": [],
+      "supplement": false
+    },
+    {
+      "code": "2국02-01",
+      "subject": "korean",
+      "scope": "unit",
+      "band": "1-2",
+      "termExamples": [
+        "1-1",
+        "1-2"
+      ],
+      "schoolExamples": [],
+      "supplement": false
+    },
+    {
+      "code": "2국02-03",
+      "subject": "korean",
+      "scope": "unit",
+      "band": "1-2",
+      "termExamples": [
+        "1-2",
+        "2-1",
+        "2-2"
+      ],
+      "schoolExamples": [],
+      "supplement": false
+    },
+    {
+      "code": "2국02-04",
+      "subject": "korean",
+      "scope": "unit",
+      "band": "1-2",
+      "termExamples": [
+        "2-1",
+        "2-2"
+      ],
+      "schoolExamples": [],
+      "supplement": false
+    },
+    {
+      "code": "2국04-01",
+      "subject": "korean",
+      "scope": "unit",
+      "band": "1-2",
+      "termExamples": [
+        "1-1"
+      ],
+      "schoolExamples": [],
+      "supplement": false
+    },
+    {
+      "code": "2수01-04",
+      "subject": "math",
+      "scope": "unit",
+      "band": "1-2",
+      "termExamples": [
+        "1-1"
+      ],
+      "schoolExamples": [],
+      "supplement": false
+    },
+    {
+      "code": "2수01-05",
+      "subject": "math",
+      "scope": "unit",
+      "band": "1-2",
+      "termExamples": [
+        "1-1",
+        "1-2",
+        "2-1"
+      ],
+      "schoolExamples": [],
+      "supplement": false
+    },
+    {
+      "code": "2수01-08",
+      "subject": "math",
+      "scope": "unit",
+      "band": "1-2",
+      "termExamples": [
+        "1-2",
+        "2-1"
+      ],
+      "schoolExamples": [],
+      "supplement": false
+    },
+    {
+      "code": "2수01-10",
+      "subject": "math",
+      "scope": "unit",
+      "band": "1-2",
+      "termExamples": [
+        "2-1"
+      ],
+      "schoolExamples": [],
+      "supplement": false
+    },
+    {
+      "code": "2수01-11",
+      "subject": "math",
+      "scope": "unit",
+      "band": "1-2",
+      "termExamples": [
+        "2-2"
+      ],
+      "schoolExamples": [],
+      "supplement": false
+    },
+    {
+      "code": "2수02-01",
+      "subject": "math",
+      "scope": "unit",
+      "band": "1-2",
+      "termExamples": [
+        "1-2",
+        "2-2"
+      ],
+      "schoolExamples": [],
+      "supplement": false
+    },
+    {
+      "code": "2수02-02",
+      "subject": "math",
+      "scope": "unit",
+      "band": "1-2",
+      "termExamples": [
+        "1-2",
+        "2-2"
+      ],
+      "schoolExamples": [],
+      "supplement": false
+    },
+    {
+      "code": "2수03-07",
+      "subject": "math",
+      "scope": "unit",
+      "band": "1-2",
+      "termExamples": [
+        "1-2",
+        "2-2"
+      ],
+      "schoolExamples": [],
+      "supplement": false
+    },
+    {
+      "code": "2수03-09",
+      "subject": "math",
+      "scope": "unit",
+      "band": "1-2",
+      "termExamples": [
+        "2-2"
+      ],
+      "schoolExamples": [],
+      "supplement": false
+    },
+    {
+      "code": "2수03-12",
+      "subject": "math",
+      "scope": "unit",
+      "band": "1-2",
+      "termExamples": [
+        "2-1",
+        "2-2"
+      ],
+      "schoolExamples": [],
+      "supplement": false
+    },
+    {
+      "code": "2수04-01",
+      "subject": "math",
+      "scope": "unit",
+      "band": "1-2",
+      "termExamples": [
+        "2-1"
+      ],
+      "schoolExamples": [],
+      "supplement": false
+    },
+    {
+      "code": "2슬02-01",
+      "subject": "inquiry",
+      "scope": "integrated",
+      "band": "1-2",
+      "termExamples": [],
+      "schoolExamples": [],
+      "supplement": false
+    },
+    {
+      "code": "2바04-01",
+      "subject": "right",
+      "scope": "integrated",
+      "band": "1-2",
+      "termExamples": [],
+      "schoolExamples": [],
+      "supplement": false
+    },
+    {
+      "code": "2즐04-01",
+      "subject": "joyful",
+      "scope": "integrated",
+      "band": "1-2",
+      "termExamples": [],
+      "schoolExamples": [],
+      "supplement": false
+    },
+    {
+      "code": "4국02-04",
+      "subject": "korean",
+      "scope": "unit",
+      "band": "3-4",
+      "termExamples": [
+        "3-1"
+      ],
+      "schoolExamples": [],
+      "supplement": false
+    },
+    {
+      "code": "4수01-06",
+      "subject": "math",
+      "scope": "unit",
+      "band": "3-4",
+      "termExamples": [
+        "3-1",
+        "3-2"
+      ],
+      "schoolExamples": [],
+      "supplement": false
+    },
+    {
+      "code": "4수04-01",
+      "subject": "math",
+      "scope": "unit",
+      "band": "3-4",
+      "termExamples": [
+        "3-2"
+      ],
+      "schoolExamples": [],
+      "supplement": false
+    },
+    {
+      "code": "4사02-03",
+      "subject": "social",
+      "scope": "unit",
+      "band": "3-4",
+      "termExamples": [
+        "3-1"
+      ],
+      "schoolExamples": [],
+      "supplement": false
+    },
+    {
+      "code": "4도03-01",
+      "subject": "ethics",
+      "scope": "school",
+      "band": "3-4",
+      "termExamples": [],
+      "schoolExamples": [
+        "3-2"
+      ],
+      "supplement": false
+    },
+    {
+      "code": "4과02-01",
+      "subject": "science",
+      "scope": "unit",
+      "band": "3-4",
+      "termExamples": [
+        "3-1"
+      ],
+      "schoolExamples": [],
+      "supplement": false
+    },
+    {
+      "code": "4과07-03",
+      "subject": "science",
+      "scope": "unit",
+      "band": "3-4",
+      "termExamples": [
+        "3-2"
+      ],
+      "schoolExamples": [],
+      "supplement": true
+    },
+    {
+      "code": "4영01-05",
+      "subject": "english",
+      "scope": "school",
+      "band": "3-4",
+      "termExamples": [],
+      "schoolExamples": [
+        "3-1",
+        "3-2"
+      ],
+      "supplement": false
+    },
+    {
+      "code": "4체02-03",
+      "subject": "pe",
+      "scope": "school",
+      "band": "3-4",
+      "termExamples": [],
+      "schoolExamples": [
+        "3-2"
+      ],
+      "supplement": false
+    },
+    {
+      "code": "4음03-02",
+      "subject": "music",
+      "scope": "school",
+      "band": "3-4",
+      "termExamples": [],
+      "schoolExamples": [
+        "3-1"
+      ],
+      "supplement": false
+    },
+    {
+      "code": "4미03-01",
+      "subject": "art",
+      "scope": "school",
+      "band": "3-4",
+      "termExamples": [],
+      "schoolExamples": [
+        "3-2"
+      ],
+      "supplement": false
+    }
+  ]
+}

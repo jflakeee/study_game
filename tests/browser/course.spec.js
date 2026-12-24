@@ -32,19 +32,43 @@ test("T01 normal build has no draft switch, malformed and stale lists fail close
   page,
 }) => {
   for (const value of [
-    null,
+    { enabled: false, cards: [] },
     {},
     catalog([{ ...choice, status: "draft" }]),
     catalog([{ ...choice, version: 4 }]),
     { ...catalog(), enabled: false },
   ]) {
-    if (value)
-      await page.route("**/course/catalog.json", (r) =>
-        r.fulfill({ json: value }),
-      );
+    await page.unroute("**/course/catalog.json");
+    await page.route("**/course/catalog.json", (r) =>
+      r.fulfill({ json: value }),
+    );
     await page.goto("../?preview=1&course=1");
     await expect(page.locator(".choice").first()).toBeEnabled();
     await expect(page.locator("#course")).toBeHidden();
+  }
+});
+test("published curriculum loads its real catalog and all six grade-term menus", async ({ page }) => {
+  const response = await page.request.get("/study_game/course/catalog.json");
+  expect(response.ok()).toBeTruthy();
+  const data = await response.json();
+  if (!data.enabled) {
+    await page.goto("../");
+    await expect(page.locator("#course")).toBeHidden();
+    return;
+  }
+  expect(data.cards.length).toBeGreaterThan(0);
+  await page.goto("../");
+  await page.locator("#course").click();
+  for (const grade of [1, 2, 3]) {
+    await page.selectOption("#grade", String(grade));
+    for (const term of [1, 2]) {
+      const key = `${grade}-${term}`;
+      if (!data.cards.some(c => c.term === key)) continue;
+      await page.selectOption("#term", key);
+      await expect(page.locator(".c-banner h1")).toHaveText("교육과정 연습");
+      await expect(page.locator('[data-act="start"]')).toBeVisible();
+      await expect(page.locator("[data-partner]").first()).toBeVisible();
+    }
   }
 });
 test("T02 T03 a paused result keeps its question and rapid taps commit and advance only once", async ({
