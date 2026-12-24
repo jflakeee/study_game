@@ -1,3 +1,4 @@
+import type {CourseData} from './course/record.ts';
 import {scheduleReview} from './review.ts';
 export type Grade = 1 | 2 | 3;
 export type Subject = 'math' | 'korean';
@@ -6,7 +7,7 @@ export interface Question { id: string; grade: Grade; subject: Subject; skillId:
 export interface Attempt { questionId: string; skillId: string; correct: boolean; usedHint: boolean; at: string }
 export type Rating = 'again' | 'hard' | 'good' | 'easy';
 export interface Review { skillId: string; repetitions: number; intervalDays: number; dueAt: string; lastRating: Rating }
-export interface GameState { version: 1; grade: Grade; attempts: Attempt[]; reviews: Record<string, Review>; stars: number }
+export interface GameState { version: 1; grade: Grade; attempts: Attempt[]; reviews: Record<string, Review>; stars: number; course?: CourseData }
 export const questions: Question[] = [
   {id:'m1-add',grade:1,subject:'math',skillId:'math.add.10',prompt:'4 + 3 = ?',choices:['6','7','8'],answer:'7',hint:'4부터 세 칸 더 세어 보세요.',explanation:'4에서 5, 6, 7로 세 칸 이동해요.'},
   {id:'k1-word',grade:1,subject:'korean',skillId:'korean.word.1',prompt:'동물 이름을 골라요.',choices:['사과','토끼','책상'],answer:'토끼',hint:'깡충깡충 뛰는 동물을 떠올려요.',explanation:'토끼는 동물이에요.'},

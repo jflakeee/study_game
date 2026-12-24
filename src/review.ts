@@ -10,7 +10,9 @@ export function scheduleReview(previous: Review | undefined, skillId: string, ra
   const previousDays = Number.isSafeInteger(storedDays) ? Math.min(MAX_INTERVAL_DAYS, Math.max(0, storedDays!)) : 0;
   const proposedDays = rating === 'again' ? 1 : rating === 'hard' ? Math.max(1, Math.round(previousDays * 1.2) || 1) : rating === 'good' ? (previousDays ? Math.max(previousDays+1,Math.round(previousDays*2.2)) : 1) : (previousDays ? Math.max(previousDays+2,Math.round(previousDays*3)) : 3);
   const intervalDays = Math.min(MAX_INTERVAL_DAYS, proposedDays);
-  const dueAt = new Date(now.getTime()+intervalDays*86400000).toISOString();
+  const due = new Date(now.getTime() + intervalDays * 86400000);
+  if (!Number.isFinite(due.getTime())) throw new Error('Invalid next review date');
+  const dueAt = due.toISOString();
   return {skillId,repetitions,intervalDays,dueAt,lastRating:rating};
 }
 export function isDue(review: Review | undefined, now: Date): boolean {

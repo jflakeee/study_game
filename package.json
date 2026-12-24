@@ -5,9 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
-    "build": "tsc --noEmit && vite build",
+    "build": "tsc --noEmit && node --experimental-strip-types tools/check-course.ts public && vite build && node --experimental-strip-types tools/check-course.ts dist",
     "test": "node --experimental-strip-types --test tests/*.test.ts",
-    "test:browser": "playwright test"
+    "test:browser": "playwright test",
+    "course:verify": "node --experimental-strip-types tools/verify-course.ts"
   },
   "devDependencies": {
     "@playwright/test": "1.66.0",
